@@ -34,7 +34,7 @@ export default function Home() {
           </button>
         </div>
         <nav className={`desktop-nav ${menuOpen ? "is-open" : ""}`} aria-label="Главная навигация">
-          <a href="#possibilities" onClick={() => setMenuOpen(false)}>Возможности</a>
+          <a href="/features" onClick={() => setMenuOpen(false)}>Возможности</a>
           <a href="#manifesto" onClick={() => setMenuOpen(false)}>О Luno</a>
           <a href="mailto:hello@luno.space" onClick={() => setMenuOpen(false)}>Обратная связь</a>
           <a href="#login" onClick={() => setMenuOpen(false)}>Войти</a>
