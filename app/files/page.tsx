@@ -51,6 +51,7 @@ export default function FilesPage() {
   const [filter, setFilter] = useState<FileFilter>("all");
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
   const [trashView, setTrashView] = useState(false);
+  const [clearingTrash, setClearingTrash] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
@@ -93,6 +94,8 @@ export default function FilesPage() {
 
   const activeCount = items.filter(({ attachment }) => !attachment.deleted_at).length;
   const trashedCount = items.length - activeCount;
+  const collectionCount = trashView ? trashedCount : activeCount;
+  const hasExtraFilters = Boolean(search.trim()) || filter !== "all";
   const visibleItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("ru");
     return items
@@ -191,6 +194,69 @@ export default function FilesPage() {
     }
   }
 
+  async function emptyFileTrash() {
+    const trashed = items.filter(({ attachment }) => Boolean(attachment.deleted_at));
+    if (!trashed.length) return;
+    if (!window.confirm("Удалить навсегда все " + trashed.length + " вложений из корзины? Используемые в других заметках файлы останутся.")) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    setClearingTrash(true);
+    setError("");
+    const pathsToClean = new Set<string>();
+    let updateFailed = false;
+    try {
+      const byNote = new Map<string, Set<string>>();
+      for (const { note, attachment } of trashed) {
+        const paths = byNote.get(note.id) || new Set<string>();
+        paths.add(attachment.path);
+        byNote.set(note.id, paths);
+      }
+
+      for (const [noteId, paths] of byNote) {
+        const { data: current, error: readError } = await supabase.from("user_notes")
+          .select("attachments, updated_at")
+          .eq("id", noteId)
+          .maybeSingle();
+        if (readError || !current) { updateFailed = true; continue; }
+
+        const currentAttachments = (Array.isArray(current.attachments) ? current.attachments : []) as NoteAttachment[];
+        const removedPaths = currentAttachments
+          .filter((entry) => paths.has(entry.path) && Boolean(entry.deleted_at))
+          .map((entry) => entry.path);
+        if (!removedPaths.length) continue;
+        const removedSet = new Set(removedPaths);
+        const next = currentAttachments.filter((entry) => !(removedSet.has(entry.path) && Boolean(entry.deleted_at)));
+        const { data: updated, error: updateError } = await supabase.from("user_notes")
+          .update({ attachments: next, updated_at: new Date().toISOString() })
+          .eq("id", noteId)
+          .eq("updated_at", current.updated_at)
+          .select("id")
+          .maybeSingle();
+        if (updateError || !updated) { updateFailed = true; continue; }
+        removedPaths.forEach((path) => pathsToClean.add(path));
+      }
+
+      await loadFiles();
+      let cleanupFailed = false;
+      for (const path of pathsToClean) {
+        const { data: references, error: referenceError } = await supabase.from("user_notes")
+          .select("id")
+          .contains("attachments", [{ path }])
+          .limit(1);
+        if (referenceError) { cleanupFailed = true; continue; }
+        if ((references || []).length) continue;
+        const { error: storageError } = await supabase.storage.from("note-attachments").remove([path]);
+        if (storageError) cleanupFailed = true;
+      }
+      if (updateFailed || cleanupFailed) setError("Корзина очищена не полностью: часть вложений или файлов не удалось удалить. Обнови страницу и повтори.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Не удалось очистить корзину файлов.");
+    } finally {
+      setClearingTrash(false);
+    }
+  }
+
   if (loading) return <main className="files-loading"><LoaderCircle size={18} /> Загружаем файлы…</main>;
   if (!authorized) return <main className="files-loading"><p role="alert">{error || "Проверяем доступ…"}</p><Link className="files-back" href="/select"><ArrowLeft size={16} /> Разделы</Link></main>;
 
@@ -225,6 +291,9 @@ export default function FilesPage() {
           <button type="button" role="tab" aria-selected={!trashView} className={!trashView ? "is-active" : ""} onClick={() => setTrashView(false)}>Файлы <span>{activeCount}</span></button>
           <button type="button" role="tab" aria-selected={trashView} className={trashView ? "is-active" : ""} onClick={() => setTrashView(true)}>Корзина <span>{trashedCount}</span></button>
         </div>
+        {trashView && trashedCount > 0 && <button type="button" className="files-empty-trash" disabled={clearingTrash} onClick={() => void emptyFileTrash()}>
+          {clearingTrash ? <LoaderCircle size={14} className="files-spinner" /> : <Trash2 size={14} />} {clearingTrash ? "Очищаем…" : "Очистить корзину"}
+        </button>}
         {error && <p className="files-error" role="alert">{error}</p>}
         {visibleItems.length ? (
           <div className="files-list">
@@ -246,9 +315,9 @@ export default function FilesPage() {
                   <div className="files-row-actions">
                     <button type="button" aria-label={"Скачать " + attachment.name} title="Скачать" onClick={() => void downloadFile(item)}><ArrowDownToLine size={16} /></button>
                     {trashView ? <>
-                      <button type="button" aria-label={"Восстановить " + attachment.name} title="Восстановить из корзины" disabled={busyKey === key} onClick={() => void updateFile(item, "restore")}>{busyKey === key ? <LoaderCircle size={16} className="files-spinner" /> : <RotateCcw size={16} />}</button>
-                      <button type="button" aria-label={"Удалить навсегда " + attachment.name} title="Удалить навсегда" disabled={busyKey === key} onClick={() => void updateFile(item, "delete")}><Trash2 size={16} /></button>
-                    </> : <button type="button" aria-label={"В корзину " + attachment.name} title="В корзину" disabled={busyKey === key} onClick={() => void updateFile(item, "trash")}>{busyKey === key ? <LoaderCircle size={16} className="files-spinner" /> : <Trash2 size={16} />}</button>}
+                      <button type="button" aria-label={"Восстановить " + attachment.name} title="Восстановить из корзины" disabled={busyKey === key || clearingTrash} onClick={() => void updateFile(item, "restore")}>{busyKey === key ? <LoaderCircle size={16} className="files-spinner" /> : <RotateCcw size={16} />}</button>
+                      <button type="button" aria-label={"Удалить навсегда " + attachment.name} title="Удалить навсегда" disabled={busyKey === key || clearingTrash} onClick={() => void updateFile(item, "delete")}><Trash2 size={16} /></button>
+                    </> : <button type="button" aria-label={"В корзину " + attachment.name} title="В корзину" disabled={busyKey === key || clearingTrash} onClick={() => void updateFile(item, "trash")}>{busyKey === key ? <LoaderCircle size={16} className="files-spinner" /> : <Trash2 size={16} />}</button>}
                   </div>
                 </article>
               );
@@ -257,10 +326,9 @@ export default function FilesPage() {
         ) : (
           <div className="files-empty">
             <FileText size={25} strokeWidth={1.4} />
-            <h2>{items.length ? "Файлы не найдены" : "Пока нет вложений"}</h2>
-            <p>{items.length ? "Измени запрос или фильтр." : "Прикрепляй документы и изображения к заметкам — они появятся здесь."}</p>
+            <h2>{hasExtraFilters ? "Файлы не найдены" : trashView ? "Корзина пуста" : collectionCount ? "Файлы не найдены" : "Пока нет вложений"}</h2>
+            <p>{hasExtraFilters ? "Измени запрос или фильтр." : trashView ? "Удалённые вложения появятся здесь." : collectionCount ? "В этой категории пока нет файлов." : "Прикрепляй документы и изображения к заметкам — они появятся здесь."}</p>
             {!trashView && !items.length && <Link href="/notes">Открыть заметки</Link>}
-            {trashView && !trashedCount && <Link href="/notes">В корзине пока пусто</Link>}
           </div>
         )}
       </section>
