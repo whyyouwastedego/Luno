@@ -24,10 +24,15 @@ export default function Home() {
   return (
     <main className="site-shell">
       <header className="topbar">
-        <a className="brand" href="#" aria-label="Luno — главная">
-          <span className="brand-name">Luno</span>
-          <span className="brand-caption">пространство для идей</span>
-        </a>
+        <div className="brand-group">
+          <a className="brand" href="#" aria-label="Luno — главная">
+            <span className="brand-name">Luno</span>
+            <span className="brand-caption">пространство для идей</span>
+          </a>
+          <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
+            {theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
+          </button>
+        </div>
         <nav className={`desktop-nav ${menuOpen ? "is-open" : ""}`} aria-label="Главная навигация">
           <a href="#possibilities" onClick={() => setMenuOpen(false)}>Возможности</a>
           <a href="#manifesto" onClick={() => setMenuOpen(false)}>О Luno</a>
@@ -36,9 +41,6 @@ export default function Home() {
           <a className="nav-cta" href="#create" onClick={() => setMenuOpen(false)}>Начать бесплатно</a>
         </nav>
         <div className="topbar-actions">
-          <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
-            {theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
-          </button>
           <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}>
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
