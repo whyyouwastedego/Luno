@@ -881,8 +881,9 @@ export default function NotesPage() {
                 <input ref={fileInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.docx,.xlsx,.zip" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
               </div>
               <div ref={editorRef} className="notes-content-input" dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder="Начни записывать…" onInput={(event) => {
+                 const content = event.currentTarget.innerHTML;
                  markDirty();
-                 setDraft((current) => current ? { ...current, content: event.currentTarget.innerHTML } : current);
+                 setDraft((current) => current ? { ...current, content } : current);
                  const selection = window.getSelection();
                  const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
                  const editor = editorRef.current;
