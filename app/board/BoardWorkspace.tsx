@@ -358,6 +358,22 @@ export default function BoardWorkspace() {
     const installCardTool = () => {
       const toolbar = root.querySelector(".App-toolbar");
       if (!toolbar || toolbar.querySelector(".luno-board-toolbar-card")) return;
+      const firstTool = toolbar.querySelector(".ToolIcon");
+      if (!firstTool) return;
+
+      // Excalidraw's toolbar is a column containing a dedicated horizontal
+      // Stack.Row. Find that row instead of appending to the column root.
+      let row: HTMLElement | null = firstTool.parentElement as HTMLElement | null;
+      while (row && row !== toolbar) {
+        const toolChildren = Array.from(row.children).filter((child) =>
+          (child as HTMLElement).matches(".ToolIcon") ||
+          (child as HTMLElement).querySelector(".ToolIcon"),
+        );
+        if (toolChildren.length >= 5) break;
+        row = row.parentElement;
+      }
+      if (!row || row === toolbar) return;
+
       const button = document.createElement("button");
       button.type = "button";
       button.className = "ToolIcon luno-board-toolbar-card";
@@ -365,7 +381,7 @@ export default function BoardWorkspace() {
       button.setAttribute("title", "Добавить карточку");
       button.innerHTML = '<span class="ToolIcon__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg></span>';
       button.addEventListener("click", () => { void addBoardCard(); });
-      toolbar.appendChild(button);
+      row.appendChild(button);
     };
 
     const removeUnwantedControls = () => {
