@@ -440,3 +440,102 @@ html:has(.luno-board-page), body:has(.luno-board-page) {
 .luno-board-sync{color:var(--subtle);font-size:11px;white-space:nowrap}.luno-board-sync.is-error{color:#bd5d68}.luno-board-sync-retry{padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text);font-size:10px;cursor:pointer}.luno-board-sync-retry:hover{border-color:var(--accent-strong)}
 @media(max-width:700px){.luno-board-sync{font-size:9px}.luno-board-sync-retry{padding:4px 6px;font-size:9px}}
 @media(max-width:380px){.luno-board-sync{max-width:76px;overflow:hidden;text-overflow:ellipsis}}
+
+
+/* Compact, navigable overview for large canvases. */
+.luno-minimap {
+  position: relative;
+  z-index: 20;
+  color: var(--text);
+  font-family: inherit;
+}
+.luno-minimap__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 11px;
+  background: var(--page);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(38, 31, 65, .08);
+  cursor: pointer;
+}
+.luno-minimap__trigger:hover,
+.luno-minimap__trigger[aria-expanded="true"] {
+  color: var(--accent-strong);
+  border-color: color-mix(in srgb, var(--accent-strong) 28%, var(--line));
+  background: var(--surface);
+}
+.luno-minimap__panel {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(226px, calc(100vw - 28px));
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--page);
+  box-shadow: 0 14px 40px rgba(38, 31, 65, .16);
+}
+.luno-minimap__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 1px 8px;
+}
+.luno-minimap__heading strong {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.luno-minimap__heading span,
+.luno-minimap__empty {
+  color: var(--subtle);
+  font-size: 9px;
+}
+.luno-minimap__svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: crosshair;
+  touch-action: none;
+}
+.luno-minimap__svg:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.luno-minimap__viewport {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent-strong);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.luno-minimap__empty {
+  display: block;
+  margin: 7px 2px 0;
+}
+:root[data-theme="dark"] .luno-minimap__panel {
+  box-shadow: 0 14px 44px rgba(0, 0, 0, .34);
+}
+@media (max-width: 700px) {
+  .luno-minimap__trigger {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+  .luno-minimap__panel {
+    width: min(204px, calc(100vw - 24px));
+  }
+}
