@@ -191,6 +191,10 @@ export default function NotesPage() {
   }, [draft?.id, draft?.content]);
 
   function openNote(note: NoteRow) {
+    if (note.id === selectedIdRef.current && draft?.id === note.id) {
+      setMobileNoteListOpen(false);
+      return;
+    }
     dirtyRef.current = false;
     setSaveState("saved");
     setUnlockedPassword("");
