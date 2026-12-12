@@ -750,7 +750,8 @@ export default function NotesPage() {
       if (importInput.current) importInput.current.value = "";
     }
   }
-\n  function exportNote() {
+
+  function exportNote() {
     if (!selectedNote || !draft) return;
     const safeName = (draft.title || "luno-note").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 60);
     if (selectedNote.is_encrypted && !draft.content) {
