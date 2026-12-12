@@ -162,3 +162,6 @@ body:has(.auth-page){height:auto;min-height:100svh;overflow-x:hidden;overflow-y:
 .auth-submit:disabled{opacity:.65;cursor:wait;transform:none}
 .auth-spinner{animation:auth-spin .8s linear infinite}
 @keyframes auth-spin{to{transform:rotate(360deg)}}
+
+.canvas-attribution{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;color:var(--subtle);font-size:10px;letter-spacing:.02em;opacity:.62;white-space:nowrap;pointer-events:none}
+@media(max-width:600px){.canvas-attribution{bottom:10px;font-size:9px}}
