@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
 export default function Home() {
@@ -25,10 +26,10 @@ export default function Home() {
     <main className="site-shell">
       <header className="topbar">
         <div className="brand-group">
-          <a className="brand" href="#" aria-label="Luno — главная">
+          <Link className="brand" href="/" aria-label="Luno — главная">
             <span className="brand-name">Luno</span>
             <span className="brand-caption">пространство для идей</span>
-          </a>
+          </Link>
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
             {theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
           </button>
@@ -37,8 +38,8 @@ export default function Home() {
           <a href="/features" onClick={() => setMenuOpen(false)}>Возможности</a>
           <a href="#manifesto" onClick={() => setMenuOpen(false)}>О Luno</a>
           <a href="mailto:hello@luno.space" onClick={() => setMenuOpen(false)}>Обратная связь</a>
-          <a href="/login" onClick={() => setMenuOpen(false)}>Войти</a>
-          <a className="nav-cta" href="/signup" onClick={() => setMenuOpen(false)}>Начать бесплатно</a>
+          <Link href="/login" onClick={() => setMenuOpen(false)}>Войти</Link>
+          <Link className="nav-cta" href="/signup" onClick={() => setMenuOpen(false)}>Начать бесплатно</Link>
         </nav>
         <div className="topbar-actions">
           <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}>
@@ -60,8 +61,8 @@ export default function Home() {
             на одном бесконечном холсте.
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="/signup" id="create">Создать пространство <ArrowUpRight size={15} /></a>
-            <a className="login-link" href="/login" id="login">Уже есть аккаунт? Войти <ArrowRight size={14} /></a>
+            <Link className="primary-button" href="/signup" id="create">Создать пространство <ArrowUpRight size={15} /></Link>
+            <Link className="login-link" href="/login" id="login">Уже есть аккаунт? Войти <ArrowRight size={14} /></Link>
             <span className="microcopy">Бесплатно · Начни за минуту</span>
           </div>
         </div>
