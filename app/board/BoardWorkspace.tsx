@@ -98,11 +98,10 @@ export default function BoardWorkspace() {
     if (!root) return;
 
     const removeUnwantedControls = () => {
-      document.querySelectorAll("button, a, [role='button'], [role='menuitem'], [title], [aria-label]").forEach((element) => {
+      root.querySelectorAll("button, a, [role='button'], [role='menuitem'], [title], [aria-label]").forEach((element) => {
         const node = element as HTMLElement;
         const label = [
           node.innerText,
-          node.textContent,
           node.getAttribute("aria-label"),
           node.getAttribute("title"),
           node.getAttribute("data-testid"),
@@ -110,20 +109,21 @@ export default function BoardWorkspace() {
 
         if (label.includes("библиотек") || label.includes("library") || label.includes("find on canvas") || label.includes("найти на холсте")) {
           const target = node.closest("button, a, [role='button'], [role='menuitem']") as HTMLElement | null;
-          (target || node).style.setProperty("display", "none", "important");
-          (target || node).setAttribute("aria-hidden", "true");
+          const item = target || node;
+          if (item.style.display !== "none") {
+            item.style.display = "none";
+            item.setAttribute("aria-hidden", "true");
+          }
         }
       });
     };
 
     removeUnwantedControls();
+    // Observe only inserted/removed UI. Watching attributes here would observe
+    // our own hide operation and can create an endless MutationObserver loop.
     const observer = new MutationObserver(removeUnwantedControls);
-    observer.observe(root, { childList: true, subtree: true, attributes: true });
-    const timer = window.setInterval(removeUnwantedControls, 700);
-    return () => {
-      observer.disconnect();
-      window.clearInterval(timer);
-    };
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [ready]);
 
   function saveBoardName() {
