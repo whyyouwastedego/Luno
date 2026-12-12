@@ -384,3 +384,19 @@ a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,va
   .notes-icon-button { width: 30px; height: 30px; }
   .notes-save-button { padding-inline: 8px; }
 }
+
+
+/* Plain language switch — intentionally no border, glow, gradient or card styling. */
+.language-toggle{
+  position:fixed;top:18px;right:20px;z-index:10000;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:30px;height:28px;padding:0 4px;
+  border:0!important;border-radius:0!important;outline:none;
+  background:transparent!important;box-shadow:none!important;
+  color:var(--muted);font:600 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:.06em;cursor:pointer;opacity:.78;
+  transition:opacity .15s ease,color .15s ease;
+}
+.language-toggle:hover{opacity:1;color:var(--text);background:transparent!important;box-shadow:none!important}
+.language-toggle:focus-visible{outline:1px solid currentColor!important;outline-offset:3px}
+@media(max-width:760px){.language-toggle{top:12px;right:12px;min-width:28px;height:26px}}
