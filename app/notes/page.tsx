@@ -712,7 +712,15 @@ export default function NotesPage() {
             throw new Error("Формат не поддерживается. Используй MD, TXT, HTML или JSON.");
           }
 
-          const payload = encrypted ? {
+          const payload: {
+            title: string;
+            content: string;
+            is_encrypted: boolean;
+            encryption_salt: string | null;
+            encryption_iv: string | null;
+            folder_id: string | null;
+            attachments: NoteAttachment[];
+          } = encrypted ? {
             title: "Зашифрованная заметка",
             content: encrypted.content as string,
             is_encrypted: true,
@@ -729,7 +737,9 @@ export default function NotesPage() {
             folder_id: selectedFolderId,
             attachments: [],
           };
-          const { data, error: insertError } = await supabase.from("user_notes").insert(payload).select("*").single();
+          // The database columns are nullable; generated Supabase types currently
+          // incorrectly mark encryption_salt/encryption_iv as non-null strings.
+          const { data, error: insertError } = await supabase.from("user_notes").insert(payload as never).select("*").single();
           if (insertError) throw insertError;
           const row = data as NoteRow;
           setNotes((current) => [row, ...current]);
