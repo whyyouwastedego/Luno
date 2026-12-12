@@ -4,24 +4,16 @@
 .luno-board-brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap;color:var(--text);text-decoration:none}.luno-board-brand>span{font-size:20px;font-weight:760;letter-spacing:-.8px}.luno-board-brand small{font-size:11px;color:var(--subtle)}
 .luno-board-divider{width:1px;height:28px;background:var(--line)}
 .luno-board-title{display:flex;flex-direction:column;gap:3px;white-space:nowrap}.luno-board-title strong{font-size:13px;font-weight:700}.luno-board-title small{font-size:10px;color:var(--subtle)}
-.luno-board-controls{gap:10px}.luno-board-mode{display:flex;align-items:center;gap:3px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
-.luno-board-mode button,.luno-board-create,.luno-board-back,.luno-board-theme{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;border:0;border-radius:8px;padding:0 11px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .18s ease,color .18s ease}
-.luno-board-mode button.active{background:var(--page);color:var(--text);box-shadow:0 1px 5px rgba(30,25,55,.08)}
-.luno-board-mode button:hover,.luno-board-back:hover{color:var(--text)}
-.luno-board-theme{width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--line);border-radius:50%;color:var(--text)}
-.luno-board-theme:hover{background:var(--surface)}
-.luno-board-back{border:1px solid var(--line);color:var(--text);text-decoration:none}
-.luno-board-controls select,.luno-board-name-input{height:36px;max-width:170px;min-width:0;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--page);color:var(--text);font:inherit;font-size:11px}
-.luno-board-create{background:var(--nav-button);color:var(--nav-button-text);padding:0 13px}.luno-board-create:hover{opacity:.86}
-.luno-board-subbar{height:38px;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(20px,4vw,64px);border-bottom:1px solid var(--line);background:var(--page)}
-.luno-board-current{font-size:11px;font-weight:650;color:var(--text)}.luno-board-status{display:flex;align-items:center;gap:7px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--subtle);font-size:10px}.luno-board-status i{width:6px;height:6px;flex:none;border-radius:50%;background:#79b99a}.luno-board-status i.loading{background:var(--accent)}
+.luno-board-controls{gap:12px}
+.luno-board-save-status{display:flex;align-items:center;gap:8px;color:var(--subtle);font-size:11px;white-space:nowrap}.luno-board-save-status i{width:6px;height:6px;border-radius:50%;background:#79b99a}
+.luno-board-theme,.luno-board-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;color:var(--text);font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.luno-board-theme{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%}.luno-board-theme:hover,.luno-board-back:hover{background:var(--surface)}
+.luno-board-back{text-decoration:none}
 .luno-board-canvas{position:relative;flex:1;min-width:0;min-height:0;background:var(--page)}
-.luno-board-canvas .excalidraw{--color-primary:var(--accent-strong);--color-primary-darker:#7864d8;--color-primary-darkest:#6652c4;--island-bg-color:var(--page);--popup-bg-color:var(--page);--button-gray-1:var(--surface)}
+.luno-board-canvas .excalidraw{--color-primary:var(--accent-strong);--color-primary-darker:#7864d8;--color-primary-darkest:#6652c4;--island-bg-color:var(--page);--popup-bg-color:var(--page);--button-gray-1:var(--surface);height:100%}
 .luno-board-canvas .excalidraw .App-menu_top{background:var(--page)}
 .luno-board-canvas .excalidraw .Island{border-color:var(--line);box-shadow:0 8px 28px rgba(50,40,90,.08)}
-.luno-board-canvas .excalidraw .layer-ui__wrapper__top-right{top:12px;right:14px}
 .luno-board-loading{height:100%;display:grid;place-items:center;color:var(--subtle);font-size:13px}
-.luno-board-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--page);color:var(--muted);font-size:10px;box-shadow:0 8px 25px rgba(30,25,55,.08)}
-.luno-board-page button:focus-visible,.luno-board-page input:focus-visible,.luno-board-page select:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
-@media(max-width:900px){.luno-board-header{height:auto;min-height:68px;padding:10px 16px;align-items:flex-start;flex-direction:column;gap:10px}.luno-board-controls{width:100%;flex-wrap:wrap}.luno-board-brand-area{gap:12px}.luno-board-title small{display:none}.luno-board-controls select,.luno-board-name-input{flex:1;max-width:none}.luno-board-subbar{padding:0 16px}.luno-board-status{max-width:70%}}
-@media(max-width:520px){.luno-board-brand small,.luno-board-divider,.luno-board-title{display:none}.luno-board-brand>span{font-size:18px}.luno-board-controls{gap:6px}.luno-board-mode button{padding:0 8px;font-size:10px}.luno-board-create{padding:0 9px}.luno-board-back{padding:0 9px;font-size:0}.luno-board-back svg{width:16px;height:16px}.luno-board-theme{width:34px;height:34px;min-height:34px}.luno-board-subbar{height:34px;min-height:34px}.luno-board-current{font-size:10px}.luno-board-status{font-size:9px;max-width:58%}}
+.luno-board-page button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+@media(max-width:700px){.luno-board-header{height:auto;min-height:68px;padding:10px 16px;gap:12px}.luno-board-brand-area{gap:12px}.luno-board-title small,.luno-board-divider{display:none}.luno-board-controls{gap:7px}.luno-board-save-status{font-size:9px}.luno-board-back{font-size:0;padding:0 9px}.luno-board-back svg{width:16px;height:16px}}
+@media(max-width:420px){.luno-board-brand small{display:none}.luno-board-brand>span{font-size:18px}.luno-board-title strong{font-size:11px}.luno-board-save-status{max-width:112px;overflow:hidden;text-overflow:ellipsis}}
