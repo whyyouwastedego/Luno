@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, StickyNote, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "luno-canvas/index.css";
