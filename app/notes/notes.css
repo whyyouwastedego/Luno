@@ -91,3 +91,9 @@ html:has(.notes-page),body:has(.notes-page){height:auto;min-height:100%;overflow
 .notes-link-option small{flex:0 0 auto;color:var(--subtle);font-size:9px}
 .notes-link-empty{margin:0;padding:12px 8px;color:var(--subtle);font-size:11px}
 @media(max-width:760px){.notes-link-picker{top:72px;width:min(360px,100%)}}
+
+.notes-empty-trash{width:100%;min-height:32px;display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 2px;padding:0 10px;border:1px solid color-mix(in srgb,#bd5d68 30%,var(--line));border-radius:6px;background:transparent;color:#a34852;font:inherit;font-size:10px;cursor:pointer}
+.notes-empty-trash:hover:not(:disabled){background:color-mix(in srgb,#bd5d68 8%,var(--surface))}
+.notes-empty-trash:disabled{opacity:.55;cursor:wait}
+.notes-trash-spinner{animation:notes-trash-spin .8s linear infinite}
+@keyframes notes-trash-spin{to{transform:rotate(360deg)}}
