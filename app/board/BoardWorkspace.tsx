@@ -28,15 +28,31 @@ export default function BoardWorkspace() {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("Моё пространство");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userIdRef = useRef<string | null>(null);
+  const sceneRef = useRef<any>(EMPTY_SCENE);
+  const boardNameRef = useRef("Моё пространство");
+
+  const persistBoard = useCallback(async (scene: any, name: string) => {
+    const supabase = getSupabaseBrowserClient();
+    const userId = userIdRef.current;
+    if (!supabase || !userId) return;
+
+    try {
+      const { error } = await supabase.from("user_boards").upsert({
+        user_id: userId,
+        board_name: name,
+        scene,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id" });
+      if (error) console.error("Luno board cloud save failed:", error.message);
+    } catch (error) {
+      console.error("Luno board cloud save failed:", error);
+    }
+  }, []);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("luno-theme") === "dark" ? "dark" : "light";
     setTheme(savedTheme);
-    const savedBoardName = window.localStorage.getItem(BOARD_NAME_KEY)?.trim();
-    if (savedBoardName) {
-      setBoardName(savedBoardName);
-      setNameDraft(savedBoardName);
-    }
     document.documentElement.dataset.theme = savedTheme;
 
     const supabase = getSupabaseBrowserClient();
@@ -46,22 +62,60 @@ export default function BoardWorkspace() {
     }
 
     let active = true;
-    supabase.auth.getSession().then(({ data, error }) => {
+    supabase.auth.getSession().then(async ({ data, error }) => {
       if (!active) return;
       if (error || !data.session) {
         router.replace("/login?next=/board");
         return;
       }
 
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.elements)) setInitialData(parsed);
-        }
-      } catch {
-        window.localStorage.removeItem(STORAGE_KEY);
+      const userId = data.session.user.id;
+      userIdRef.current = userId;
+
+      // Cloud data is authoritative. Local storage is used only as a one-time
+      // migration source for boards created before cloud sync was added.
+      const { data: cloudBoard, error: loadError } = await supabase
+        .from("user_boards")
+        .select("scene, board_name")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (loadError) {
+        console.error("Luno board cloud load failed:", loadError.message);
       }
+
+      if (cloudBoard?.scene && Array.isArray(cloudBoard.scene.elements)) {
+        sceneRef.current = cloudBoard.scene;
+        setInitialData(cloudBoard.scene);
+        const cloudName = (cloudBoard.board_name || "Моё пространство").trim();
+        boardNameRef.current = cloudName;
+        setBoardName(cloudName);
+        setNameDraft(cloudName);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudBoard.scene));
+        window.localStorage.setItem(BOARD_NAME_KEY, cloudName);
+      } else {
+        let localScene = EMPTY_SCENE;
+        let localName = window.localStorage.getItem(BOARD_NAME_KEY)?.trim() || "Моё пространство";
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.elements)) localScene = parsed;
+          }
+        } catch {
+          window.localStorage.removeItem(STORAGE_KEY);
+        }
+        sceneRef.current = localScene;
+        boardNameRef.current = localName;
+        setInitialData(localScene);
+        setBoardName(localName);
+        setNameDraft(localName);
+        // Copy the existing device's board into the account on first cloud use.
+        await persistBoard(localScene, localName);
+      }
+
       setAuthorized(true);
       setReady(true);
     });
@@ -75,7 +129,7 @@ export default function BoardWorkspace() {
       listener.subscription.unsubscribe();
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [router]);
+  }, [router, persistBoard]);
 
   const handleChange = useCallback((elements: readonly any[], appState: any, files: Record<string, any>) => {
     const {
@@ -84,14 +138,18 @@ export default function BoardWorkspace() {
       contextMenu, ...stableAppState
     } = appState || {};
     const scene = { elements: [...elements], appState: stableAppState, files: files || {} };
+    sceneRef.current = scene;
+
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(scene));
-      } catch {
+      } catch (error) {
+        console.warn("Luno local cache could not be updated:", error);
       }
-    }, 500);
-  }, []);
+      void persistBoard(scene, boardNameRef.current);
+    }, 700);
+  }, [persistBoard]);
 
   useEffect(() => {
     const root = document.querySelector(".luno-board-canvas");
@@ -119,19 +177,19 @@ export default function BoardWorkspace() {
     };
 
     removeUnwantedControls();
-    // Observe only inserted/removed UI. Watching attributes here would observe
-    // our own hide operation and can create an endless MutationObserver loop.
     const observer = new MutationObserver(removeUnwantedControls);
     observer.observe(root, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [ready]);
 
-  function saveBoardName() {
+  async function commitBoardName() {
     const next = nameDraft.trim() || "Моё пространство";
+    boardNameRef.current = next;
     setBoardName(next);
     setNameDraft(next);
     window.localStorage.setItem(BOARD_NAME_KEY, next);
     setEditingName(false);
+    await persistBoard(sceneRef.current, next);
   }
 
   function toggleTheme() {
@@ -151,14 +209,7 @@ export default function BoardWorkspace() {
         <div className="luno-board-brand-area">
           <div className="luno-board-title">
             {editingName ? (
-              <form className="luno-board-name-form" onSubmit={(event) => {
-                event.preventDefault();
-                const next = nameDraft.trim() || "Моё пространство";
-                setBoardName(next);
-                setNameDraft(next);
-                window.localStorage.setItem(BOARD_NAME_KEY, next);
-                setEditingName(false);
-              }}>
+              <form className="luno-board-name-form" onSubmit={(event) => { event.preventDefault(); void commitBoardName(); }}>
                 <input aria-label="Название холста" autoFocus maxLength={60} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} />
                 <button type="submit" aria-label="Сохранить название"><Check size={14} /></button>
                 <button type="button" aria-label="Отменить переименование" onClick={() => { setNameDraft(boardName); setEditingName(false); }}><X size={14} /></button>
