@@ -140,6 +140,7 @@ export default function NotesPage() {
   const [unlockedPassword, setUnlockedPassword] = useState("");
   const [passwordMode, setPasswordMode] = useState<"encrypt" | "unlock" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [clearingTrash, setClearingTrash] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [attachments, setAttachments] = useState<NoteAttachment[]>([]);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
@@ -467,6 +468,64 @@ export default function NotesPage() {
     setSelectedId(remaining[0]?.id || null);
     if (!remaining.length) setDraft(null);
   }
+  async function emptyTrash() {
+    if (!supabase) return;
+    const trashed = notes.filter((note) => Boolean(note.deleted_at));
+    if (!trashed.length) return;
+    const countLabel = trashed.length === 1 ? "1 заметку" : trashed.length + " заметок";
+    if (!window.confirm("Удалить навсегда " + countLabel + " из корзины? Восстановить их будет нельзя.")) return;
+
+    setClearingTrash(true);
+    setError("");
+    try {
+      const ids = trashed.map((note) => note.id);
+      const { data: deletedRows, error: deleteError } = await supabase.from("user_notes")
+        .delete()
+        .in("id", ids)
+        .not("deleted_at", "is", null)
+        .select("id");
+      if (deleteError) throw deleteError;
+
+      const deletedIds = new Set((deletedRows || []).map((row) => row.id as string));
+      if (!deletedIds.size) {
+        setError("Корзина уже изменилась в другом окне. Обнови страницу.");
+        return;
+      }
+
+      const paths = [...new Set(trashed
+        .filter((note) => deletedIds.has(note.id))
+        .flatMap((note) => Array.isArray(note.attachments) ? note.attachments.map((item) => item.path) : [])
+        .filter((path): path is string => typeof path === "string" && path.length > 0))];
+      setNotes((current) => current.filter((note) => !deletedIds.has(note.id)));
+      if (selectedIdRef.current && deletedIds.has(selectedIdRef.current)) {
+        dirtyRef.current = false;
+        setDraft(null);
+        setAttachments([]);
+        setSelectedId(null);
+        setMobileNoteListOpen(true);
+      }
+
+      let cleanupFailed = false;
+      for (const path of paths) {
+        const { data: references, error: referenceError } = await supabase.from("user_notes")
+          .select("id")
+          .contains("attachments", [{ path }])
+          .limit(1);
+        if (referenceError) { cleanupFailed = true; continue; }
+        if ((references || []).length) continue;
+        const { error: storageError } = await supabase.storage.from("note-attachments").remove([path]);
+        if (storageError) cleanupFailed = true;
+      }
+      if (cleanupFailed) setError("Корзина очищена; часть вложений оставлена в хранилище, чтобы не удалить файлы, используемые другими заметками.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Не удалось очистить корзину.");
+    } finally {
+      setClearingTrash(false);
+    }
+  }
+  function requestEmptyTrash() {
+    runAfterSave(() => { void emptyTrash(); });
+  }
   function requestRemoveNote() {
     runAfterSave(() => { void removeNote(); });
   }
@@ -768,6 +827,9 @@ export default function NotesPage() {
             <button type="button" className={noteView === "favorites" ? "is-active" : ""} onClick={() => changeNoteView("favorites")}>Избранное</button>
             <button type="button" className={noteView === "trash" ? "is-active" : ""} onClick={() => changeNoteView("trash")}>Корзина <span>{notes.filter((note) => note.deleted_at).length}</span></button>
           </nav>
+          {noteView === "trash" && notes.some((note) => note.deleted_at) && <button type="button" className="notes-empty-trash" disabled={clearingTrash} onClick={requestEmptyTrash}>
+            {clearingTrash ? <LoaderCircle size={13} className="notes-trash-spinner" /> : <Trash2 size={13} />} {clearingTrash ? "Очищаем…" : "Очистить корзину"}
+          </button>}
           <div className="notes-folders">
             <div className="notes-folders-heading"><span>Папки</span><button type="button" onClick={() => void createFolder()} aria-label="Создать папку" title="Создать папку"><Plus size={14} /></button></div>
             {folders.map((folder) => <div className={"notes-folder-row" + (selectedFolderId === folder.id ? " is-active" : "")} key={folder.id}>
