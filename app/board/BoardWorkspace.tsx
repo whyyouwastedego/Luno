@@ -109,7 +109,7 @@ export default function BoardWorkspace() {
           <span className="luno-board-divider" />
           <div className="luno-board-title">
             <strong>Моё пространство</strong>
-            <small>Бесконечный холст</small>
+            <small>Бесконечный холст <span className="luno-board-powered">· Powered by Excalidraw</span></small>
           </div>
         </div>
         <div className="luno-board-controls">
