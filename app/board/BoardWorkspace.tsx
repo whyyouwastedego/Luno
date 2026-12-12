@@ -98,7 +98,7 @@ export default function BoardWorkspace() {
     if (!root) return;
 
     const removeUnwantedControls = () => {
-      root.querySelectorAll("button, a, [role='button'], [role='menuitem'], [title], [aria-label]").forEach((element) => {
+      document.querySelectorAll("button, a, [role='button'], [role='menuitem'], [title], [aria-label]").forEach((element) => {
         const node = element as HTMLElement;
         const label = [
           node.innerText,
