@@ -79,7 +79,7 @@ function translateTree(root: Node, locale: Locale) {
     const value = node.nodeValue ?? "";
     const trimmed = value.trim();
     const replacement = locale === "en" ? translations[trimmed] : reverse[trimmed];
-    if (replacement) node.nodeValue = value.replace(trimmed, replacement);
+    if (replacement && replacement !== trimmed) node.nodeValue = value.replace(trimmed, replacement);
   };
   if (root.nodeType === Node.TEXT_NODE) { translateText(root); return; }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
@@ -92,7 +92,7 @@ function translateTree(root: Node, locale: Locale) {
         if (!value) continue;
         const trimmed = value.trim();
         const replacement = locale === "en" ? translations[trimmed] : reverse[trimmed];
-        if (replacement) node.setAttribute(attr, value.replace(trimmed, replacement));
+        if (replacement && replacement !== trimmed) node.setAttribute(attr, value.replace(trimmed, replacement));
       }
     }
     node = walker.nextNode();
