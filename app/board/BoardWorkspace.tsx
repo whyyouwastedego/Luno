@@ -6,15 +6,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, LoaderCircle, Moon, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
-import "@excalidraw/excalidraw/index.css";
+import "luno-canvas/index.css";
 import "./board.css";
 
-const Excalidraw = dynamic(
-  () => import("@excalidraw/excalidraw").then((module) => module.Excalidraw),
+const CanvasEditor = dynamic(
+  () => import("luno-canvas").then((module) => module.Excalidraw),
   { ssr: false, loading: () => <div className="luno-board-loading">Открываем пространство…</div> },
 );
 
-const STORAGE_KEY = "luno-excalidraw-scene";
+const STORAGE_KEY = "luno-board-scene";
 const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#f6f5f0", gridSize: 20 }, files: {} };
 
 export default function BoardWorkspace() {
@@ -125,7 +125,7 @@ export default function BoardWorkspace() {
         </div>
       </header>
       <section className="luno-board-canvas" aria-label="Рабочее пространство Luno">
-        {ready && <Excalidraw
+        {ready && <CanvasEditor
           initialData={initialData}
           onChange={handleChange}
           theme={theme}
