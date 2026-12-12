@@ -64,22 +64,27 @@ const translations: Record<string, string> = {
 const reverse = Object.fromEntries(Object.entries(translations).map(([ru, en]) => [en, ru]));
 
 function translateTree(root: Node, locale: Locale) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let node: Node | null;
-  while ((node = walker.nextNode())) {
+  const translateText = (node: Node) => {
     const value = node.nodeValue ?? "";
     const trimmed = value.trim();
     const replacement = locale === "en" ? translations[trimmed] : reverse[trimmed];
     if (replacement) node.nodeValue = value.replace(trimmed, replacement);
-  }
-  if (root instanceof HTMLElement) {
-    for (const attr of ["placeholder", "aria-label", "title"]) {
-      const value = root.getAttribute(attr);
-      if (!value) continue;
-      const trimmed = value.trim();
-      const replacement = locale === "en" ? translations[trimmed] : reverse[trimmed];
-      if (replacement) root.setAttribute(attr, value.replace(trimmed, replacement));
+  };
+  if (root.nodeType === Node.TEXT_NODE) { translateText(root); return; }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  let node: Node | null = root;
+  while (node) {
+    if (node.nodeType === Node.TEXT_NODE) translateText(node);
+    if (node instanceof HTMLElement) {
+      for (const attr of ["placeholder", "aria-label", "title"]) {
+        const value = node.getAttribute(attr);
+        if (!value) continue;
+        const trimmed = value.trim();
+        const replacement = locale === "en" ? translations[trimmed] : reverse[trimmed];
+        if (replacement) node.setAttribute(attr, value.replace(trimmed, replacement));
+      }
     }
+    node = walker.nextNode();
   }
 }
 
