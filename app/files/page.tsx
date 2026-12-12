@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDownToLine, ArrowLeft, FileArchive, FileImage, FileText, LoaderCircle,
-  Search, Trash2,
+  RotateCcw, Search, Trash2,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "./files.css";
@@ -15,6 +15,7 @@ type NoteAttachment = {
   type: string;
   size: number;
   uploaded_at?: string;
+  deleted_at?: string | null;
 };
 type NoteRow = {
   id: string;
@@ -49,6 +50,7 @@ export default function FilesPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FileFilter>("all");
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [trashView, setTrashView] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
@@ -89,10 +91,13 @@ export default function FilesPage() {
 
   useEffect(() => { void loadFiles(); }, [loadFiles]);
 
+  const activeCount = items.filter(({ attachment }) => !attachment.deleted_at).length;
+  const trashedCount = items.length - activeCount;
   const visibleItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("ru");
     return items
       .filter(({ attachment, note }) => {
+        if (Boolean(attachment.deleted_at) !== trashView) return false;
         if (filter !== "all" && categoryOf(attachment) !== filter) return false;
         const noteTitle = note.is_encrypted ? "зашифрованная заметка" : note.title || "без названия";
         return !query || attachment.name.toLocaleLowerCase("ru").includes(query) || noteTitle.toLocaleLowerCase("ru").includes(query);
@@ -102,7 +107,7 @@ export default function FilesPage() {
         const rightDate = new Date(right.attachment.uploaded_at || right.note.updated_at).getTime();
         return sort === "newest" ? rightDate - leftDate : leftDate - rightDate;
       });
-  }, [items, search, filter, sort]);
+  }, [items, search, filter, sort, trashView]);
 
   async function downloadFile(item: FileItem) {
     const supabase = getSupabaseBrowserClient();
@@ -118,9 +123,10 @@ export default function FilesPage() {
     window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   }
 
-  async function removeFile(item: FileItem) {
+  async function updateFile(item: FileItem, action: "trash" | "restore" | "delete") {
     const { attachment, note } = item;
-    if (!window.confirm("Удалить «" + attachment.name + "» из заметки «" + (note.is_encrypted ? "Зашифрованная заметка" : note.title || "Без названия") + "»? Файл исчезнет из заметки и хранилища.")) return;
+    if (action === "trash" && !window.confirm("Переместить «" + attachment.name + "» из заметки «" + (note.is_encrypted ? "Зашифрованная заметка" : note.title || "Без названия") + "» в корзину? Файл можно будет восстановить.")) return;
+    if (action === "delete" && !window.confirm("Удалить «" + attachment.name + "» из корзины навсегда? Если файл используется в других заметках, там он останется.")) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     const key = note.id + ":" + attachment.path;
@@ -134,19 +140,34 @@ export default function FilesPage() {
       if (readError) throw readError;
       if (!current) throw new Error("Заметка больше недоступна.");
       const currentAttachments = (Array.isArray(current.attachments) ? current.attachments : []) as NoteAttachment[];
-      if (!currentAttachments.some((entry) => entry.path === attachment.path)) {
+      const matching = currentAttachments.filter((entry) => entry.path === attachment.path);
+      if (!matching.length || (action === "delete" && !matching.some((entry) => entry.deleted_at))) {
         setItems((all) => all.filter((entry) => !(entry.note.id === note.id && entry.attachment.path === attachment.path)));
         return;
       }
-      const next = currentAttachments.filter((entry) => entry.path !== attachment.path);
+      const updatedAt = new Date().toISOString();
+      const next = action === "delete"
+        ? currentAttachments.filter((entry) => entry.path !== attachment.path)
+        : currentAttachments.map((entry) => entry.path === attachment.path
+          ? { ...entry, deleted_at: action === "trash" ? updatedAt : null }
+          : entry);
       const { data: updated, error: updateError } = await supabase.from("user_notes")
-        .update({ attachments: next, updated_at: new Date().toISOString() })
+        .update({ attachments: next, updated_at: updatedAt })
         .eq("id", note.id)
         .eq("updated_at", current.updated_at)
-        .select("id")
+        .select("attachments, updated_at")
         .maybeSingle();
       if (updateError) throw updateError;
       if (!updated) throw new Error("Заметка изменилась в другом окне. Обнови страницу и повтори действие.");
+
+      if (action !== "delete") {
+        const updatedAttachment = ((updated.attachments || []) as NoteAttachment[]).find((entry) => entry.path === attachment.path);
+        if (!updatedAttachment) throw new Error("Не удалось обновить вложение. Обнови Центр файлов.");
+        setItems((all) => all.map((entry) => entry.note.id === note.id && entry.attachment.path === attachment.path
+          ? { ...entry, attachment: updatedAttachment, note: { ...entry.note, updated_at: updated.updated_at } }
+          : entry));
+        return;
+      }
 
       setItems((all) => all.filter((entry) => !(entry.note.id === note.id && entry.attachment.path === attachment.path)));
       const { data: references, error: referenceError } = await supabase.from("user_notes")
@@ -154,14 +175,17 @@ export default function FilesPage() {
         .contains("attachments", [{ path: attachment.path }])
         .limit(1);
       if (referenceError) {
-        setError("Ссылка удалена из заметки, но файл оставлен в хранилище: не удалось проверить другие ссылки.");
+        setError("Ссылка удалена из корзины, но файл оставлен в хранилище: не удалось проверить другие ссылки.");
         return;
       }
-      if ((references || []).length) return;
+      if ((references || []).length) {
+        setError("Ссылка удалена из корзины. Файл оставлен, потому что он используется в другой заметке.");
+        return;
+      }
       const { error: storageError } = await supabase.storage.from("note-attachments").remove([attachment.path]);
-      if (storageError) setError("Ссылка удалена из заметки, но файл не удалось очистить из хранилища: " + storageError.message);
+      if (storageError) setError("Ссылка удалена из корзины, но файл не удалось очистить из хранилища: " + storageError.message);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Не удалось удалить файл.");
+      setError(caught instanceof Error ? caught.message : "Не удалось обновить файл.");
     } finally {
       setBusyKey("");
     }
@@ -197,6 +221,10 @@ export default function FilesPage() {
           <label className="files-sort"><span>Дата</span><select value={sort} onChange={(event) => setSort(event.target.value as "newest" | "oldest")}><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option></select></label>
         </div>
 
+        <div className="files-trash-tabs" role="tablist" aria-label="Файлы и корзина">
+          <button type="button" role="tab" aria-selected={!trashView} className={!trashView ? "is-active" : ""} onClick={() => setTrashView(false)}>Файлы <span>{activeCount}</span></button>
+          <button type="button" role="tab" aria-selected={trashView} className={trashView ? "is-active" : ""} onClick={() => setTrashView(true)}>Корзина <span>{trashedCount}</span></button>
+        </div>
         {error && <p className="files-error" role="alert">{error}</p>}
         {visibleItems.length ? (
           <div className="files-list">
@@ -212,12 +240,15 @@ export default function FilesPage() {
                   <div className="files-file-copy"><strong title={attachment.name}>{attachment.name}</strong><span>{typeLabel(attachment)} <i /> {formatSize(attachment.size)}</span></div>
                   <div className="files-reference">
                     <Link href={"/notes?note=" + encodeURIComponent(note.id)}>{note.is_encrypted ? "Зашифрованная заметка" : note.title || "Без названия"} <span aria-hidden="true">↗</span></Link>
-                    {note.deleted_at && <small>В корзине</small>}
+                    {(attachment.deleted_at || note.deleted_at) && <small>{attachment.deleted_at ? "В корзине" : "Заметка в корзине"}</small>}
                   </div>
                   <time className="files-date" dateTime={date}>{new Date(date).toLocaleDateString("ru-RU")}</time>
                   <div className="files-row-actions">
                     <button type="button" aria-label={"Скачать " + attachment.name} title="Скачать" onClick={() => void downloadFile(item)}><ArrowDownToLine size={16} /></button>
-                    <button type="button" aria-label={"Удалить " + attachment.name} title="Удалить вложение" disabled={busyKey === key} onClick={() => void removeFile(item)}>{busyKey === key ? <LoaderCircle size={16} className="files-spinner" /> : <Trash2 size={16} />}</button>
+                    {trashView ? <>
+                      <button type="button" aria-label={"Восстановить " + attachment.name} title="Восстановить из корзины" disabled={busyKey === key} onClick={() => void updateFile(item, "restore")}>{busyKey === key ? <LoaderCircle size={16} className="files-spinner" /> : <RotateCcw size={16} />}</button>
+                      <button type="button" aria-label={"Удалить навсегда " + attachment.name} title="Удалить навсегда" disabled={busyKey === key} onClick={() => void updateFile(item, "delete")}><Trash2 size={16} /></button>
+                    </> : <button type="button" aria-label={"В корзину " + attachment.name} title="В корзину" disabled={busyKey === key} onClick={() => void updateFile(item, "trash")}>{busyKey === key ? <LoaderCircle size={16} className="files-spinner" /> : <Trash2 size={16} />}</button>}
                   </div>
                 </article>
               );
@@ -228,7 +259,8 @@ export default function FilesPage() {
             <FileText size={25} strokeWidth={1.4} />
             <h2>{items.length ? "Файлы не найдены" : "Пока нет вложений"}</h2>
             <p>{items.length ? "Измени запрос или фильтр." : "Прикрепляй документы и изображения к заметкам — они появятся здесь."}</p>
-            {!items.length && <Link href="/notes">Открыть заметки</Link>}
+            {!trashView && !items.length && <Link href="/notes">Открыть заметки</Link>}
+            {trashView && !trashedCount && <Link href="/notes">В корзине пока пусто</Link>}
           </div>
         )}
       </section>
