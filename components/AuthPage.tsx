@@ -3,27 +3,21 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, LoaderCircle, MailCheck } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
+import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 
 type AuthPageProps = { mode: "signup" | "login" };
 type Stage = "credentials" | "email-sent" | "complete";
 
-let supabaseClient: SupabaseClient | null = null;
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  if (!supabaseClient) {
-    supabaseClient = createClient(url, key, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    });
-  }
-  return supabaseClient;
+function getDestination() {
+  if (typeof window === "undefined") return "/board";
+  const requested = new URLSearchParams(window.location.search).get("next");
+  return requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/board";
 }
 
 export default function AuthPage({ mode }: AuthPageProps) {
   const isSignup = mode === "signup";
+  const router = useRouter();
   const [stage, setStage] = useState<Stage>("credentials");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,22 +29,17 @@ export default function AuthPage({ mode }: AuthPageProps) {
     const saved = window.localStorage.getItem("luno-theme");
     document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     let active = true;
 
     supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) {
-        setStage("complete");
-        setNotice("Вы успешно вошли в Luno.");
-      }
+      if (active && data.session) router.replace(getDestination());
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!active) return;
-      if (event === "SIGNED_IN" && session) {
-        setStage("complete");
-        setNotice("Вы успешно вошли в Luno.");
+      if (active && event === "SIGNED_IN" && session) {
+        router.replace(getDestination());
       }
     });
 
@@ -58,15 +47,15 @@ export default function AuthPage({ mode }: AuthPageProps) {
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   async function handleCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
-    const supabase = getSupabase();
+    const supabase = getSupabaseBrowserClient();
     if (!supabase) {
-      setError("Supabase ещё не настроен. Добавьте NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY в переменные окружения сайта.");
+      setError("Supabase ещё не настроен. Проверьте NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY в переменных окружения сайта.");
       return;
     }
 
@@ -76,27 +65,23 @@ export default function AuthPage({ mode }: AuthPageProps) {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/login`,
-          },
+          options: { emailRedirectTo: `${window.location.origin}/login?next=/board` },
         });
         if (signUpError) throw signUpError;
 
         if (data.session) {
-          setStage("complete");
-          setNotice("Аккаунт создан. Добро пожаловать в Luno!");
-        } else {
-          setStage("email-sent");
-          setNotice("Мы отправили письмо со ссылкой для подтверждения на вашу почту.");
+          router.replace("/board");
+          return;
         }
+        setStage("email-sent");
+        setNotice("Мы отправили письмо со ссылкой для подтверждения на вашу почту.");
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
         if (signInError) throw signInError;
-        setStage("complete");
-        setNotice("Вы успешно вошли в Luno.");
+        router.replace(getDestination());
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Не удалось выполнить запрос. Попробуйте ещё раз.");
@@ -137,16 +122,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
                 </label>
                 <label className="auth-field">
                   <span className="sr-only">Пароль</span>
-                  <input
-                    type="password"
-                    name="password"
-                    placeholder={isSignup ? "Придумайте пароль" : "Пароль"}
-                    autoComplete={isSignup ? "new-password" : "current-password"}
-                    minLength={8}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                  />
+                  <input type="password" name="password" placeholder={isSignup ? "Придумайте пароль" : "Пароль"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />
                 </label>
                 <button className="auth-submit" type="submit" disabled={loading}>
                   {loading ? <LoaderCircle className="auth-spinner" size={16} /> : isSignup ? "Продолжить" : "Войти"}
@@ -159,7 +135,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
                 <MailCheck size={34} strokeWidth={1.35} />
                 <p className="auth-description">{notice}</p>
                 <p className="auth-description"><strong>{email}</strong></p>
-                <p className="auth-description">Открой письмо от Supabase и перейди по ссылке, чтобы подтвердить аккаунт. Если письма нет, проверь папку «Спам».</p>
+                <p className="auth-description">Открой письмо от Supabase и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты попадёшь в свою доску.</p>
                 <button className="auth-text-button" type="button" onClick={() => { setStage("credentials"); setError(""); setNotice(""); }}>
                   Вернуться к регистрации
                 </button>
@@ -168,8 +144,8 @@ export default function AuthPage({ mode }: AuthPageProps) {
 
             {stage === "complete" && (
               <div className="auth-complete">
-                <p className="auth-description">{notice}</p>
-                <Link className="auth-submit auth-home-button" href="/">Перейти на главную <ArrowRight size={15} /></Link>
+                <p className="auth-description">{notice || "Перенаправляем в твоё пространство…"}</p>
+                <Link className="auth-submit auth-home-button" href="/board">Открыть доску <ArrowRight size={15} /></Link>
               </div>
             )}
 
@@ -185,11 +161,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
             <span className="auth-microcopy">Бесплатно · Начни за минуту</span>
           </div>
         )}
-        {stage === "email-sent" && (
-          <div className="auth-below">
-            <span className="auth-microcopy">Письмо отправлено на указанный адрес</span>
-          </div>
-        )}
+        {stage === "email-sent" && <div className="auth-below"><span className="auth-microcopy">Письмо отправлено на указанный адрес</span></div>}
       </section>
 
       <footer className="auth-footer">
