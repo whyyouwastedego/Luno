@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowDownToLine, FilePlus2, FileText, LockKeyhole, LockOpen,
-  Search, Trash2, X, Check, LoaderCircle, Sun, Moon, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, ImagePlus, Paperclip
+  Search, Trash2, X, Check, LoaderCircle, Sun, Moon, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, ImagePlus, Paperclip, Star, Pin, RotateCcw, Folder, Plus, Pencil, Link2, History
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "./notes.css";
@@ -19,10 +19,18 @@ type NoteRow = {
   encryption_iv: string | null;
   created_at: string;
   updated_at: string;
+  attachments?: NoteAttachment[] | null;
+  folder_id?: string | null;
+  is_favorite?: boolean;
+  is_pinned?: boolean;
+  deleted_at?: string | null;
 };
 
 type NoteDraft = { id: string; title: string; content: string; is_encrypted: boolean };
 type NoteAttachment = { name: string; path: string; type: string; size: number };
+type NoteView = "all" | "favorites" | "trash";
+type NoteFolder = { id: string; user_id: string; name: string; created_at: string; updated_at: string };
+type NoteVersion = { id: string; note_id: string; user_id: string; title: string; content: string; is_encrypted: boolean; encryption_salt: string | null; encryption_iv: string | null; created_at: string };
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -62,6 +70,36 @@ async function decryptNote(note: NoteRow, password: string) {
   return JSON.parse(decoder.decode(plain)) as { title: string; content: string };
 }
 
+function sanitizeNoteHtml(value: string) {
+  const parsed = new DOMParser().parseFromString(value, "text/html");
+  const cleanTags = new Set(["P", "BR", "B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BLOCKQUOTE", "CODE", "H1", "H2", "H3", "A"]);
+  const dropTags = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "SVG", "MATH", "FORM"]);
+  const copy = (source: Node, target: Node) => {
+    for (const child of Array.from(source.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) { target.appendChild(document.createTextNode(child.textContent || "")); continue; }
+      if (!(child instanceof Element)) continue;
+      if (dropTags.has(child.tagName)) continue;
+      const tag = child.tagName;
+      const element = cleanTags.has(tag) ? document.createElement(tag.toLowerCase()) : document.createDocumentFragment();
+      if (tag === "A" && element instanceof HTMLAnchorElement) {
+        const href = child.getAttribute("href") || "";
+        try {
+          const parsedUrl = new URL(href, window.location.origin);
+          if (href.startsWith("#luno-note:")) element.setAttribute("href", href);
+          else if (["http:", "https:", "mailto:"].includes(parsedUrl.protocol)) element.href = parsedUrl.href;
+          element.rel = "noopener noreferrer";
+          element.target = "_blank";
+        } catch { /* omit unsafe link targets */ }
+      }
+      copy(child, element);
+      target.appendChild(element);
+    }
+  };
+  const result = document.createElement("div");
+  copy(parsed.body, result);
+  return result.innerHTML;
+}
+
 function downloadFile(filename: string, content: string, type: string) {
   const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
@@ -69,17 +107,30 @@ function downloadFile(filename: string, content: string, type: string) {
   anchor.href = url;
   anchor.download = filename;
   anchor.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<NoteRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedIdRef = useRef<string | null>(selectedId);
+  selectedIdRef.current = selectedId;
   const [draft, setDraft] = useState<NoteDraft | null>(null);
   const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [saveState, setSaveState] = useState<"saved" | "unsaved" | "saving" | "error" | "offline">("saved");
+  const dirtyRef = useRef(false);
+  const saveRunningRef = useRef(false);
+  const saveQueuedRef = useRef(false);
+  const skipOpenIdRef = useRef<string | null>(null);
   const [search, setSearch] = useState("");
+  const [noteView, setNoteView] = useState<NoteView>("all");
+  const [folders, setFolders] = useState<NoteFolder[]>([]);
+  const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [versions, setVersions] = useState<NoteVersion[]>([]);
   const [error, setError] = useState("");
   const [password, setPassword] = useState("");
   const [unlockedPassword, setUnlockedPassword] = useState("");
@@ -102,6 +153,8 @@ export default function NotesPage() {
     if (queryError) { setError(queryError.message.includes("user_notes") ? "Таблица заметок ещё не создана. Выполни SQL из файла supabase-notes.sql в Supabase." : queryError.message); setLoading(false); return; }
     const rows = (data || []) as NoteRow[];
     setNotes(rows);
+    const folderResult = await supabase.from("user_note_folders").select("*").order("name", { ascending: true });
+    if (!folderResult.error) setFolders((folderResult.data || []) as NoteFolder[]);
     if (rows.length) setSelectedId((current) => current || rows[0].id);
     setAuthorized(true);
     setLoading(false);
@@ -117,8 +170,18 @@ export default function NotesPage() {
 
   const selectedNote = useMemo(() => notes.find((note) => note.id === selectedId) || null, [notes, selectedId]);
 
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor || !draft || editor === document.activeElement) return;
+    const safeContent = sanitizeNoteHtml(draft.content);
+    if (editor.innerHTML !== safeContent) editor.innerHTML = safeContent;
+  }, [draft?.id, draft?.content]);
+
   function openNote(note: NoteRow) {
+    dirtyRef.current = false;
+    setSaveState("saved");
     setUnlockedPassword("");
+    setAttachments(Array.isArray(note.attachments) ? note.attachments : []);
     setSelectedId(note.id);
     setError("");
     if (note.is_encrypted) {
@@ -133,12 +196,69 @@ export default function NotesPage() {
       if (!selectedId) setDraft(null);
       return;
     }
+    if (skipOpenIdRef.current === selectedId) {
+      skipOpenIdRef.current = null;
+      return;
+    }
     openNote(selectedNote);
     // Keep the editor in sync when the selected record changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
 
+  function changeNoteView(view: NoteView) {
+    setNoteView(view);
+    setSelectedFolderId(null);
+    const candidates = notes.filter((note) => view === "trash" ? Boolean(note.deleted_at) : !note.deleted_at && (view !== "favorites" || note.is_favorite))
+      .sort((left, right) => Number(Boolean(right.is_pinned)) - Number(Boolean(left.is_pinned)) || new Date(right.updated_at).getTime() - new Date(left.updated_at).getTime());
+    if (candidates[0]) openNote(candidates[0]);
+    else { setSelectedId(null); setDraft(null); setAttachments([]); }
+  }
+
+  async function createFolder() {
+    if (!supabase) return;
+    const name = window.prompt("Название папки")?.trim();
+    if (!name) return;
+    const { data, error: insertError } = await supabase.from("user_note_folders").insert({ name }).select("*").single();
+    if (insertError) { setError(insertError.message); return; }
+    setFolders((current) => [...current, data as NoteFolder].sort((a, b) => a.name.localeCompare(b.name, "ru")));
+  }
+  async function renameFolder(folder: NoteFolder) {
+    if (!supabase) return;
+    const name = window.prompt("Новое название папки", folder.name)?.trim();
+    if (!name || name === folder.name) return;
+    const { data, error: updateError } = await supabase.from("user_note_folders").update({ name, updated_at: new Date().toISOString() }).eq("id", folder.id).select("*").single();
+    if (updateError) { setError(updateError.message); return; }
+    setFolders((current) => current.map((item) => item.id === folder.id ? data as NoteFolder : item).sort((a, b) => a.name.localeCompare(b.name, "ru")));
+  }
+  async function deleteFolder(folder: NoteFolder) {
+    if (!supabase || !window.confirm("Удалить папку «" + folder.name + "»? Заметки останутся без папки.")) return;
+    const { error: deleteError } = await supabase.from("user_note_folders").delete().eq("id", folder.id);
+    if (deleteError) { setError(deleteError.message); return; }
+    setFolders((current) => current.filter((item) => item.id !== folder.id));
+    setNotes((current) => current.map((note) => note.folder_id === folder.id ? { ...note, folder_id: null } : note));
+    if (selectedFolderId === folder.id) setSelectedFolderId(null);
+  }
+  function openFolder(folderId: string) {
+    setNoteView("all");
+    setSelectedFolderId(folderId);
+    const first = notes.filter((note) => !note.deleted_at && note.folder_id === folderId).sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)))[0];
+    if (first) openNote(first);
+    else { setSelectedId(null); setDraft(null); setAttachments([]); }
+  }
+  async function moveSelectedNote(folderId: string | null) {
+    if (!supabase || !selectedNote || selectedNote.deleted_at) return;
+    const { data, error: updateError } = await supabase.from("user_notes").update({ folder_id: folderId }).eq("id", selectedNote.id).select("*").single();
+    if (updateError) { setError(updateError.message); return; }
+    const row = data as NoteRow;
+    setNotes((current) => current.map((note) => note.id === row.id ? row : note));
+  }
+
   function createNote() {
+    dirtyRef.current = false;
+    setPasswordMode(null);
+    setPassword("");
+    setUnlockedPassword("");
+    setSaveState("saved");
     const id = "draft-" + crypto.randomUUID();
     setSelectedId(id);
     setDraft({ id, title: "", content: "", is_encrypted: false });
@@ -146,24 +266,33 @@ export default function NotesPage() {
     setError("");
   }
 
+  const createActionRef = useRef<() => void>(() => {});
+  createActionRef.current = createNote;
+
   async function saveNote() {
     if (!supabase || !draft) return;
     if (!draft.title.trim() && !draft.content.trim()) { setError("Добавь заголовок или текст заметки."); return; }
-    setSaving(true); setError("");
+    if (saveRunningRef.current) { saveQueuedRef.current = true; return; }
+    saveRunningRef.current = true;
+    const snapshot = draft;
+    const safeContent = sanitizeNoteHtml(snapshot.content);
+    dirtyRef.current = false;
+    setSaving(true); setSaveState("saving"); setError("");
     try {
-      const isNew = draft.id.startsWith("draft-");
+      const isNew = snapshot.id.startsWith("draft-");
       let payload: Record<string, unknown> = {
-        title: draft.title.trim() || "Без названия",
-        content: draft.content,
+        title: snapshot.title.trim() || "Без названия",
+        content: safeContent,
         is_encrypted: false,
         encryption_salt: null,
         encryption_iv: null,
         updated_at: new Date().toISOString(),
         attachments,
+        folder_id: snapshot.id.startsWith("draft-") ? selectedFolderId : selectedNote?.folder_id || null,
       };
-      if (draft.is_encrypted) {
+      if (snapshot.is_encrypted) {
         if (!unlockedPassword) throw new Error("Открой заметку паролем перед сохранением.");
-        const encrypted = await encryptNote(draft.title, draft.content, unlockedPassword);
+        const encrypted = await encryptNote(snapshot.title, safeContent, unlockedPassword);
         payload = {
           title: "Зашифрованная заметка",
           content: encrypted.content,
@@ -171,6 +300,7 @@ export default function NotesPage() {
           encryption_salt: encrypted.encryption_salt,
           encryption_iv: encrypted.encryption_iv,
           updated_at: new Date().toISOString(),
+          folder_id: snapshot.id.startsWith("draft-") ? selectedFolderId : selectedNote?.folder_id || null,
         };
       }
       const result = isNew
@@ -178,28 +308,144 @@ export default function NotesPage() {
         : await supabase.from("user_notes").update(payload).eq("id", draft.id).select("*").single();
       if (result.error) throw result.error;
       const row = result.data as NoteRow;
-      setAttachments(Array.isArray((row as any).attachments) ? (row as any).attachments : []);
+      setAttachments(Array.isArray(row.attachments) ? row.attachments : []);
       setNotes((current) => [row, ...current.filter((item) => item.id !== row.id)]);
+      if (isNew) skipOpenIdRef.current = row.id;
       setSelectedId(row.id);
-      setDraft({
+      setDraft((current) => current && current.id === snapshot.id ? {
         id: row.id,
-        title: row.is_encrypted ? draft.title : row.title,
-        content: row.is_encrypted ? draft.content : row.content,
+        title: current.content === snapshot.content && current.title === snapshot.title ? (row.is_encrypted ? current.title : row.title) : current.title,
+        content: current.content === snapshot.content ? safeContent : current.content,
         is_encrypted: row.is_encrypted,
-      });
+      } : current);
+      if (!dirtyRef.current) setSaveState("saved");
     } catch (caught) {
+      dirtyRef.current = true;
+      setSaveState(typeof navigator !== "undefined" && !navigator.onLine ? "offline" : "error");
       setError(caught instanceof Error ? caught.message : "Не удалось сохранить заметку.");
     } finally {
       setSaving(false);
+      saveRunningRef.current = false;
+      if (saveQueuedRef.current) {
+        saveQueuedRef.current = false;
+        window.setTimeout(() => { void saveActionRef.current(); }, 0);
+      }
     }
   }
 
+  const saveActionRef = useRef<() => Promise<void>>(async () => {});
+  saveActionRef.current = saveNote;
+
+  useEffect(() => {
+    if (!draft || !dirtyRef.current) return;
+    const timer = window.setTimeout(() => { void saveActionRef.current(); }, 800);
+    return () => window.clearTimeout(timer);
+  }, [draft]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "s") { event.preventDefault(); void saveActionRef.current(); return; }
+      if (key === "n") { event.preventDefault(); createActionRef.current(); return; }
+      if (editorRef.current && editorRef.current.contains(document.activeElement)) {
+        const commands: Record<string, string> = { b: "bold", i: "italic", u: "underline" };
+        if (commands[key]) {
+          event.preventDefault();
+          document.execCommand(commands[key], false);
+          dirtyRef.current = true;
+          setSaveState(navigator.onLine ? "unsaved" : "offline");
+          setDraft((current) => current && editorRef.current ? { ...current, content: editorRef.current.innerHTML } : current);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const handleOnline = () => { if (dirtyRef.current) { setSaveState("unsaved"); void saveActionRef.current(); } };
+    const handleOffline = () => { if (dirtyRef.current) setSaveState("offline"); };
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!dirtyRef.current && !saveRunningRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
+  async function toggleNoteFlag(flag: "is_favorite" | "is_pinned") {
+    if (!supabase || !selectedNote || selectedNote.deleted_at) return;
+    const { data, error: updateError } = await supabase.from("user_notes").update({ [flag]: !selectedNote[flag] }).eq("id", selectedNote.id).select("*").single();
+    if (updateError) { setError(updateError.message.includes(flag) ? "Примени миграцию заметок из supabase/migrations." : updateError.message); return; }
+    const row = data as NoteRow;
+    setNotes((current) => current.map((note) => note.id === row.id ? row : note));
+  }
   async function removeNote() {
-    if (!supabase || !selectedNote || !window.confirm("Удалить эту заметку?")) return;
+    if (!supabase || !selectedNote) return;
+    if (noteView === "trash") { await deleteNotePermanently(); return; }
+    if (!window.confirm("Переместить заметку в корзину?")) return;
+    const { data, error: updateError } = await supabase.from("user_notes").update({ deleted_at: new Date().toISOString() }).eq("id", selectedNote.id).select("*").single();
+    if (updateError) { setError(updateError.message.includes("deleted_at") ? "Примени миграцию заметок из supabase/migrations." : updateError.message); return; }
+    const row = data as NoteRow;
+    const remaining = notes.filter((note) => note.id !== row.id && !note.deleted_at);
+    setNotes((current) => current.map((note) => note.id === row.id ? row : note));
+    setSelectedId(remaining[0]?.id || null);
+    if (!remaining.length) setDraft(null);
+  }
+  async function restoreNote() {
+    if (!supabase || !selectedNote || !selectedNote.deleted_at) return;
+    const { data, error: updateError } = await supabase.from("user_notes").update({ deleted_at: null }).eq("id", selectedNote.id).select("*").single();
+    if (updateError) { setError(updateError.message); return; }
+    const row = data as NoteRow;
+    setNotes((current) => current.map((note) => note.id === row.id ? row : note));
+    setNoteView("all");
+    setSelectedId(row.id);
+  }
+  async function deleteNotePermanently() {
+    if (!supabase || !selectedNote || !selectedNote.deleted_at || !window.confirm("Удалить заметку и вложения навсегда?")) return;
     const { error: deleteError } = await supabase.from("user_notes").delete().eq("id", selectedNote.id);
     if (deleteError) { setError(deleteError.message); return; }
-    const remaining = notes.filter((note) => note.id !== selectedNote.id);
-    setNotes(remaining); setSelectedId(remaining[0]?.id || null); setDraft(null);
+    const filePaths = Array.isArray(selectedNote.attachments) ? selectedNote.attachments.map((item) => item.path) : [];
+    if (filePaths.length) {
+      const { error: storageError } = await supabase.storage.from("note-attachments").remove(filePaths);
+      if (storageError) setError("Заметка удалена, но вложения не удалось очистить: " + storageError.message);
+    }
+    const remaining = notes.filter((note) => note.id !== selectedNote.id && note.deleted_at);
+    setNotes((current) => current.filter((note) => note.id !== selectedNote.id));
+    setSelectedId(remaining[0]?.id || null);
+    if (!remaining.length) setDraft(null);
+  }
+
+  async function openHistory() {
+    if (!supabase || !selectedNote) return;
+    setHistoryLoading(true); setHistoryOpen(true); setError("");
+    const { data, error: historyError } = await supabase.from("user_note_versions").select("*").eq("note_id", selectedNote.id).order("created_at", { ascending: false }).limit(30);
+    setHistoryLoading(false);
+    if (historyError) { setError(historyError.message.includes("user_note_versions") ? "История требует применения миграции supabase/migrations/20261212100000_note_history.sql." : historyError.message); return; }
+    setVersions((data || []) as NoteVersion[]);
+  }
+  async function restoreVersion(version: NoteVersion) {
+    if (!supabase || !selectedNote || !window.confirm("Восстановить эту версию? Текущее содержимое сохранится в истории.")) return;
+    const { data, error: restoreError } = await supabase.from("user_notes").update({
+      title: version.title, content: version.content, is_encrypted: version.is_encrypted,
+      encryption_salt: version.encryption_salt, encryption_iv: version.encryption_iv,
+      updated_at: new Date().toISOString(),
+    }).eq("id", selectedNote.id).select("*").single();
+    if (restoreError) { setError(restoreError.message); return; }
+    const row = data as NoteRow;
+    setNotes((current) => current.map((note) => note.id === row.id ? row : note));
+    setUnlockedPassword("");
+    setDraft({ id: row.id, title: row.is_encrypted ? "Зашифрованная заметка" : row.title, content: row.is_encrypted ? "" : row.content, is_encrypted: row.is_encrypted });
+    setHistoryOpen(false);
+    setSaveState("saved"); dirtyRef.current = false;
   }
 
   async function applyPassword() {
@@ -259,7 +505,13 @@ export default function NotesPage() {
     downloadFile(safeName + ".md", "# " + draft.title + "\n\n" + draft.content, "text/markdown;charset=utf-8");
   }
 
-  const filteredNotes = notes.filter((note) => (note.is_encrypted ? "зашифрованная заметка" : note.title + " " + note.content.replace(/<[^>]*>/g, " ")).toLowerCase().includes(search.toLowerCase()));
+  const filteredNotes = notes
+    .filter((note) => {
+      const inView = noteView === "trash" ? Boolean(note.deleted_at) : !note.deleted_at && (noteView !== "favorites" || note.is_favorite) && (!selectedFolderId || note.folder_id === selectedFolderId);
+      const matchesSearch = (note.is_encrypted ? "зашифрованная заметка" : note.title + " " + note.content.replace(/<[^>]*>/g, " ")).toLowerCase().includes(search.toLowerCase());
+      return inView && matchesSearch;
+    })
+    .sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)) || new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
 
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
@@ -267,40 +519,92 @@ export default function NotesPage() {
     document.documentElement.dataset.theme = next;
     window.localStorage.setItem("luno-theme", next);
   }
+  function createInternalLink() {
+    const editor = editorRef.current;
+    if (!editor || !draft || draft.is_encrypted) return;
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !editor.contains(selection.anchorNode)) {
+      setError("Сначала выдели текст для ссылки.");
+      return;
+    }
+    const title = window.prompt("Название заметки для ссылки")?.trim();
+    if (!title) return;
+    const target = notes.find((note) => !note.deleted_at && !note.is_encrypted && note.title.trim().toLowerCase() === title.toLowerCase());
+    if (!target) { setError("Не нашла открытую заметку с таким названием."); return; }
+    document.execCommand("createLink", false, "#luno-note:" + target.id);
+    markDirty();
+    setDraft((current) => current && editorRef.current ? { ...current, content: editorRef.current.innerHTML } : current);
+  }
+  function markDirty() {
+    dirtyRef.current = true;
+    setSaveState(navigator.onLine ? "unsaved" : "offline");
+  }
   function format(command: string) {
     editorRef.current?.focus();
     document.execCommand(command, false);
-    if (editorRef.current) setDraft((current) => current ? { ...current, content: editorRef.current!.innerHTML } : current);
+    if (editorRef.current) {
+      markDirty();
+      setDraft((current) => current ? { ...current, content: editorRef.current!.innerHTML } : current);
+    }
   }
   async function addAttachments(files: FileList | null) {
     if (!files || !supabase || !draft || draft.is_encrypted) return;
     if (draft.id.startsWith("draft-")) { setError("Сначала сохрани заметку, затем добавляй вложения."); return; }
+    const selectedFiles = Array.from(files);
+    const allowedExtensions = new Set(["png", "jpg", "jpeg", "webp", "gif", "pdf", "txt", "docx", "xlsx", "zip"]);
+    const unsupported = selectedFiles.find((file) => !allowedExtensions.has(file.name.split(".").pop()?.toLowerCase() || ""));
+    if (unsupported) {
+      setError("Поддерживаются PNG, JPG, JPEG, WEBP, GIF, PDF, TXT, DOCX, XLSX и ZIP.");
+      return;
+    }
+    const maxFileSize = 50 * 1024 * 1024;
+    if (selectedFiles.some((file) => file.size > maxFileSize)) {
+      setError("Размер каждого файла не должен превышать 50 МБ.");
+      return;
+    }
     setBusy(true); setError("");
+    const uploadedPaths: string[] = [];
     try {
-      const user = (await supabase.auth.getUser()).data.user;
-      if (!user) throw new Error("Сессия истекла. Войди снова.");
+      const userResult = await supabase.auth.getUser();
+      if (userResult.error || !userResult.data.user) throw new Error("Сессия истекла. Войди снова.");
+      const user = userResult.data.user;
       const added: NoteAttachment[] = [];
-      for (const file of Array.from(files)) {
+      for (const file of selectedFiles) {
         const path = user.id + "/" + draft.id + "/" + crypto.randomUUID() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         const { error: uploadError } = await supabase.storage.from("note-attachments").upload(path, file, { contentType: file.type || "application/octet-stream" });
         if (uploadError) throw uploadError;
+        uploadedPaths.push(path);
         added.push({ name: file.name, path, type: file.type, size: file.size });
       }
       const next = [...attachments, ...added];
       const { error: updateError } = await supabase.from("user_notes").update({ attachments: next }).eq("id", draft.id);
       if (updateError) throw updateError;
-      setAttachments(next);
-    } catch (e) { setError(e instanceof Error ? e.message : "Не удалось прикрепить файл."); }
-    finally { setBusy(false); }
+      if (selectedIdRef.current === draft.id) setAttachments(next);
+    } catch (e) {
+      if (uploadedPaths.length) await supabase.storage.from("note-attachments").remove(uploadedPaths);
+      setError(e instanceof Error ? e.message : "Не удалось прикрепить файл.");
+    } finally { setBusy(false); }
   }
   async function removeAttachment(item: NoteAttachment) {
     if (!supabase || !selectedNote) return;
     const next = attachments.filter((entry) => entry.path !== item.path);
-    const { error: storageError } = await supabase.storage.from("note-attachments").remove([item.path]);
-    if (storageError) { setError(storageError.message); return; }
     const { error: updateError } = await supabase.from("user_notes").update({ attachments: next }).eq("id", selectedNote.id);
     if (updateError) { setError(updateError.message); return; }
-    setAttachments(next);
+    if (selectedIdRef.current === selectedNote.id) setAttachments(next);
+    const { error: storageError } = await supabase.storage.from("note-attachments").remove([item.path]);
+    if (storageError) setError("Вложение удалено из заметки, но файл не удалось очистить из хранилища: " + storageError.message);
+  }
+  async function downloadAttachment(item: NoteAttachment) {
+    if (!supabase) return;
+    const { data, error: signedUrlError } = await supabase.storage.from("note-attachments").createSignedUrl(item.path, 60, { download: item.name });
+    if (signedUrlError || !data?.signedUrl) { setError(signedUrlError?.message || "Не удалось подготовить скачивание."); return; }
+    const link = document.createElement("a");
+    link.href = data.signedUrl;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
   useEffect(() => {
     let cancelled = false;
@@ -329,6 +633,19 @@ export default function NotesPage() {
         <aside className="notes-sidebar">
           <div className="notes-sidebar-heading"><span>Все заметки</span><span>{notes.length}</span></div>
           <label className="notes-search"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Поиск заметок" /></label>
+          <nav className="notes-view-tabs" aria-label="Фильтр заметок">
+            <button type="button" className={noteView === "all" ? "is-active" : ""} onClick={() => changeNoteView("all")}>Все <span>{notes.filter((note) => !note.deleted_at).length}</span></button>
+            <button type="button" className={noteView === "favorites" ? "is-active" : ""} onClick={() => changeNoteView("favorites")}>Избранное</button>
+            <button type="button" className={noteView === "trash" ? "is-active" : ""} onClick={() => changeNoteView("trash")}>Корзина <span>{notes.filter((note) => note.deleted_at).length}</span></button>
+          </nav>
+          <div className="notes-folders">
+            <div className="notes-folders-heading"><span>Папки</span><button type="button" onClick={() => void createFolder()} aria-label="Создать папку" title="Создать папку"><Plus size={14} /></button></div>
+            {folders.map((folder) => <div className={"notes-folder-row" + (selectedFolderId === folder.id ? " is-active" : "")} key={folder.id}>
+              <button type="button" className="notes-folder-open" onClick={() => openFolder(folder.id)}><Folder size={14} /><span>{folder.name}</span></button>
+              <button type="button" onClick={() => void renameFolder(folder)} aria-label={"Переименовать " + folder.name} title="Переименовать"><Pencil size={12} /></button>
+              <button type="button" onClick={() => void deleteFolder(folder)} aria-label={"Удалить " + folder.name} title="Удалить"><Trash2 size={12} /></button>
+            </div>)}
+          </div>
           <div className="notes-list">
             {filteredNotes.map((note) => (
               <button key={note.id} className={"notes-list-item " + (selectedId === note.id ? "is-active" : "")} onClick={() => openNote(note)}>
@@ -345,31 +662,37 @@ export default function NotesPage() {
           {draft ? (
             <>
               <div className="notes-editor-toolbar">
-                <span className="notes-updated"></span>
+                <span className={"notes-updated notes-save-status is-" + saveState}>{saveState === "saving" ? "Сохранение…" : saveState === "unsaved" ? "Изменения ожидают сохранения" : saveState === "offline" ? "Нет подключения" : saveState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
                 <div className="notes-actions">
                   {draft.is_encrypted && draft.content && <button className="notes-icon-button" title="Отключить шифрование" onClick={() => void disableEncryption()}><LockOpen size={16} /></button>}
-                  {!draft.is_encrypted && <button className="notes-icon-button" title={draft.id.startsWith("draft-") ? "Сначала сохраните заметку" : "Зашифровать заметку"} disabled={draft.id.startsWith("draft-")} onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
+                  {!draft.is_encrypted && !selectedNote?.deleted_at && <button className="notes-icon-button" title={draft.id.startsWith("draft-") ? "Сначала сохраните заметку" : "Зашифровать заметку"} disabled={draft.id.startsWith("draft-")} onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
+                  {selectedNote && !selectedNote.deleted_at && <button className="notes-icon-button" title={selectedNote.is_favorite ? "Убрать из избранного" : "В избранное"} aria-label={selectedNote.is_favorite ? "Убрать из избранного" : "Добавить в избранное"} onClick={() => void toggleNoteFlag("is_favorite")}><Star size={16} fill={selectedNote.is_favorite ? "currentColor" : "none"} /></button>}
+                  {selectedNote && !selectedNote.deleted_at && <button className="notes-icon-button" title={selectedNote.is_pinned ? "Открепить заметку" : "Закрепить заметку"} aria-label={selectedNote.is_pinned ? "Открепить заметку" : "Закрепить заметку"} onClick={() => void toggleNoteFlag("is_pinned")}><Pin size={16} fill={selectedNote.is_pinned ? "currentColor" : "none"} /></button>}
+                  {selectedNote && !selectedNote.deleted_at && <button className="notes-icon-button" title="История версий" aria-label="Открыть историю версий" onClick={() => void openHistory()}><History size={16} /></button>}
+                  {selectedNote?.deleted_at && <button className="notes-icon-button" title="Восстановить заметку" onClick={() => void restoreNote()}><RotateCcw size={16} /></button>}
+                  {selectedNote && !selectedNote.deleted_at && <select className="notes-move-select" aria-label="Переместить в папку" value={selectedNote.folder_id || ""} onChange={(event) => void moveSelectedNote(event.target.value || null)}><option value="">Без папки</option>{folders.map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select>}
                   <button className="notes-icon-button" title="Экспортировать" onClick={exportNote}><ArrowDownToLine size={16} /></button>
-                  {selectedNote && <button className="notes-icon-button notes-delete" title="Удалить заметку" onClick={() => void removeNote()}><Trash2 size={16} /></button>}
+                  {selectedNote && <button className="notes-icon-button notes-delete" title={selectedNote.deleted_at ? "Удалить навсегда" : "Переместить в корзину"} onClick={() => void removeNote()}><Trash2 size={16} /></button>}
                   <button className="notes-save-button" onClick={() => void saveNote()} disabled={saving || (draft.is_encrypted && !draft.content)}><Check size={15} /> {saving ? "Сохраняем…" : "Сохранить"}</button>
                 </div>
               </div>
               {draft.is_encrypted && !draft.content && <div className="notes-locked-state"><LockKeyhole size={23} /><strong>Заметка зашифрована</strong><span>Содержимое доступно только после ввода пароля.</span><button onClick={() => setPasswordMode("unlock")}>Открыть заметку</button></div>}
-              {(!draft.is_encrypted || draft.content) && <div className="notes-writing-area"><input className="notes-title-input" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Название заметки" disabled={draft.is_encrypted && !draft.content} /><div className="notes-format-toolbar">
+              {(!draft.is_encrypted || draft.content) && <div className="notes-writing-area"><input className="notes-title-input" value={draft.title} onChange={(event) => { markDirty(); setDraft((current) => current ? { ...current, title: event.target.value } : current); }} placeholder="Название заметки" disabled={draft.is_encrypted && !draft.content} /><div className="notes-format-toolbar">
                 <button type="button" title="Жирный" onClick={() => format("bold")}><Bold size={16} /></button>
                 <button type="button" title="Курсив" onClick={() => format("italic")}><Italic size={16} /></button>
                 <button type="button" title="Подчёркнутый" onClick={() => format("underline")}><UnderlineIcon size={16} /></button>
                 <span />
                 <button type="button" title="Маркированный список" onClick={() => format("insertUnorderedList")}><List size={16} /></button>
                 <button type="button" title="Нумерованный список" onClick={() => format("insertOrderedList")}><ListOrdered size={16} /></button>
+                <button type="button" title="Ссылка на заметку" onClick={createInternalLink}><Link2 size={16} /></button>
                 <span />
                 <button type="button" title="Добавить изображение" disabled={draft.is_encrypted || busy} onClick={() => imageInput.current?.click()}><ImagePlus size={16} /></button>
                 <button type="button" title="Прикрепить файл" disabled={draft.is_encrypted || busy} onClick={() => fileInput.current?.click()}><Paperclip size={16} /></button>
-                <input ref={imageInput} hidden type="file" accept="image/*" multiple onChange={(e) => void addAttachments(e.target.files)} />
-                <input ref={fileInput} hidden type="file" multiple onChange={(e) => void addAttachments(e.target.files)} />
+                <input ref={imageInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
+                <input ref={fileInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.docx,.xlsx,.zip" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
               </div>
-              <div ref={editorRef} className="notes-content-input" contentEditable={!draft.is_encrypted} suppressContentEditableWarning dangerouslySetInnerHTML={{ __html: draft.content }} data-placeholder="Начни записывать…" onInput={(event) => setDraft({ ...draft, content: event.currentTarget.innerHTML })} />
-              {attachments.length > 0 && <div className="notes-attachments">{attachments.map((item) => <div className="notes-attachment" key={item.path}>{item.type.startsWith("image/") && attachmentUrls[item.path] ? <a href={attachmentUrls[item.path]} target="_blank" rel="noreferrer"><img src={attachmentUrls[item.path]} alt={item.name} /></a> : <a href={attachmentUrls[item.path] || "#"} target="_blank" rel="noreferrer"><FileText size={17} /><span>{item.name}</span></a>}<button type="button" onClick={() => void removeAttachment(item)} aria-label="Удалить вложение"><X size={14} /></button></div>)}</div>}</div>}
+              <div ref={editorRef} className="notes-content-input" dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder="Начни записывать…" onInput={(event) => { markDirty(); setDraft((current) => current ? { ...current, content: event.currentTarget.innerHTML } : current); }} onClick={(event) => { const link = (event.target as HTMLElement).closest("a"); const href = link?.getAttribute("href") || ""; const match = href.match(/^#luno-note:([a-zA-Z0-9-]+)$/); if (match) { event.preventDefault(); const target = notes.find((note) => note.id === match[1] && !note.deleted_at); if (target) openNote(target); } }} />
+              {attachments.length > 0 && <div className="notes-attachments">{attachments.map((item) => <div className="notes-attachment" key={item.path}>{item.type.startsWith("image/") && attachmentUrls[item.path] ? <a href={attachmentUrls[item.path]} target="_blank" rel="noreferrer"><img src={attachmentUrls[item.path]} alt={item.name} /></a> : <a href={attachmentUrls[item.path] || "#"} target="_blank" rel="noreferrer"><FileText size={17} /><span>{item.name}</span></a>}<button type="button" onClick={() => void downloadAttachment(item)} aria-label={"Скачать " + item.name} title="Скачать"><ArrowDownToLine size={14} /></button><button type="button" onClick={() => void removeAttachment(item)} aria-label="Удалить вложение" title="Удалить"><X size={14} /></button></div>)}</div>}</div>}
               {draft.is_encrypted && draft.content && <p className="notes-encrypted-hint"><LockKeyhole size={13} /> Заметка открыта. Сохрани изменения, чтобы обновить шифротекст.</p>}
             </>
           ) : (
@@ -378,6 +701,7 @@ export default function NotesPage() {
           {error && <p className="notes-error" role="alert">{error}</p>}
         </section>
       </div>
+      {historyOpen && <div className="notes-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHistoryOpen(false); }}><section className="notes-history-modal" role="dialog" aria-modal="true" aria-labelledby="notes-history-title"><header><div><h2 id="notes-history-title">История изменений</h2><p>До 30 предыдущих версий заметки</p></div><button type="button" className="notes-modal-close" onClick={() => setHistoryOpen(false)} aria-label="Закрыть"><X size={17} /></button></header>{historyLoading ? <p className="notes-history-empty">Загружаем историю…</p> : versions.length ? <div className="notes-history-list">{versions.map((version) => <article className="notes-history-item" key={version.id}><div><strong>{version.is_encrypted ? "Зашифрованная версия" : version.title || "Без названия"}</strong><time>{new Date(version.created_at).toLocaleString("ru-RU")}</time>{!version.is_encrypted && <p>{version.content.replace(/<[^>]*>/g, " ").slice(0, 180) || "Пустая заметка"}</p>}</div><button type="button" onClick={() => void restoreVersion(version)}>Восстановить</button></article>)}</div> : <p className="notes-history-empty">Предыдущих версий пока нет.</p>}</section></div>}
       {passwordMode && <div className="notes-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setPasswordMode(null); setPassword(""); } }}><section className="notes-password-modal" role="dialog" aria-modal="true" aria-labelledby="notes-password-title"><button className="notes-modal-close" onClick={() => { setPasswordMode(null); setPassword(""); }} aria-label="Закрыть"><X size={17} /></button><LockKeyhole size={22} /><h2 id="notes-password-title">{passwordMode === "encrypt" ? "Зашифровать заметку" : "Открыть заметку"}</h2><p>{passwordMode === "encrypt" ? "Придумай пароль. Без него восстановить содержимое будет невозможно." : "Введи пароль, который использовался при шифровании."}</p><input type="password" autoFocus minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Пароль (не менее 8 символов)" onKeyDown={(event) => { if (event.key === "Enter") void applyPassword(); }} /><button className="notes-password-submit" disabled={busy || password.length < 8} onClick={() => void applyPassword()}>{busy ? "Подожди…" : passwordMode === "encrypt" ? "Зашифровать" : "Открыть"}</button></section></div>}
     </main>
   );

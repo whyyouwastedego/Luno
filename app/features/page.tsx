@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Moon, Sun, Network, Users, PencilLine, Layers3, Share2, GitBranch } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Moon, Sun, Network, Users, PencilLine, Layers3, Share2, GitBranch, Menu, X } from "lucide-react";
 
 const items = [
   { n: "01", icon: Network, title: "Бесконечный холст", tag: "Пространство без рамок", text: "Свободное пространство, где можно разложить идеи, заметки и материалы так, как удобно именно тебе.", visual: "canvas" },
@@ -14,6 +14,7 @@ const items = [
 
 export default function FeaturesPage() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const saved = window.localStorage.getItem("luno-theme");
     const initial = saved === "dark" ? "dark" : "light";
@@ -32,8 +33,9 @@ export default function FeaturesPage() {
         <div className="brand-group">
           <a className="brand" href="/"><span className="brand-name">Luno</span><span className="brand-caption">пространство для идей</span></a>
           <button className="theme-toggle" onClick={toggleTheme} aria-label="Переключить тему">{theme === "light" ? <Moon size={16} /> : <Sun size={16} />}</button>
+          <button className="features-menu-toggle" type="button" aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"} aria-expanded={menuOpen} aria-controls="features-navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
-        <nav className="desktop-nav features-nav" aria-label="Навигация">
+        <nav id="features-navigation" className={"desktop-nav features-nav" + (menuOpen ? " is-open" : "")} aria-label="Навигация" onClick={() => setMenuOpen(false)}>
           <a className="active" href="/features">Возможности</a><a href="/features#teams">Для команд</a><a href="mailto:hello@luno.space">Обратная связь</a><a href="/login">Войти</a><a className="nav-cta" href="/signup">Начать бесплатно</a>
         </nav>
       </header>

@@ -18,6 +18,22 @@ const STORAGE_KEY = "luno-board-scene";
 const BOARD_NAME_KEY = "luno-board-name";
 const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#f6f5f0", gridSize: 20 }, files: {} };
 
+function validateBoardEmbed(value: string) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:")) return false;
+    const parts = host.split(".").map(Number);
+    if (parts.length === 4 && parts.every((part) => Number.isInteger(part) && part >= 0 && part <= 255)) {
+      if (parts[0] === 10 || parts[0] === 127 || parts[0] === 0 || (parts[0] === 169 && parts[1] === 254) || (parts[0] === 192 && parts[1] === 168) || (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31)) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default function BoardWorkspace() {
   const router = useRouter();
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -25,6 +41,7 @@ export default function BoardWorkspace() {
   const [ready, setReady] = useState(false);
   const [authorized, setAuthorized] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [syncState, setSyncState] = useState<"saved" | "saving" | "error">("saved");
   const [boardName, setBoardName] = useState("Моё пространство");
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("Моё пространство");
@@ -43,6 +60,7 @@ export default function BoardWorkspace() {
 
     // Keep only the newest pending snapshot instead of queuing every stale scene.
     pendingSaveRef.current = { scene, name };
+    setSyncState("saving");
     if (saveRunningRef.current) return;
     saveRunningRef.current = true;
     try {
@@ -55,6 +73,10 @@ export default function BoardWorkspace() {
         }, { onConflict: "user_id" });
         if (error) throw error;
       }
+      setSyncState("saved");
+    } catch (error) {
+      setSyncState("error");
+      throw error;
     } finally {
       saveRunningRef.current = false;
     }
@@ -275,6 +297,8 @@ export default function BoardWorkspace() {
           </div>
         </div>
         <div className="luno-board-controls">
+          <span className={"luno-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
+          {syncState === "error" && <button className="luno-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
           <button className="luno-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
             {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
@@ -292,6 +316,7 @@ export default function BoardWorkspace() {
           theme={theme}
           name="Luno"
           langCode="ru-RU"
+          validateEmbeddable={validateBoardEmbed}
           gridModeEnabled
           UIOptions={{
             canvasActions: {

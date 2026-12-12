@@ -436,3 +436,7 @@ html:has(.luno-board-page), body:has(.luno-board-page) {
   .luno-board-title strong { max-width: 28vw; }
   .luno-board-brand>span { font-size: 16px; }
 }
+
+.luno-board-sync{color:var(--subtle);font-size:11px;white-space:nowrap}.luno-board-sync.is-error{color:#bd5d68}.luno-board-sync-retry{padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text);font-size:10px;cursor:pointer}.luno-board-sync-retry:hover{border-color:var(--accent-strong)}
+@media(max-width:700px){.luno-board-sync{font-size:9px}.luno-board-sync-retry{padding:4px 6px;font-size:9px}}
+@media(max-width:380px){.luno-board-sync{max-width:76px;overflow:hidden;text-overflow:ellipsis}}
