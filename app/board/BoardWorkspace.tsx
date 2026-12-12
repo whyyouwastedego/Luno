@@ -74,7 +74,7 @@ export default function BoardWorkspace() {
     let active = true;
     const loadBoard = async () => {
       try {
-        let sessionTimeout: ReturnType<typeof setTimeout> | undefined;
+        let sessionTimeout: number | undefined;
         const sessionResult = await Promise.race([
           supabase.auth.getSession(),
           new Promise<never>((_, reject) => {
