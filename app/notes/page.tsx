@@ -140,22 +140,46 @@ export default function NotesPage() {
     if (!supabase || !draft) return;
     if (!draft.title.trim() && !draft.content.trim()) { setError("Добавь заголовок или текст заметки."); return; }
     setSaving(true); setError("");
-    const isNew = draft.id.startsWith("draft-");
-    let payload: Record<string, unknown> = { title: draft.title.trim() || "Без названия", content: draft.content, is_encrypted: false, encryption_salt: null, encryption_iv: null, updated_at: new Date().toISOString() };
-    if (draft.is_encrypted) {
-      if (!unlockedPassword) { setSaving(false); setError("Открой заметку паролем перед сохранением."); return; }
-      const encrypted = await encryptNote(draft.title, draft.content, unlockedPassword);
-      payload = { title: "Зашифрованная заметка", content: encrypted.content, is_encrypted: true, encryption_salt: encrypted.encryption_salt, encryption_iv: encrypted.encryption_iv, updated_at: new Date().toISOString() };
+    try {
+      const isNew = draft.id.startsWith("draft-");
+      let payload: Record<string, unknown> = {
+        title: draft.title.trim() || "Без названия",
+        content: draft.content,
+        is_encrypted: false,
+        encryption_salt: null,
+        encryption_iv: null,
+        updated_at: new Date().toISOString(),
+      };
+      if (draft.is_encrypted) {
+        if (!unlockedPassword) throw new Error("Открой заметку паролем перед сохранением.");
+        const encrypted = await encryptNote(draft.title, draft.content, unlockedPassword);
+        payload = {
+          title: "Зашифрованная заметка",
+          content: encrypted.content,
+          is_encrypted: true,
+          encryption_salt: encrypted.encryption_salt,
+          encryption_iv: encrypted.encryption_iv,
+          updated_at: new Date().toISOString(),
+        };
+      }
+      const result = isNew
+        ? await supabase.from("user_notes").insert(payload).select("*").single()
+        : await supabase.from("user_notes").update(payload).eq("id", draft.id).select("*").single();
+      if (result.error) throw result.error;
+      const row = result.data as NoteRow;
+      setNotes((current) => [row, ...current.filter((item) => item.id !== row.id)]);
+      setSelectedId(row.id);
+      setDraft({
+        id: row.id,
+        title: row.is_encrypted ? draft.title : row.title,
+        content: row.is_encrypted ? draft.content : row.content,
+        is_encrypted: row.is_encrypted,
+      });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Не удалось сохранить заметку.");
+    } finally {
+      setSaving(false);
     }
-    const result = isNew
-      ? await supabase.from("user_notes").insert(payload).select("*").single()
-      : await supabase.from("user_notes").update(payload).eq("id", draft.id).select("*").single();
-    setSaving(false);
-    if (result.error) { setError(result.error.message); return; }
-    const row = result.data as NoteRow;
-    setNotes((current) => [row, ...current.filter((item) => item.id !== row.id)]);
-    setSelectedId(row.id);
-    setDraft({ id: row.id, title: row.is_encrypted ? draft.title : row.title, content: row.is_encrypted ? draft.content : row.content, is_encrypted: row.is_encrypted });
   }
 
   async function removeNote() {
@@ -255,7 +279,7 @@ export default function NotesPage() {
               <div className="notes-editor-toolbar">
                 <span className="notes-updated">{selectedNote ? "Изменено " + new Date(selectedNote.updated_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" }) : "Новая заметка"}</span>
                 <div className="notes-actions">
-                  {draft.is_encrypted && <button className="notes-icon-button" title="Отключить шифрование" onClick={() => void disableEncryption()}><LockOpen size={16} /></button>}
+                  {draft.is_encrypted && draft.content && <button className="notes-icon-button" title="Отключить шифрование" onClick={() => void disableEncryption()}><LockOpen size={16} /></button>}
                   {!draft.is_encrypted && <button className="notes-icon-button" title={draft.id.startsWith("draft-") ? "Сначала сохраните заметку" : "Зашифровать заметку"} disabled={draft.id.startsWith("draft-")} onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
                   <button className="notes-icon-button" title="Экспортировать" onClick={exportNote}><ArrowDownToLine size={16} /></button>
                   {selectedNote && <button className="notes-icon-button notes-delete" title="Удалить заметку" onClick={() => void removeNote()}><Trash2 size={16} /></button>}
