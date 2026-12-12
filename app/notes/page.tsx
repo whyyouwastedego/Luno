@@ -230,7 +230,8 @@ export default function NotesPage() {
     if (updateError) { setError(updateError.message); return; }
     const row = data as NoteRow;
     setNotes((current) => current.map((item) => item.id === row.id ? row : item));
-    setDraft({ id: row.id, title: row.title, content: row.content, is_encrypted: false });\n    setUnlockedPassword("");
+    setDraft({ id: row.id, title: row.title, content: row.content, is_encrypted: false });
+    setUnlockedPassword("");
   }
 
   function exportNote() {
