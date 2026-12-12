@@ -238,7 +238,7 @@ export default function BoardWorkspace() {
           .from("user_boards")
           .select("scene, board_name")
           .eq("user_id", userId)
-          .abortSignal(AbortSignal.timeout(15000))
+          .abortSignal(AbortSignal.timeout(60000))
           .maybeSingle();
 
         if (!active) return;
@@ -295,13 +295,16 @@ export default function BoardWorkspace() {
           error instanceof Error ? error.message : typeof error === "string" ? error : "",
         ].filter(Boolean).join(" ");
         const missingBoardSetup = /user_boards|PGRST205|schema cache|42P01|does not exist|could not find the table/i.test(detail);
+        const requestTimedOut = /AbortError|operation was aborted|request was aborted|timeout/i.test(detail);
         console.error("Luno board load diagnostic:", { code: failure?.code, message: failure?.message, details: failure?.details, hint: failure?.hint });
         if (active) {
           setLoadError(missingBoardSetup
             ? "В базе Supabase не найдена таблица user_boards. Открой Supabase → SQL Editor, выполни файл supabase/migrations/20261212110000_user_boards.sql из репозитория и обнови страницу. Данные доски не изменены."
-            : detail
-              ? `Не удалось загрузить доску: ${detail}. Проверь Supabase URL/ключи, интернет и авторизацию. Данные не изменены.`
-              : "Не удалось открыть доску. Проверь подключение к Supabase и авторизацию, затем обнови страницу. Данные не изменены.");
+            : requestTimedOut
+              ? "Supabase не ответил за отведённое время. Мы увеличили время ожидания загрузки доски до 60 секунд. Проверь статус проекта Supabase и подключение, затем попробуй ещё раз. Данные не изменены."
+              : detail
+                ? `Не удалось загрузить доску: ${detail}. Проверь Supabase URL/ключи, интернет и авторизацию. Данные не изменены.`
+                : "Не удалось открыть доску. Проверь подключение к Supabase и авторизацию, затем обнови страницу. Данные не изменены.");
         }
       }
     };
