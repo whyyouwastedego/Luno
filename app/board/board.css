@@ -17,3 +17,10 @@
 .luno-board-page button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 @media(max-width:700px){.luno-board-header{height:auto;min-height:68px;padding:10px 16px;gap:12px}.luno-board-brand-area{gap:12px}.luno-board-title small,.luno-board-divider{display:none}.luno-board-controls{gap:7px}.luno-board-save-status{font-size:9px}.luno-board-back{font-size:0;padding:0 9px}.luno-board-back svg{width:16px;height:16px}}
 @media(max-width:420px){.luno-board-brand small{display:none}.luno-board-brand>span{font-size:18px}.luno-board-title strong{font-size:11px}.luno-board-save-status{max-width:112px;overflow:hidden;text-overflow:ellipsis}}
+
+/* Keep the Excalidraw application mounted to the full canvas viewport. */
+.luno-board-canvas{position:relative;isolation:isolate;overflow:hidden}
+.luno-board-canvas>.excalidraw,
+.luno-board-canvas .excalidraw{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-width:0;min-height:0}
+.luno-board-canvas .excalidraw .App{width:100%;height:100%;min-width:0;min-height:0}
+.luno-board-canvas .excalidraw .App-menu_top{z-index:5}
