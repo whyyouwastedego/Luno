@@ -355,7 +355,21 @@ export default function BoardWorkspace() {
     const root = document.querySelector(".luno-board-canvas");
     if (!root) return;
 
+    const installCardTool = () => {
+      const toolbar = root.querySelector(".App-toolbar");
+      if (!toolbar || toolbar.querySelector(".luno-board-toolbar-card")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ToolIcon luno-board-toolbar-card";
+      button.setAttribute("aria-label", "Добавить карточку");
+      button.setAttribute("title", "Добавить карточку");
+      button.innerHTML = '<span class="ToolIcon__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg></span>';
+      button.addEventListener("click", () => { void addBoardCard(); });
+      toolbar.appendChild(button);
+    };
+
     const removeUnwantedControls = () => {
+      installCardTool();
       root.querySelectorAll("*").forEach((element) => {
         const node = element as HTMLElement;
         if (node.children.length === 0 && node.textContent?.trim().toLowerCase() === "generate") {
@@ -414,24 +428,36 @@ export default function BoardWorkspace() {
       const { convertToExcalidrawElements } = await import("luno-canvas");
       const state = api.getAppState();
       const zoom = Math.max(state.zoom?.value ?? 1, 0.01);
-      const card = convertToExcalidrawElements([{
-        type: "rectangle",
-        x: -(state.scrollX ?? 0) + (state.width ?? 800) / (2 * zoom) - 130,
-        y: -(state.scrollY ?? 0) + (state.height ?? 600) / (2 * zoom) - 90,
-        width: 260,
-        height: 180,
-        backgroundColor: "#fff4bf",
-        strokeColor: "#d3bd70",
-        fillStyle: "solid",
-        strokeWidth: 1,
-        label: {
+      const x = -(state.scrollX ?? 0) + (state.width ?? 800) / (2 * zoom) - 130;
+      const y = -(state.scrollY ?? 0) + (state.height ?? 600) / (2 * zoom) - 90;
+      const groupId = crypto.randomUUID();
+      // Background and text are regular canvas elements, so they scale together.
+      const card = convertToExcalidrawElements([
+        {
+          type: "rectangle",
+          x, y,
+          width: 260,
+          height: 180,
+          backgroundColor: "#fff4bf",
+          strokeColor: "#d3bd70",
+          fillStyle: "solid",
+          strokeWidth: 1,
+          groupIds: [groupId],
+        },
+        {
+          type: "text",
+          x: x + 18,
+          y: y + 18,
+          width: 224,
           text: "Новая карточка",
-          fontSize: 18,
+          fontSize: 20,
+          fontFamily: 1,
           textAlign: "left",
           verticalAlign: "top",
           strokeColor: "#4b473d",
+          groupIds: [groupId],
         },
-      }]);
+      ]);
       api.updateScene({ elements: [...api.getSceneElements(), ...card] });
     } catch (error) {
       console.error("Luno board card could not be added:", error);
@@ -466,7 +492,6 @@ export default function BoardWorkspace() {
           </div>
         </div>
         <div className="luno-board-controls">
-          <button className="luno-board-card-button" type="button" onClick={() => { void addBoardCard(); }} title="Добавить карточку"><StickyNote size={15} /><span>Карточка</span></button>
           <span className={"luno-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
           {syncState === "error" && <button className="luno-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
           <button className="luno-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
