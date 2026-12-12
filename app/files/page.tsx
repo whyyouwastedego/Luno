@@ -74,7 +74,9 @@ export default function FilesPage() {
       .select("id, title, is_encrypted, attachments, updated_at, deleted_at")
       .order("updated_at", { ascending: false });
     if (queryError) {
-      setError(queryError.message);
+      setError(queryError.message.includes("attachments")
+        ? "Файловый раздел ещё не настроен в базе данных. Примени миграцию supabase/migrations/20261212080000_note_attachments.sql в Supabase и обнови страницу."
+        : queryError.message);
       setLoading(false);
       return;
     }
