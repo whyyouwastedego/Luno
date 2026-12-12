@@ -97,3 +97,10 @@ html:has(.notes-page),body:has(.notes-page){height:auto;min-height:100%;overflow
 .notes-empty-trash:disabled{opacity:.55;cursor:wait}
 .notes-trash-spinner{animation:notes-trash-spin .8s linear infinite}
 @keyframes notes-trash-spin{to{transform:rotate(360deg)}}
+
+
+/* The mobile list control belongs to the mobile editor toolbar only. */
+.notes-mobile-list-button{display:none;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.notes-mobile-list-button:hover{border-color:color-mix(in srgb,var(--accent-strong) 35%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--text)}
+.notes-mobile-list-button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent-strong) 55%,transparent);outline-offset:2px}
+@media(max-width:760px){.notes-mobile-list-button{display:inline-flex}}
