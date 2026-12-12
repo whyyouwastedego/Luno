@@ -126,6 +126,7 @@ export default function NotesPage() {
   const dirtyRef = useRef(false);
   const saveRunningRef = useRef(false);
   const saveQueuedRef = useRef(false);
+  const pendingNavigationRef = useRef<(() => void) | null>(null);
   const skipOpenIdRef = useRef<string | null>(null);
   const [search, setSearch] = useState("");
   const [noteView, setNoteView] = useState<NoteView>("all");
@@ -221,12 +222,14 @@ export default function NotesPage() {
   }, [selectedId]);
 
   function changeNoteView(view: NoteView) {
-    setNoteView(view);
-    setSelectedFolderId(null);
-    const candidates = notes.filter((note) => view === "trash" ? Boolean(note.deleted_at) : !note.deleted_at && (view !== "favorites" || note.is_favorite))
-      .sort((left, right) => Number(Boolean(right.is_pinned)) - Number(Boolean(left.is_pinned)) || new Date(right.updated_at).getTime() - new Date(left.updated_at).getTime());
-    if (candidates[0]) openNote(candidates[0]);
-    else { setSelectedId(null); setDraft(null); setAttachments([]); setMobileNoteListOpen(true); }
+    runAfterSave(() => {
+      setNoteView(view);
+      setSelectedFolderId(null);
+      const candidates = notes.filter((note) => view === "trash" ? Boolean(note.deleted_at) : !note.deleted_at && (view !== "favorites" || note.is_favorite))
+        .sort((left, right) => Number(Boolean(right.is_pinned)) - Number(Boolean(left.is_pinned)) || new Date(right.updated_at).getTime() - new Date(left.updated_at).getTime());
+      if (candidates[0]) openNote(candidates[0]);
+      else { setSelectedId(null); setDraft(null); setAttachments([]); setMobileNoteListOpen(true); }
+    });
   }
 
   async function createFolder() {
@@ -254,11 +257,13 @@ export default function NotesPage() {
     if (selectedFolderId === folder.id) setSelectedFolderId(null);
   }
   function openFolder(folderId: string) {
-    setNoteView("all");
-    setSelectedFolderId(folderId);
-    const first = notes.filter((note) => !note.deleted_at && note.folder_id === folderId).sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)))[0];
-    if (first) openNote(first);
-    else { setSelectedId(null); setDraft(null); setAttachments([]); setMobileNoteListOpen(true); }
+    runAfterSave(() => {
+      setNoteView("all");
+      setSelectedFolderId(folderId);
+      const first = notes.filter((note) => !note.deleted_at && note.folder_id === folderId).sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)))[0];
+      if (first) openNote(first);
+      else { setSelectedId(null); setDraft(null); setAttachments([]); setMobileNoteListOpen(true); }
+    });
   }
   async function moveSelectedNote(folderId: string | null) {
     if (!supabase || !selectedNote || selectedNote.deleted_at) return;
@@ -269,19 +274,21 @@ export default function NotesPage() {
   }
 
   function createNote() {
-    dirtyRef.current = false;
-    setPasswordMode(null);
-    setPassword("");
-    setUnlockedPassword("");
-    pendingLinkRangeRef.current = null;
-    setInternalLinkQuery(null);
-    setSaveState("saved");
-    const id = "draft-" + crypto.randomUUID();
-    setSelectedId(id);
-    setMobileNoteListOpen(false);
-    setDraft({ id, title: "", content: "", is_encrypted: false });
-    setAttachments([]);
-    setError("");
+    runAfterSave(() => {
+      dirtyRef.current = false;
+      setPasswordMode(null);
+      setPassword("");
+      setUnlockedPassword("");
+      pendingLinkRangeRef.current = null;
+      setInternalLinkQuery(null);
+      setSaveState("saved");
+      const id = "draft-" + crypto.randomUUID();
+      setSelectedId(id);
+      setMobileNoteListOpen(false);
+      setDraft({ id, title: "", content: "", is_encrypted: false });
+      setAttachments([]);
+      setError("");
+    });
   }
 
   const createActionRef = useRef<() => void>(() => {});
@@ -327,10 +334,10 @@ export default function NotesPage() {
       if (result.error?.code === "PGRST116") throw new Error("Эта заметка изменилась в другом окне. Обнови страницу и сохрани изменения ещё раз.");
       if (result.error) throw result.error;
       const row = result.data as NoteRow;
-      setAttachments(Array.isArray(row.attachments) ? row.attachments : []);
+      if (!pendingNavigationRef.current) setAttachments(Array.isArray(row.attachments) ? row.attachments : []);
       setNotes((current) => [row, ...current.filter((item) => item.id !== row.id)]);
-      if (isNew) skipOpenIdRef.current = row.id;
-      setSelectedId(row.id);
+      if (isNew && !pendingNavigationRef.current) skipOpenIdRef.current = row.id;
+      if (!pendingNavigationRef.current) setSelectedId(row.id);
       setDraft((current) => current && current.id === snapshot.id ? {
         id: row.id,
         title: current.content === snapshot.content && current.title === snapshot.title ? (row.is_encrypted ? current.title : row.title) : current.title,
@@ -348,12 +355,32 @@ export default function NotesPage() {
       if (saveQueuedRef.current) {
         saveQueuedRef.current = false;
         window.setTimeout(() => { void saveActionRef.current(); }, 0);
+      } else if (!dirtyRef.current && pendingNavigationRef.current) {
+        const navigate = pendingNavigationRef.current;
+        pendingNavigationRef.current = null;
+        navigate();
       }
     }
   }
 
   const saveActionRef = useRef<() => Promise<void>>(async () => {});
   saveActionRef.current = saveNote;
+
+  function runAfterSave(action: () => void) {
+    const isEmptyNewDraft = draft?.id.startsWith("draft-") && !draft.title.trim() && !draft.content.trim();
+    if (isEmptyNewDraft) {
+      dirtyRef.current = false;
+      pendingNavigationRef.current = null;
+      action();
+      return;
+    }
+    if (!dirtyRef.current && !saveRunningRef.current) {
+      action();
+      return;
+    }
+    pendingNavigationRef.current = action;
+    if (dirtyRef.current && !saveRunningRef.current) void saveActionRef.current();
+  }
 
   useEffect(() => {
     if (!draft || !dirtyRef.current) return;
@@ -435,6 +462,9 @@ export default function NotesPage() {
     setNotes((current) => current.map((note) => note.id === row.id ? row : note));
     setSelectedId(remaining[0]?.id || null);
     if (!remaining.length) setDraft(null);
+  }
+  function requestRemoveNote() {
+    runAfterSave(() => { void removeNote(); });
   }
   async function restoreNote() {
     if (!supabase || !selectedNote || !selectedNote.deleted_at) return;
@@ -744,7 +774,7 @@ export default function NotesPage() {
           </div>
           <div className="notes-list">
             {filteredNotes.map((note) => (
-              <button key={note.id} className={"notes-list-item " + (selectedId === note.id ? "is-active" : "")} onClick={() => openNote(note)}>
+              <button key={note.id} className={"notes-list-item " + (selectedId === note.id ? "is-active" : "")} onClick={() => runAfterSave(() => openNote(note))}>
                 <span className="notes-list-icon">{note.is_encrypted ? <LockKeyhole size={15} /> : <FileText size={15} />}</span>
                 <span className="notes-list-copy"><strong>{note.is_encrypted ? "Зашифрованная заметка" : note.title || "Без названия"}</strong><small>{new Date(note.updated_at).toLocaleDateString("ru-RU")}</small></span>
               </button>
@@ -768,7 +798,7 @@ export default function NotesPage() {
                   {selectedNote?.deleted_at && <button className="notes-icon-button" title="Восстановить заметку" onClick={() => void restoreNote()}><RotateCcw size={16} /></button>}
                   {selectedNote && !selectedNote.deleted_at && <select className="notes-move-select" aria-label="Переместить в папку" value={selectedNote.folder_id || ""} onChange={(event) => void moveSelectedNote(event.target.value || null)}><option value="">Без папки</option>{folders.map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select>}
                   <button className="notes-icon-button" title="Экспортировать" onClick={exportNote}><ArrowDownToLine size={16} /></button>
-                  {selectedNote && <button className="notes-icon-button notes-delete" title={selectedNote.deleted_at ? "Удалить навсегда" : "Переместить в корзину"} onClick={() => void removeNote()}><Trash2 size={16} /></button>}
+                  {selectedNote && <button className="notes-icon-button notes-delete" title={selectedNote.deleted_at ? "Удалить навсегда" : "Переместить в корзину"} onClick={requestRemoveNote}><Trash2 size={16} /></button>}
                   <button className="notes-save-button" onClick={() => void saveNote()} disabled={saving || (draft.is_encrypted && !draft.content)}><Check size={15} /> {saving ? "Сохраняем…" : "Сохранить"}</button>
                 </div>
               </div>
@@ -811,7 +841,7 @@ export default function NotesPage() {
                  }
                }}
                onKeyDown={(event) => { if (event.key === "Escape" && internalLinkQuery !== null) { pendingLinkRangeRef.current = null; setInternalLinkQuery(null); } }}
-               onClick={(event) => { const link = (event.target as HTMLElement).closest("a"); const href = link?.getAttribute("href") || ""; const match = href.match(/^#luno-note:([a-zA-Z0-9-]+)$/); if (match) { event.preventDefault(); const target = notes.find((note) => note.id === match[1]); if (target) { if (target.deleted_at) setNoteView("trash"); openNote(target); } else setError("Заметка по этой ссылке больше не существует."); } }} />
+               onClick={(event) => { const link = (event.target as HTMLElement).closest("a"); const href = link?.getAttribute("href") || ""; const match = href.match(/^#luno-note:([a-zA-Z0-9-]+)$/); if (match) { event.preventDefault(); const target = notes.find((note) => note.id === match[1]); if (target) runAfterSave(() => { if (target.deleted_at) setNoteView("trash"); openNote(target); }); else setError("Заметка по этой ссылке больше не существует."); } }} />
               {internalLinkQuery !== null && <div className="notes-link-picker" role="group" aria-label="Выбрать заметку">
                  <div className="notes-link-picker-heading"><span>Ссылка на заметку</span><button type="button" onClick={() => { pendingLinkRangeRef.current = null; setInternalLinkQuery(null); }} aria-label="Закрыть список"><X size={14} /></button></div>
                  {linkSuggestions.length ? linkSuggestions.map((note) => <button type="button" className="notes-link-option" key={note.id} onMouseDown={(event) => event.preventDefault()} onClick={() => insertInternalLink(note)}><span>{note.title || "Без названия"}</span><small>{new Date(note.updated_at).toLocaleDateString("ru-RU")}</small></button>) : <p className="notes-link-empty">{notes.some((note) => !note.deleted_at && !note.is_encrypted) ? "Подходящих заметок нет" : "Сначала создай обычную заметку"}</p>}
