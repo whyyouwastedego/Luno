@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowDownToLine, FilePlus2, FileText, LockKeyhole, LockOpen,
-  MoreHorizontal, Search, Trash2, X, Check, LoaderCircle
+  Search, Trash2, X, Check, LoaderCircle
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "./notes.css";
@@ -109,6 +109,7 @@ export default function NotesPage() {
   const selectedNote = useMemo(() => notes.find((note) => note.id === selectedId) || null, [notes, selectedId]);
 
   function openNote(note: NoteRow) {
+    setUnlockedPassword("");
     setSelectedId(note.id);
     setError("");
     if (note.is_encrypted) {
@@ -211,7 +212,7 @@ export default function NotesPage() {
   function exportNote() {
     if (!selectedNote || !draft) return;
     const safeName = (draft.title || "luno-note").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 60);
-    if (selectedNote.is_encrypted) {
+    if (selectedNote.is_encrypted && !draft.content) {
       downloadFile(safeName + ".luno.json", JSON.stringify({
         format: "luno-encrypted-note", version: 1, title: selectedNote.title, content: selectedNote.content,
         encryption_salt: selectedNote.encryption_salt, encryption_iv: selectedNote.encryption_iv,
@@ -255,7 +256,7 @@ export default function NotesPage() {
                 <span className="notes-updated">{selectedNote ? "Изменено " + new Date(selectedNote.updated_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" }) : "Новая заметка"}</span>
                 <div className="notes-actions">
                   {draft.is_encrypted && <button className="notes-icon-button" title="Отключить шифрование" onClick={() => void disableEncryption()}><LockOpen size={16} /></button>}
-                  {!draft.is_encrypted && <button className="notes-icon-button" title="Зашифровать заметку" onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
+                  {!draft.is_encrypted && <button className="notes-icon-button" title={draft.id.startsWith("draft-") ? "Сначала сохраните заметку" : "Зашифровать заметку"} disabled={draft.id.startsWith("draft-")} onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
                   <button className="notes-icon-button" title="Экспортировать" onClick={exportNote}><ArrowDownToLine size={16} /></button>
                   {selectedNote && <button className="notes-icon-button notes-delete" title="Удалить заметку" onClick={() => void removeNote()}><Trash2 size={16} /></button>}
                   <button className="notes-save-button" onClick={() => void saveNote()} disabled={saving || (draft.is_encrypted && !draft.content)}><Check size={15} /> {saving ? "Сохраняем…" : "Сохранить"}</button>
