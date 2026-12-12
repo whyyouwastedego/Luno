@@ -74,12 +74,17 @@ export default function BoardWorkspace() {
     let active = true;
     const loadBoard = async () => {
       try {
+        let sessionTimeout: ReturnType<typeof setTimeout> | undefined;
         const sessionResult = await Promise.race([
           supabase.auth.getSession(),
-          new Promise<never>((_, reject) => window.setTimeout(
-            () => reject(new Error("Истекло время проверки авторизации.")), 15000
-          )),
-        ]);
+          new Promise<never>((_, reject) => {
+            sessionTimeout = window.setTimeout(
+              () => reject(new Error("Истекло время проверки авторизации.")), 15000
+            );
+          }),
+        ]).finally(() => {
+          if (sessionTimeout) clearTimeout(sessionTimeout);
+        });
         if (!active) return;
         const { data, error } = sessionResult;
         if (error || !data.session) {
@@ -108,8 +113,8 @@ export default function BoardWorkspace() {
         boardNameRef.current = cloudName;
         setBoardName(cloudName);
         setNameDraft(cloudName);
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudBoard.scene));
-        window.localStorage.setItem(BOARD_NAME_KEY, cloudName);
+        // Do not synchronously serialize a potentially huge cloud scene during startup.
+        try { window.localStorage.setItem(BOARD_NAME_KEY, cloudName); } catch { /* cloud copy remains authoritative */ }
       } else {
         let localScene = EMPTY_SCENE;
         let localName = window.localStorage.getItem(BOARD_NAME_KEY)?.trim() || "Моё пространство";
