@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, LoaderCircle, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { getSupabaseBrowserClient } from "../lib/supabase/client";
 
 type AuthPageProps = { mode: "signup" | "login" };
 type Stage = "credentials" | "email-sent" | "complete";
