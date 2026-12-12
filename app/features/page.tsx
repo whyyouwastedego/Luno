@@ -48,7 +48,6 @@ export default function FeaturesPage() {
           <div className="intro-halo" /><div className="intro-orbit" /><div className="intro-core"><Layers3 size={48} strokeWidth={1.1} /></div>
           <i className="intro-node node-one" /><i className="intro-node node-two" /><i className="intro-node node-three" />
         </div>
-        <div className="features-scroll-note"><span>01 / 06</span><span>SCROLL TO EXPLORE ↓</span></div>
       </section>
 
       <section className="features-overview">
@@ -60,7 +59,7 @@ export default function FeaturesPage() {
           {items.map((item) => {
             const Icon = item.icon;
             return <article className={"feature-card feature-" + item.visual} key={item.n}>
-              <div className="feature-top"><span>{item.n} / 06</span><Icon size={20} strokeWidth={1.5} /></div>
+              <div className="feature-top"><Icon size={20} strokeWidth={1.5} /></div>
               <div className={"feature-visual " + item.visual} aria-hidden="true">
                 <i /><i /><i /><b />
               </div>
