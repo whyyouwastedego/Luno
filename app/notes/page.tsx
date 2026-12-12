@@ -81,6 +81,7 @@ export default function NotesPage() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [password, setPassword] = useState("");
+  const [unlockedPassword, setUnlockedPassword] = useState("");
   const [passwordMode, setPasswordMode] = useState<"encrypt" | "unlock" | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -94,10 +95,10 @@ export default function NotesPage() {
     if (queryError) { setError(queryError.message.includes("user_notes") ? "Таблица заметок ещё не создана. Выполни SQL из файла supabase-notes.sql в Supabase." : queryError.message); setLoading(false); return; }
     const rows = (data || []) as NoteRow[];
     setNotes(rows);
-    if (rows.length && !selectedId) setSelectedId(rows[0].id);
+    if (rows.length) setSelectedId((current) => current || rows[0].id);
     setAuthorized(true);
     setLoading(false);
-  }, [supabase, selectedId]);
+  }, [supabase]);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("luno-theme");
@@ -139,7 +140,12 @@ export default function NotesPage() {
     if (!draft.title.trim() && !draft.content.trim()) { setError("Добавь заголовок или текст заметки."); return; }
     setSaving(true); setError("");
     const isNew = draft.id.startsWith("draft-");
-    const payload = { title: draft.title.trim() || "Без названия", content: draft.content, is_encrypted: false, encryption_salt: null, encryption_iv: null, updated_at: new Date().toISOString() };
+    let payload: Record<string, unknown> = { title: draft.title.trim() || "Без названия", content: draft.content, is_encrypted: false, encryption_salt: null, encryption_iv: null, updated_at: new Date().toISOString() };
+    if (draft.is_encrypted) {
+      if (!unlockedPassword) { setSaving(false); setError("Открой заметку паролем перед сохранением."); return; }
+      const encrypted = await encryptNote(draft.title, draft.content, unlockedPassword);
+      payload = { title: "Зашифрованная заметка", content: encrypted.content, is_encrypted: true, encryption_salt: encrypted.encryption_salt, encryption_iv: encrypted.encryption_iv, updated_at: new Date().toISOString() };
+    }
     const result = isNew
       ? await supabase.from("user_notes").insert(payload).select("*").single()
       : await supabase.from("user_notes").update(payload).eq("id", draft.id).select("*").single();
@@ -148,7 +154,7 @@ export default function NotesPage() {
     const row = result.data as NoteRow;
     setNotes((current) => [row, ...current.filter((item) => item.id !== row.id)]);
     setSelectedId(row.id);
-    setDraft({ id: row.id, title: row.title, content: row.content, is_encrypted: false });
+    setDraft({ id: row.id, title: row.is_encrypted ? draft.title : row.title, content: row.is_encrypted ? draft.content : row.content, is_encrypted: row.is_encrypted });
   }
 
   async function removeNote() {
@@ -166,6 +172,7 @@ export default function NotesPage() {
       if (passwordMode === "unlock") {
         const value = await decryptNote(selectedNote, password);
         setDraft({ id: selectedNote.id, title: value.title, content: value.content, is_encrypted: true });
+        setUnlockedPassword(password);
         setPasswordMode(null); setPassword("");
       } else if (passwordMode === "encrypt") {
         const source = draft;
@@ -198,7 +205,7 @@ export default function NotesPage() {
     if (updateError) { setError(updateError.message); return; }
     const row = data as NoteRow;
     setNotes((current) => current.map((item) => item.id === row.id ? row : item));
-    setDraft({ id: row.id, title: row.title, content: row.content, is_encrypted: false });
+    setDraft({ id: row.id, title: row.title, content: row.content, is_encrypted: false });\n    setUnlockedPassword("");
   }
 
   function exportNote() {
@@ -251,7 +258,7 @@ export default function NotesPage() {
                   {!draft.is_encrypted && <button className="notes-icon-button" title="Зашифровать заметку" onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
                   <button className="notes-icon-button" title="Экспортировать" onClick={exportNote}><ArrowDownToLine size={16} /></button>
                   {selectedNote && <button className="notes-icon-button notes-delete" title="Удалить заметку" onClick={() => void removeNote()}><Trash2 size={16} /></button>}
-                  <button className="notes-save-button" onClick={() => void saveNote()} disabled={saving || draft.is_encrypted}><Check size={15} /> {saving ? "Сохраняем…" : "Сохранить"}</button>
+                  <button className="notes-save-button" onClick={() => void saveNote()} disabled={saving || (draft.is_encrypted && !draft.content)}><Check size={15} /> {saving ? "Сохраняем…" : "Сохранить"}</button>
                 </div>
               </div>
               {draft.is_encrypted && !draft.content && <div className="notes-locked-state"><LockKeyhole size={23} /><strong>Заметка зашифрована</strong><span>Содержимое доступно только после ввода пароля.</span><button onClick={() => setPasswordMode("unlock")}>Открыть заметку</button></div>}
