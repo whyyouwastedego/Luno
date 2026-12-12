@@ -10,7 +10,7 @@ type AuthPageProps = { mode: "signup" | "login" };
 type Stage = "credentials" | "email-sent" | "complete";
 
 function getDestination() {
-  if (typeof window === "undefined") return "/board";
+  if (typeof window === "undefined") return "/select";
   const requested = new URLSearchParams(window.location.search).get("next");
   return requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/select";
 }
