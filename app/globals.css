@@ -145,13 +145,14 @@ button { font: inherit; }
 .orb-bottom { left: 13%; bottom: 10%; }
 
 .manifesto {
-  min-height: 140px; border-bottom: 1px solid var(--line); display: flex; align-items: center;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 55px; border-bottom: 1px solid var(--line); display: flex; align-items: center;
   justify-content: space-between; gap: 30px; padding: 0 20px; color: var(--muted);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 19px; letter-spacing: .3px;
 }
 .manifesto-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px rgba(169,154,251,.55); }
 .trust-strip { min-height: 95px; margin: 0 -76px; padding: 17px 76px 15px; background: var(--surface); }
-.trust-caption { margin: 0 0 15px; color: var(--subtle); font-size: 13px; }\n.mobile-trust-caption, .mobile-team-list, .mobile-period { display: none; }
+.trust-caption { margin: 0 0 15px; color: var(--subtle); font-size: 13px; }
+.mobile-trust-caption, .mobile-team-list, .mobile-period { display: none; }
 .trust-rule { height: 1px; background: var(--line); }
 .team-list { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 16px; }
 .team-wordmark { color: color-mix(in srgb, var(--text) 78%, var(--subtle)); font-size: 17px; font-weight: 750; letter-spacing: -.45px; }
@@ -187,7 +188,9 @@ button { font: inherit; }
   .hero-copy { padding-top: 26px; }
   .eyebrow-line { width: 52px; height: 4px; margin-bottom: 31px; }
   .hero h1 { font-size: clamp(38px, 10vw, 48px); letter-spacing: -1.9px; line-height: 1.08; white-space: normal; }
-  .hero h1 > span:last-child { white-space: normal; }\n  .headline-second, .together-word { display: block; }\n  .mobile-period { display: inline; }
+  .hero h1 > span:last-child { white-space: normal; }
+  .headline-second, .together-word { display: block; }
+  .mobile-period { display: inline; }
   .hero-description { margin: 24px 0 0 2px; font-size: 14px; line-height: 1.7; }
   .desktop-break { display: none; }
   .hero-actions { margin: 27px 0 0 2px; gap: 16px; }
@@ -199,7 +202,10 @@ button { font: inherit; }
   .manifesto-dot { flex-basis: 7px; width: 7px; height: 7px; }
   .trust-strip { margin: 0 -24px; padding: 17px 24px 19px; min-height: 140px; }
   .trust-caption { font-size: 11px; }
-  .team-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }\n  .desktop-team-list, .desktop-trust-caption { display: none; }\n  .mobile-team-list { display: grid; }\n  .mobile-trust-caption { display: inline; }
+  .team-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .desktop-team-list, .desktop-trust-caption { display: none; }
+  .mobile-team-list { display: grid; }
+  .mobile-trust-caption { display: inline; }
   .team-wordmark { font-size: 14px; }
   .footer { padding: 18px 0 24px; }
 }
