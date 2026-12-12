@@ -3,7 +3,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 type AuthPageProps = { mode: "signup" | "login" };
 type Stage = "credentials" | "verification" | "complete";
