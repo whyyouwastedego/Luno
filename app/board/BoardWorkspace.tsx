@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, StickyNote, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "luno-canvas/index.css";
@@ -386,6 +386,38 @@ export default function BoardWorkspace() {
     window.localStorage.setItem("luno-theme", next);
   }
 
+  async function addBoardCard() {
+    const api = excalidrawApiRef.current;
+    if (!api) return;
+    try {
+      const { convertToExcalidrawElements } = await import("luno-canvas");
+      const state = api.getAppState();
+      const zoom = Math.max(state.zoom?.value ?? 1, 0.01);
+      const card = convertToExcalidrawElements([{
+        type: "rectangle",
+        x: -(state.scrollX ?? 0) + (state.width ?? 800) / (2 * zoom) - 130,
+        y: -(state.scrollY ?? 0) + (state.height ?? 600) / (2 * zoom) - 90,
+        width: 260,
+        height: 180,
+        backgroundColor: "#fff4bf",
+        strokeColor: "#d3bd70",
+        fillStyle: "solid",
+        strokeWidth: 1,
+        label: {
+          text: "Новая карточка",
+          fontSize: 18,
+          textAlign: "left",
+          verticalAlign: "top",
+          strokeColor: "#4b473d",
+        },
+      }]);
+      api.updateScene({ elements: [...api.getSceneElements(), ...card] });
+    } catch (error) {
+      console.error("Luno board card could not be added:", error);
+    }
+  }
+
+
   if (loadError) {
     return <main className="luno-board-page"><div className="luno-board-loading" role="alert">{loadError}</div></main>;
   }
@@ -413,6 +445,7 @@ export default function BoardWorkspace() {
           </div>
         </div>
         <div className="luno-board-controls">
+          <button className="luno-board-card-button" type="button" onClick={() => { void addBoardCard(); }} title="Добавить карточку"><StickyNote size={15} /><span>Карточка</span></button>
           <span className={"luno-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
           {syncState === "error" && <button className="luno-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
           <button className="luno-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
