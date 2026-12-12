@@ -165,8 +165,8 @@ export default function BoardWorkspace() {
           node.getAttribute("data-testid"),
         ].filter(Boolean).join(" ").replace(/\\s+/g, " ").trim().toLowerCase();
 
-        if (label.includes("библиотек") || label.includes("library") || label.includes("find on canvas") || label.includes("найти на холсте")) {
-          const target = node.closest("button, a, [role='button'], [role='menuitem']") as HTMLElement | null;
+        if (label.includes("библиотек") || label.includes("library") || label.includes("find on canvas") || label.includes("найти на холсте") || ((label.includes("mermaid") || label.includes("мермейд")) && label.includes("excalidraw"))) {
+          const target = node.closest("button, a, [role='button'], [role='menuitem'], [class*='dropdown-menu-item'], [class*='menu-item']") as HTMLElement | null;
           const item = target || node;
           if (item.style.display !== "none") {
             item.style.display = "none";
