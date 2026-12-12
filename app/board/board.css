@@ -131,3 +131,31 @@
 .luno-board-canvas .excalidraw .library-menu {
   display: none !important;
 }
+
+
+/* Hide upstream help and community-link panels; keep the Luno canvas/tools intact. */
+.luno-board-canvas .excalidraw .HelpDialog,
+.luno-board-canvas .excalidraw [class*="HelpDialog"],
+.luno-board-canvas .excalidraw [data-testid*="help-dialog"],
+.luno-board-canvas .excalidraw [aria-label*="Help"],
+.luno-board-canvas .excalidraw [aria-label*="Помощ"] {
+  display: none !important;
+}
+
+/* Remove external links that advertise the underlying editor. */
+.luno-board-canvas .excalidraw a[href*="excalidraw.com"],
+.luno-board-canvas .excalidraw a[href*="github.com/excalidraw"],
+.luno-board-canvas .excalidraw a[href*="discord.gg"],
+.luno-board-canvas .excalidraw a[href*="discord.com/invite"],
+.luno-board-canvas .excalidraw a[href*="twitter.com/excalidraw"],
+.luno-board-canvas .excalidraw a[href*="x.com/excalidraw"] {
+  display: none !important;
+}
+.luno-board-canvas .excalidraw li:has(> a[href*="excalidraw.com"]),
+.luno-board-canvas .excalidraw li:has(> a[href*="github.com/excalidraw"]),
+.luno-board-canvas .excalidraw li:has(> a[href*="discord.gg"]),
+.luno-board-canvas .excalidraw li:has(> a[href*="discord.com/invite"]),
+.luno-board-canvas .excalidraw li:has(> a[href*="twitter.com/excalidraw"]),
+.luno-board-canvas .excalidraw li:has(> a[href*="x.com/excalidraw"]) {
+  display: none !important;
+}
