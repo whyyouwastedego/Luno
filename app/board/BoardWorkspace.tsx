@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, LoaderCircle, Moon, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import "@excalidraw/excalidraw/index.css";
 import "./board.css";
 
 const Excalidraw = dynamic(
