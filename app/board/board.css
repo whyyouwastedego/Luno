@@ -304,3 +304,17 @@
   .luno-board-name-edit strong { max-width:145px; }
   .luno-board-name-form input { width:130px; }
 }
+
+/* Editable board title and Luno lavender accents. */
+.luno-board-name-edit{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:4px 6px;margin:-4px -6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);cursor:pointer;text-align:left}
+.luno-board-name-edit strong{overflow:hidden;text-overflow:ellipsis}
+.luno-board-name-edit svg{color:var(--accent-strong);opacity:0;transition:opacity .18s ease}
+.luno-board-name-edit:hover,.luno-board-name-edit:focus-visible{background:var(--surface);border-color:var(--line)}
+.luno-board-name-edit:hover svg,.luno-board-name-edit:focus-visible svg{opacity:1}
+.luno-board-name-form{display:flex;align-items:center;gap:4px}
+.luno-board-name-form input{width:min(250px,32vw);min-width:120px;height:30px;padding:0 9px;border:1px solid var(--accent-strong);border-radius:8px;outline:none;background:var(--surface);color:var(--text);font:600 13px Inter,ui-sans-serif,system-ui,sans-serif}
+.luno-board-name-form button{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--accent) 25%,var(--surface));color:var(--accent-strong);cursor:pointer}
+.luno-board-name-form button:hover{background:color-mix(in srgb,var(--accent) 42%,var(--surface))}
+.luno-board-theme,.luno-board-back{border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
+.luno-board-theme:hover,.luno-board-back:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--surface))}
+@media(max-width:700px){.luno-board-name-edit strong{max-width:145px}.luno-board-name-form input{width:130px}}
