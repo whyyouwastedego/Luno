@@ -539,3 +539,49 @@ html:has(.luno-board-page), body:has(.luno-board-page) {
     width: min(204px, calc(100vw - 24px));
   }
 }
+
+
+/* Insert a native editable sticky card without leaving the canvas. */
+.luno-board-card-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.luno-board-card-button:hover {
+  border-color: color-mix(in srgb, var(--accent-strong) 35%, var(--line));
+  background: var(--surface);
+  color: var(--accent-strong);
+}
+.luno-board-card-button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .luno-board-card-button {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 420px) {
+  .luno-board-card-button {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .luno-board-card-button span { display: none; }
+}
