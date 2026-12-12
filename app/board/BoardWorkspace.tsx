@@ -36,7 +36,7 @@ function validateBoardEmbed(value: string) {
 
 function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appState: any; apiRef: { current: any } }) {
   const [open, setOpen] = useState(false);
-  const sceneElements = apiRef.current?.getSceneElements?.() ?? [];
+  const sceneElements = open ? apiRef.current?.getSceneElements?.() ?? [] : [];
   const elements = sceneElements.filter((element: any) =>
     element && !element.isDeleted && [element.x, element.y, element.width, element.height].every(Number.isFinite)
   );
