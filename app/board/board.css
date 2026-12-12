@@ -235,3 +235,15 @@
 :root[data-theme="dark"] .luno-board-canvas .excalidraw .undo-redo-buttons {
   box-shadow: 0 4px 18px rgba(0, 0, 0, .24) !important;
 }
+
+
+/* Small, low-contrast attribution beside the board subtitle. */
+.luno-board-powered {
+  margin-left: 5px;
+  color: var(--subtle);
+  font-size: 9px;
+  font-weight: 450;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  opacity: .78;
+}
