@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowDownToLine, FilePlus2, FileText, LockKeyhole, LockOpen,
+  ArrowLeft, ArrowDownToLine, FilePlus2, FileText, FileUp, LockKeyhole, LockOpen,
   Search, Trash2, X, Check, LoaderCircle, Sun, Moon, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, ImagePlus, Paperclip, Star, Pin, RotateCcw, Folder, Plus, Pencil, Link2, History
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
@@ -110,6 +110,47 @@ function downloadFile(filename: string, content: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function markdownToHtml(markdown: string) {
+  const lines = markdown.replace(/\\r\\n?/g, "\\n").split("\\n");
+  const output: string[] = [];
+  let list: "ul" | "ol" | null = null;
+  let paragraph: string[] = [];
+  const inline = (value: string) => escapeHtml(value)
+    .replace(/\x60([^\x60]+)\x60/g, "<code>$1</code>")
+    .replace(/\\*\\*([^*]+)\\*\\*/g, "<strong>$1</strong>")
+    .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+    .replace(/\\*([^*]+)\\*/g, "<em>$1</em>")
+    .replace(/_([^_]+)_/g, "<em>$1</em>")
+    .replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g, '<a href="$2">$1</a>');
+  const flushParagraph = () => {
+    if (paragraph.length) { output.push("<p>" + inline(paragraph.join(" ")) + "</p>"); paragraph = []; }
+  };
+  const closeList = () => { if (list) { output.push("</" + list + ">"); list = null; } };
+  for (const line of lines) {
+    const heading = /^(#{1,3})\\s+(.+)$/.exec(line);
+    const bullet = /^\\s*[-*+]\\s+(.+)$/.exec(line);
+    const numbered = /^\\s*\\d+[.)]\\s+(.+)$/.exec(line);
+    if (!line.trim()) { flushParagraph(); closeList(); continue; }
+    if (heading) { flushParagraph(); closeList(); const level = heading[1].length; output.push("<h" + level + ">" + inline(heading[2]) + "</h" + level + ">"); continue; }
+    if (bullet || numbered) {
+      flushParagraph();
+      const nextList = bullet ? "ul" : "ol";
+      if (list !== nextList) { closeList(); list = nextList; output.push("<" + list + ">"); }
+      output.push("<li>" + inline((bullet || numbered)![1]) + "</li>");
+      continue;
+    }
+    const quote = /^>\\s?(.*)$/.exec(line);
+    if (quote) { flushParagraph(); closeList(); output.push("<blockquote>" + inline(quote[1]) + "</blockquote>"); continue; }
+    closeList(); paragraph.push(line.trim());
+  }
+  flushParagraph(); closeList();
+  return output.join("");
+}
+
 export default function NotesPage() {
   const [notes, setNotes] = useState<NoteRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -146,6 +187,7 @@ export default function NotesPage() {
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
   const imageInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const importInput = useRef<HTMLInputElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
 
   const supabase = getSupabaseBrowserClient();
@@ -630,7 +672,85 @@ export default function NotesPage() {
     setUnlockedPassword("");
   }
 
-  function exportNote() {
+
+  async function importNotes(files: FileList | null) {
+    if (!files?.length || !supabase) return;
+    setBusy(true);
+    setError("");
+    let imported = 0;
+    const failures: string[] = [];
+    try {
+      for (const file of Array.from(files)) {
+        try {
+          const extension = file.name.split(".").pop()?.toLowerCase() || "";
+          const raw = await file.text();
+          const baseTitle = file.name.replace(/\\.[^.]+$/, "").trim() || "Импортированная заметка";
+          let title = baseTitle;
+          let content = "";
+          let encrypted: Record<string, unknown> | null = null;
+
+          if (["md", "markdown"].includes(extension)) {
+            const firstHeading = /^#\\s+(.+)$/m.exec(raw);
+            title = firstHeading?.[1]?.trim() || baseTitle;
+            content = markdownToHtml(raw.replace(/^#\\s+.+\\n+/, ""));
+          } else if (extension === "txt") {
+            content = raw.split(/\\r?\\n/).map((line) => line ? "<p>" + escapeHtml(line) + "</p>" : "<p><br></p>").join("");
+          } else if (["html", "htm"].includes(extension)) {
+            content = sanitizeNoteHtml(raw);
+          } else if (extension === "json") {
+            const parsed = JSON.parse(raw) as Record<string, unknown>;
+            if (parsed.format === "luno-encrypted-note" && typeof parsed.content === "string" && typeof parsed.encryption_salt === "string" && typeof parsed.encryption_iv === "string") {
+              encrypted = parsed;
+              title = typeof parsed.title === "string" ? parsed.title : baseTitle;
+            } else if (typeof parsed.title === "string" && typeof parsed.content === "string") {
+              title = parsed.title || baseTitle;
+              content = typeof parsed.content === "string" ? sanitizeNoteHtml(parsed.content) : "";
+            } else {
+              throw new Error("JSON не распознан как экспорт заметки Luno.");
+            }
+          } else {
+            throw new Error("Формат не поддерживается. Используй MD, TXT, HTML или JSON.");
+          }
+
+          const payload = encrypted ? {
+            title: "Зашифрованная заметка",
+            content: encrypted.content as string,
+            is_encrypted: true,
+            encryption_salt: encrypted.encryption_salt as string,
+            encryption_iv: encrypted.encryption_iv as string,
+            folder_id: selectedFolderId,
+            attachments: [],
+          } : {
+            title,
+            content,
+            is_encrypted: false,
+            encryption_salt: null,
+            encryption_iv: null,
+            folder_id: selectedFolderId,
+            attachments: [],
+          };
+          const { data, error: insertError } = await supabase.from("user_notes").insert(payload).select("*").single();
+          if (insertError) throw insertError;
+          const row = data as NoteRow;
+          setNotes((current) => [row, ...current]);
+          imported += 1;
+        } catch (caught) {
+          failures.push(file.name + ": " + (caught instanceof Error ? caught.message : "ошибка импорта"));
+        }
+      }
+      if (imported > 0) {
+        setNoteView("all");
+        setSelectedFolderId(null);
+        setError(failures.length ? "Импортировано: " + imported + ". Не удалось импортировать: " + failures.join("; ") : "Успешно импортировано заметок: " + imported);
+      } else if (failures.length) {
+        setError(failures.join("; "));
+      }
+    } finally {
+      setBusy(false);
+      if (importInput.current) importInput.current.value = "";
+    }
+  }
+\n  function exportNote() {
     if (!selectedNote || !draft) return;
     const safeName = (draft.title || "luno-note").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 60);
     if (selectedNote.is_encrypted && !draft.content) {
@@ -813,7 +933,7 @@ export default function NotesPage() {
     <main className="notes-page">
       <header className="notes-header">
         <div className="notes-header-left"><Link href="/select" className="notes-back"><ArrowLeft size={16} /> Разделы</Link><span className="notes-header-caption">Заметки</span></div>
-        <div className="notes-header-actions"><button className="notes-theme-button" onClick={toggleTheme} title="Сменить тему" aria-label="Сменить тему">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><button className="notes-new-button" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button></div>
+        <div className="notes-header-actions"><input ref={importInput} hidden type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.json" onChange={(event) => { void importNotes(event.currentTarget.files); }} /><button className="notes-import-button" onClick={() => importInput.current?.click()} disabled={busy} title="Импортировать заметки" aria-label="Импортировать заметки"><FileUp size={16} /><span>{busy ? "Импорт…" : "Импорт"}</span></button><button className="notes-theme-button" onClick={toggleTheme} title="Сменить тему" aria-label="Сменить тему">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><button className="notes-new-button" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button></div>
       </header>
       <div className={"notes-layout " + (mobileNoteListOpen ? "is-mobile-list" : "is-mobile-editor")}>
         <aside className="notes-sidebar">
