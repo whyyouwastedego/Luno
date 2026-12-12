@@ -65,6 +65,18 @@ export default function SelectPage() {
             </div>
           </Link>
 
+          <Link className="select-card select-card-files" href="/files">
+            <div className="select-card-visual select-files-visual" aria-hidden="true">
+              <div className="select-files-sheet select-files-sheet-back" />
+              <div className="select-files-sheet select-files-sheet-front"><span /><span /><span /><i /></div>
+              <div className="select-files-mark" />
+            </div>
+            <div className="select-card-label">
+              <span>Файлы</span>
+              <ArrowUpRight size={22} strokeWidth={1.5} />
+            </div>
+          </Link>
+
           <Link className="select-card select-card-notes" href="/notes">
             <div className="select-card-visual select-notes-visual" aria-hidden="true">
               <div className="select-paper select-paper-back" />
