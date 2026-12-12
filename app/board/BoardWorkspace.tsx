@@ -3,7 +3,9 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Moon, Sun } from "lucide-react";
+import { ArrowLeft, LoaderCircle, Moon, Sun } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "./board.css";
 
 const Excalidraw = dynamic(
@@ -15,9 +17,11 @@ const STORAGE_KEY = "luno-excalidraw-scene";
 const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#f6f5f0", gridSize: 20 }, files: {} };
 
 export default function BoardWorkspace() {
+  const router = useRouter();
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [initialData, setInitialData] = useState<any>(EMPTY_SCENE);
   const [ready, setReady] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
   const [saveState, setSaveState] = useState("Все изменения сохраняются автоматически");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -26,20 +30,43 @@ export default function BoardWorkspace() {
     setTheme(savedTheme);
     document.documentElement.dataset.theme = savedTheme;
 
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.elements)) setInitialData(parsed);
-      }
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      router.replace("/login?next=/board");
+      return;
     }
-    setReady(true);
+
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data.session) {
+        router.replace("/login?next=/board");
+        return;
+      }
+
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.elements)) setInitialData(parsed);
+        }
+      } catch {
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
+      setAuthorized(true);
+      setReady(true);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (active && event === "SIGNED_OUT") router.replace("/login?next=/board");
+    });
+
     return () => {
+      active = false;
+      listener.subscription.unsubscribe();
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, []);
+  }, [router]);
 
   const handleChange = useCallback((elements: readonly any[], appState: any, files: Record<string, any>) => {
     const {
@@ -67,6 +94,10 @@ export default function BoardWorkspace() {
     window.localStorage.setItem("luno-theme", next);
   }
 
+  if (!authorized) {
+    return <main className="luno-board-page"><div className="luno-board-loading"><LoaderCircle className="auth-spinner" size={18} /> Проверяем вход в Luno…</div></main>;
+  }
+
   return (
     <main className="luno-board-page">
       <header className="luno-board-header">
@@ -85,29 +116,31 @@ export default function BoardWorkspace() {
           <button className="luno-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
             {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
+          <button className="luno-board-back" onClick={async () => {
+            await getSupabaseBrowserClient()?.auth.signOut();
+            router.replace("/login");
+          }}>Выйти</button>
           <Link className="luno-board-back" href="/"><ArrowLeft size={14} /> На главную</Link>
         </div>
       </header>
       <section className="luno-board-canvas" aria-label="Рабочее пространство Luno">
-        {ready && (
-          <Excalidraw
-            initialData={initialData}
-            onChange={handleChange}
-            theme={theme}
-            name="Luno"
-            langCode="ru-RU"
-            gridModeEnabled
-            UIOptions={{
-              canvasActions: {
-                loadScene: true,
-                saveToActiveFile: true,
-                export: { saveFileToDisk: true },
-                toggleTheme: false,
-                changeViewBackgroundColor: true,
-              },
-            }}
-          />
-        )}
+        {ready && <Excalidraw
+          initialData={initialData}
+          onChange={handleChange}
+          theme={theme}
+          name="Luno"
+          langCode="ru-RU"
+          gridModeEnabled
+          UIOptions={{
+            canvasActions: {
+              loadScene: true,
+              saveToActiveFile: true,
+              export: { saveFileToDisk: true },
+              toggleTheme: false,
+              changeViewBackgroundColor: true,
+            },
+          }}
+        />}
       </section>
     </main>
   );
