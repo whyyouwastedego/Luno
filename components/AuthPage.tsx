@@ -96,6 +96,12 @@ export default function AuthPage({ mode }: AuthPageProps) {
       ? "С возвращением"
       : isSignup ? "Создать аккаунт" : "С возвращением";
 
+  const subtitle = stage === "email-sent"
+    ? "Остался один шаг до твоего пространства."
+    : isSignup
+      ? "Сохраняй идеи и возвращайся к ним в любой момент."
+      : "Продолжай с того места, где остановился.";
+
   return (
     <main className="auth-page">
       <header className="auth-header">
@@ -104,15 +110,17 @@ export default function AuthPage({ mode }: AuthPageProps) {
           <span className="auth-brand-caption">пространство для идей</span>
         </Link>
         <Link className="auth-back" href="/">
-          <ArrowLeft size={19} strokeWidth={1.8} />
-          <span>Назад</span>
+          <ArrowLeft size={17} strokeWidth={1.8} />
+          <span>На главную</span>
         </Link>
       </header>
 
       <section className="auth-main" aria-label={isSignup ? "Регистрация" : "Вход"}>
         <div className="auth-card">
           <div className="auth-form-wrap">
+            <span className="auth-kicker"><i /> LUNO / YOUR SPACE</span>
             <h1 className="auth-title">{title}</h1>
+            <p className="auth-lead">{subtitle}</p>
 
             {stage === "credentials" && (
               <form className="auth-form" onSubmit={handleCredentials}>
@@ -125,17 +133,17 @@ export default function AuthPage({ mode }: AuthPageProps) {
                   <input type="password" name="password" placeholder={isSignup ? "Придумайте пароль" : "Пароль"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />
                 </label>
                 <button className="auth-submit" type="submit" disabled={loading}>
-                  {loading ? <LoaderCircle className="auth-spinner" size={16} /> : isSignup ? "Продолжить" : "Войти"}
+                  {loading ? <LoaderCircle className="auth-spinner" size={16} /> : <>{isSignup ? "Создать аккаунт" : "Войти"} <ArrowRight size={16} /></>}
                 </button>
               </form>
             )}
 
             {stage === "email-sent" && (
               <div className="auth-complete">
-                <MailCheck size={34} strokeWidth={1.35} />
+                <div className="auth-mail-icon"><MailCheck size={27} strokeWidth={1.4} /></div>
                 <p className="auth-description">{notice}</p>
                 <p className="auth-description"><strong>{email}</strong></p>
-                <p className="auth-description">Открой письмо от Supabase и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты попадёшь в свою доску.</p>
+                <p className="auth-description">Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты попадёшь в свою доску.</p>
                 <button className="auth-text-button" type="button" onClick={() => { setStage("credentials"); setError(""); setNotice(""); }}>
                   Вернуться к регистрации
                 </button>
@@ -156,9 +164,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
         {stage === "credentials" && (
           <div className="auth-below">
             <Link className="auth-switch" href={isSignup ? "/login" : "/signup"}>
-              {isSignup ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Создать"} <ArrowRight size={14} />
+              {isSignup ? "Уже есть аккаунт? Войти" : "Впервые в Luno? Создать аккаунт"} <ArrowRight size={14} />
             </Link>
-            <span className="auth-microcopy">Бесплатно · Начни за минуту</span>
+            <span className="auth-microcopy">Просто идеи. Одно пространство.</span>
           </div>
         )}
         {stage === "email-sent" && <div className="auth-below"><span className="auth-microcopy">Письмо отправлено на указанный адрес</span></div>}
