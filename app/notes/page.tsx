@@ -114,6 +114,8 @@ export default function NotesPage() {
   const [notes, setNotes] = useState<NoteRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileNoteListOpen, setMobileNoteListOpen] = useState(true);
+  const [internalLinkQuery, setInternalLinkQuery] = useState<string | null>(null);
+  const pendingLinkRangeRef = useRef<Range | null>(null);
   const selectedIdRef = useRef<string | null>(selectedId);
   selectedIdRef.current = selectedId;
   const [draft, setDraft] = useState<NoteDraft | null>(null);
@@ -174,6 +176,11 @@ export default function NotesPage() {
   }, [loadNotes]);
 
   const selectedNote = useMemo(() => notes.find((note) => note.id === selectedId) || null, [notes, selectedId]);
+  const linkSuggestions = useMemo(() => {
+    if (internalLinkQuery === null) return [];
+    const query = internalLinkQuery.trim().toLocaleLowerCase("ru");
+    return notes.filter((note) => !note.deleted_at && !note.is_encrypted && (note.title || "").toLocaleLowerCase("ru").includes(query)).slice(0, 8);
+  }, [notes, internalLinkQuery]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -186,6 +193,8 @@ export default function NotesPage() {
     dirtyRef.current = false;
     setSaveState("saved");
     setUnlockedPassword("");
+    pendingLinkRangeRef.current = null;
+    setInternalLinkQuery(null);
     setAttachments(Array.isArray(note.attachments) ? note.attachments : []);
     setSelectedId(note.id);
     setMobileNoteListOpen(false);
@@ -264,6 +273,8 @@ export default function NotesPage() {
     setPasswordMode(null);
     setPassword("");
     setUnlockedPassword("");
+    pendingLinkRangeRef.current = null;
+    setInternalLinkQuery(null);
     setSaveState("saved");
     const id = "draft-" + crypto.randomUUID();
     setSelectedId(id);
@@ -357,6 +368,23 @@ export default function NotesPage() {
       if (key === "s") { event.preventDefault(); void saveActionRef.current(); return; }
       if (key === "n") { event.preventDefault(); createActionRef.current(); return; }
       if (editorRef.current && editorRef.current.contains(document.activeElement)) {
+        if (key === "k") {
+          event.preventDefault();
+          const selectedText = window.getSelection()?.toString() || "";
+          const value = window.prompt("Адрес ссылки (https:// или mailto:)", selectedText.startsWith("http") ? selectedText : "https://");
+          if (!value) return;
+          try {
+            const url = new URL(value.trim());
+            if (!["http:", "https:", "mailto:"].includes(url.protocol)) throw new Error("unsupported");
+            document.execCommand("createLink", false, url.href);
+            dirtyRef.current = true;
+            setSaveState(navigator.onLine ? "unsaved" : "offline");
+            setDraft((current) => current && editorRef.current ? { ...current, content: editorRef.current.innerHTML } : current);
+          } catch {
+            setError("Ссылка должна начинаться с https://, http:// или mailto:.");
+          }
+          return;
+        }
         const commands: Record<string, string> = { b: "bold", i: "italic", u: "underline" };
         if (commands[key]) {
           event.preventDefault();
@@ -537,19 +565,38 @@ export default function NotesPage() {
   }
   function createInternalLink() {
     const editor = editorRef.current;
-    if (!editor || !draft || draft.is_encrypted) return;
     const selection = window.getSelection();
-    if (!selection || selection.isCollapsed || !editor.contains(selection.anchorNode)) {
-      setError("Сначала выдели текст для ссылки.");
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!editor || !draft || draft.is_encrypted || !range || !editor.contains(range.startContainer)) {
+      setError("Поставь курсор в заметку, затем выбери ссылку на другую заметку.");
       return;
     }
-    const title = window.prompt("Название заметки для ссылки")?.trim();
-    if (!title) return;
-    const target = notes.find((note) => !note.deleted_at && !note.is_encrypted && note.title.trim().toLowerCase() === title.toLowerCase());
-    if (!target) { setError("Не нашла открытую заметку с таким названием."); return; }
-    document.execCommand("createLink", false, "#luno-note:" + target.id);
+    const insertion = range.cloneRange();
+    pendingLinkRangeRef.current = insertion;
+    setInternalLinkQuery("");
+    setError("");
+    editor.focus();
+  }
+  function insertInternalLink(note: NoteRow) {
+    const editor = editorRef.current;
+    const range = pendingLinkRangeRef.current;
+    if (!editor || !range || !editor.contains(range.commonAncestorContainer)) return;
+    const link = document.createElement("a");
+    link.href = "#luno-note:" + note.id;
+    link.rel = "noopener noreferrer";
+    link.textContent = note.title || "Без названия";
+    range.deleteContents();
+    range.insertNode(link);
+    range.setStartAfter(link);
+    range.collapse(true);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    editor.focus();
+    pendingLinkRangeRef.current = null;
+    setInternalLinkQuery(null);
     markDirty();
-    setDraft((current) => current && editorRef.current ? { ...current, content: editorRef.current.innerHTML } : current);
+    setDraft((current) => current ? { ...current, content: editor.innerHTML } : current);
   }
   function markDirty() {
     dirtyRef.current = true;
@@ -733,15 +780,43 @@ export default function NotesPage() {
                 <span />
                 <button type="button" title="Маркированный список" onClick={() => format("insertUnorderedList")}><List size={16} /></button>
                 <button type="button" title="Нумерованный список" onClick={() => format("insertOrderedList")}><ListOrdered size={16} /></button>
-                <button type="button" title="Ссылка на заметку" onClick={createInternalLink}><Link2 size={16} /></button>
+                <button type="button" title="Вставить ссылку на заметку (можно также набрать [[)" onMouseDown={(event) => event.preventDefault()} onClick={createInternalLink}><Link2 size={16} /></button>
                 <span />
                 <button type="button" title="Добавить изображение" disabled={draft.is_encrypted || busy || draft.id.startsWith("draft-")} onClick={() => imageInput.current?.click()}><ImagePlus size={16} /></button>
                 <button type="button" title="Прикрепить файл" disabled={draft.is_encrypted || busy || draft.id.startsWith("draft-")} onClick={() => fileInput.current?.click()}><Paperclip size={16} /></button>
                 <input ref={imageInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
                 <input ref={fileInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.docx,.xlsx,.zip" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
               </div>
-              <div ref={editorRef} className="notes-content-input" dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder="Начни записывать…" onInput={(event) => { markDirty(); setDraft((current) => current ? { ...current, content: event.currentTarget.innerHTML } : current); }} onClick={(event) => { const link = (event.target as HTMLElement).closest("a"); const href = link?.getAttribute("href") || ""; const match = href.match(/^#luno-note:([a-zA-Z0-9-]+)$/); if (match) { event.preventDefault(); const target = notes.find((note) => note.id === match[1] && !note.deleted_at); if (target) openNote(target); } }} />
-              {attachments.length > 0 && <div className="notes-attachments">{attachments.map((item) => <div className="notes-attachment" key={item.path}>{item.type.startsWith("image/") && attachmentUrls[item.path] ? <a href={attachmentUrls[item.path]} target="_blank" rel="noreferrer"><img src={attachmentUrls[item.path]} alt={item.name} /></a> : <a href={attachmentUrls[item.path] || "#"} target="_blank" rel="noreferrer"><FileText size={17} /><span>{item.name}</span></a>}<button type="button" onClick={() => void downloadAttachment(item)} aria-label={"Скачать " + item.name} title="Скачать"><ArrowDownToLine size={14} /></button><button type="button" onClick={() => void removeAttachment(item)} aria-label="Удалить вложение" title="Удалить"><X size={14} /></button></div>)}</div>}</div>}
+              <div ref={editorRef} className="notes-content-input" dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder="Начни записывать…" onInput={(event) => {
+                 markDirty();
+                 setDraft((current) => current ? { ...current, content: event.currentTarget.innerHTML } : current);
+                 const selection = window.getSelection();
+                 const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+                 const editor = editorRef.current;
+                 if (editor && range && editor.contains(range.startContainer) && range.startContainer.nodeType === Node.TEXT_NODE) {
+                   const textBefore = range.startContainer.textContent?.slice(0, range.startOffset) || "";
+                   const match = textBefore.match(/\[\[([^\[\]]*)$/);
+                   if (match) {
+                     const replacement = range.cloneRange();
+                     replacement.setStart(range.startContainer, range.startOffset - match[0].length);
+                     pendingLinkRangeRef.current = replacement;
+                     setInternalLinkQuery(match[1]);
+                   } else {
+                     pendingLinkRangeRef.current = null;
+                     setInternalLinkQuery(null);
+                   }
+                 } else {
+                   pendingLinkRangeRef.current = null;
+                   setInternalLinkQuery(null);
+                 }
+               }}
+               onKeyDown={(event) => { if (event.key === "Escape" && internalLinkQuery !== null) { pendingLinkRangeRef.current = null; setInternalLinkQuery(null); } }}
+               onClick={(event) => { const link = (event.target as HTMLElement).closest("a"); const href = link?.getAttribute("href") || ""; const match = href.match(/^#luno-note:([a-zA-Z0-9-]+)$/); if (match) { event.preventDefault(); const target = notes.find((note) => note.id === match[1]); if (target) { if (target.deleted_at) setNoteView("trash"); openNote(target); } else setError("Заметка по этой ссылке больше не существует."); } }} />
+              {internalLinkQuery !== null && <div className="notes-link-picker" role="group" aria-label="Выбрать заметку">
+                 <div className="notes-link-picker-heading"><span>Ссылка на заметку</span><button type="button" onClick={() => { pendingLinkRangeRef.current = null; setInternalLinkQuery(null); }} aria-label="Закрыть список"><X size={14} /></button></div>
+                 {linkSuggestions.length ? linkSuggestions.map((note) => <button type="button" className="notes-link-option" key={note.id} onMouseDown={(event) => event.preventDefault()} onClick={() => insertInternalLink(note)}><span>{note.title || "Без названия"}</span><small>{new Date(note.updated_at).toLocaleDateString("ru-RU")}</small></button>) : <p className="notes-link-empty">{notes.some((note) => !note.deleted_at && !note.is_encrypted) ? "Подходящих заметок нет" : "Сначала создай обычную заметку"}</p>}
+               </div>}
+               {attachments.length > 0 && <div className="notes-attachments">{attachments.map((item) => <div className="notes-attachment" key={item.path}>{item.type.startsWith("image/") && attachmentUrls[item.path] ? <a href={attachmentUrls[item.path]} target="_blank" rel="noreferrer"><img src={attachmentUrls[item.path]} alt={item.name} /></a> : <a href={attachmentUrls[item.path] || "#"} target="_blank" rel="noreferrer"><FileText size={17} /><span>{item.name}</span></a>}<button type="button" onClick={() => void downloadAttachment(item)} aria-label={"Скачать " + item.name} title="Скачать"><ArrowDownToLine size={14} /></button><button type="button" onClick={() => void removeAttachment(item)} aria-label="Удалить вложение" title="Удалить"><X size={14} /></button></div>)}</div>}</div>}
               {draft.is_encrypted && draft.content && <p className="notes-encrypted-hint"><LockKeyhole size={13} /> Заметка открыта. Сохрани изменения, чтобы обновить шифротекст.</p>}
             </>
           ) : (
