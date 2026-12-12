@@ -78,3 +78,13 @@ html:has(.files-page), body:has(.files-page) { min-height: 100%; }
   .files-row { grid-template-columns: 32px minmax(0, 1fr) 66px; gap: 7px; }
   .files-row-actions button { width: 30px; height: 30px; }
 }
+
+.files-trash-tabs{display:flex;align-items:center;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.files-trash-tabs button{min-height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.files-trash-tabs button:hover,.files-trash-tabs button.is-active{color:var(--text)}
+.files-trash-tabs button.is-active{border-color:var(--accent-strong);font-weight:620}
+.files-trash-tabs button span{margin-left:5px;color:var(--subtle);font-size:10px}
+.files-empty-trash{display:flex;align-items:center;gap:7px;min-height:34px;margin:12px 0 0;padding:0 10px;border:1px solid color-mix(in srgb,#bd5d68 30%,var(--line));border-radius:5px;background:transparent;color:#a34852;font:inherit;font-size:11px;cursor:pointer}
+.files-empty-trash:hover:not(:disabled){background:color-mix(in srgb,#bd5d68 8%,var(--surface))}
+.files-empty-trash:disabled{opacity:.55;cursor:wait}
+@media (max-width:760px){.files-trash-tabs{padding:10px 0}.files-empty-trash{width:100%;justify-content:center}}
