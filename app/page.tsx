@@ -37,8 +37,8 @@ export default function Home() {
           <a href="/features" onClick={() => setMenuOpen(false)}>Возможности</a>
           <a href="#manifesto" onClick={() => setMenuOpen(false)}>О Luno</a>
           <a href="mailto:hello@luno.space" onClick={() => setMenuOpen(false)}>Обратная связь</a>
-          <a href="#login" onClick={() => setMenuOpen(false)}>Войти</a>
-          <a className="nav-cta" href="#create" onClick={() => setMenuOpen(false)}>Начать бесплатно</a>
+          <a href="/login" onClick={() => setMenuOpen(false)}>Войти</a>
+          <a className="nav-cta" href="/signup" onClick={() => setMenuOpen(false)}>Начать бесплатно</a>
         </nav>
         <div className="topbar-actions">
           <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}>
@@ -60,8 +60,8 @@ export default function Home() {
             на одном бесконечном холсте.
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="#create" id="create">Создать пространство <ArrowUpRight size={15} /></a>
-            <a className="login-link" href="#login" id="login">Уже есть аккаунт? Войти <ArrowRight size={14} /></a>
+            <a className="primary-button" href="/signup" id="create">Создать пространство <ArrowUpRight size={15} /></a>
+            <a className="login-link" href="/login" id="login">Уже есть аккаунт? Войти <ArrowRight size={14} /></a>
             <span className="microcopy">Бесплатно · Начни за минуту</span>
           </div>
         </div>
