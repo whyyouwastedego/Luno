@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, LoaderCircle, Moon, Sun } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Moon, Pencil, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "luno-canvas/index.css";
@@ -15,6 +15,7 @@ const CanvasEditor = dynamic(
 );
 
 const STORAGE_KEY = "luno-board-scene";
+const BOARD_NAME_KEY = "luno-board-name";
 const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#f6f5f0", gridSize: 20 }, files: {} };
 
 export default function BoardWorkspace() {
@@ -23,12 +24,19 @@ export default function BoardWorkspace() {
   const [initialData, setInitialData] = useState<any>(EMPTY_SCENE);
   const [ready, setReady] = useState(false);
   const [authorized, setAuthorized] = useState(false);
-  const [saveState, setSaveState] = useState("Все изменения сохраняются автоматически");
+  const [boardName, setBoardName] = useState("Моё пространство");
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("Моё пространство");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("luno-theme") === "dark" ? "dark" : "light";
     setTheme(savedTheme);
+    const savedBoardName = window.localStorage.getItem(BOARD_NAME_KEY)?.trim();
+    if (savedBoardName) {
+      setBoardName(savedBoardName);
+      setNameDraft(savedBoardName);
+    }
     document.documentElement.dataset.theme = savedTheme;
 
     const supabase = getSupabaseBrowserClient();
@@ -76,17 +84,39 @@ export default function BoardWorkspace() {
       contextMenu, ...stableAppState
     } = appState || {};
     const scene = { elements: [...elements], appState: stableAppState, files: files || {} };
-    setSaveState("Сохранение…");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(scene));
-        setSaveState("Сохранено");
       } catch {
-        setSaveState("Не удалось сохранить — возможно, слишком много изображений");
       }
     }, 500);
   }, []);
+
+  useEffect(() => {
+    const root = document.querySelector(".luno-board-canvas");
+    if (!root) return;
+    const removeUnwantedControls = () => {
+      root.querySelectorAll("button, [role=\"menuitem\"], .dropdown-menu-item").forEach((element) => {
+        const label = (element.textContent || "").replace(/\\s+/g, " ").trim().toLowerCase();
+        if (label === "библиотека" || label === "library" || label === "find on canvas" || label === "найти на холсте") {
+          element.remove();
+        }
+      });
+    };
+    removeUnwantedControls();
+    const observer = new MutationObserver(removeUnwantedControls);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [ready]);
+
+  function saveBoardName() {
+    const next = nameDraft.trim() || "Моё пространство";
+    setBoardName(next);
+    setNameDraft(next);
+    window.localStorage.setItem(BOARD_NAME_KEY, next);
+    setEditingName(false);
+  }
 
   function toggleTheme() {
     const next = theme === "light" ? "dark" : "light";
