@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, LoaderCircle, Moon, Pencil, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "luno-canvas/index.css";
@@ -34,6 +34,121 @@ function validateBoardEmbed(value: string) {
   }
 }
 
+function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appState: any; apiRef: { current: any } }) {
+  const [open, setOpen] = useState(false);
+  const sceneElements = apiRef.current?.getSceneElements?.() ?? [];
+  const elements = sceneElements.filter((element: any) =>
+    element && !element.isDeleted && [element.x, element.y, element.width, element.height].every(Number.isFinite)
+  );
+  const zoom = Math.max(appState.zoom?.value ?? 1, 0.01);
+  const viewport = {
+    x: -(appState.scrollX ?? 0),
+    y: -(appState.scrollY ?? 0),
+    width: (appState.width ?? 800) / zoom,
+    height: (appState.height ?? 600) / zoom,
+  };
+  const bounds = elements.map((element: any) => ({
+    minX: Math.min(element.x, element.x + element.width),
+    minY: Math.min(element.y, element.y + element.height),
+    maxX: Math.max(element.x, element.x + element.width),
+    maxY: Math.max(element.y, element.y + element.height),
+  }));
+  const minX = Math.min(viewport.x, ...bounds.map((bound: any) => bound.minX));
+  const minY = Math.min(viewport.y, ...bounds.map((bound: any) => bound.minY));
+  const maxX = Math.max(viewport.x + viewport.width, ...bounds.map((bound: any) => bound.maxX));
+  const maxY = Math.max(viewport.y + viewport.height, ...bounds.map((bound: any) => bound.maxY));
+  const paddingX = Math.max((maxX - minX) * 0.04, 30);
+  const paddingY = Math.max((maxY - minY) * 0.04, 30);
+  const viewMinX = minX - paddingX;
+  const viewMinY = minY - paddingY;
+  const viewWidth = Math.max(maxX - minX + paddingX * 2, 200);
+  const viewHeight = Math.max(maxY - minY + paddingY * 2, 140);
+
+  function centerOnWorld(x: number, y: number) {
+    const current = apiRef.current?.getAppState?.();
+    if (!current) return;
+    const currentZoom = Math.max(current.zoom?.value ?? 1, 0.01);
+    apiRef.current.updateScene({
+      appState: {
+        scrollX: (current.width ?? 800) / (2 * currentZoom) - x,
+        scrollY: (current.height ?? 600) / (2 * currentZoom) - y,
+      },
+    });
+  }
+
+  function navigateFromMap(event: any) {
+    event.stopPropagation();
+    const svg = event.currentTarget as SVGSVGElement;
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const worldPoint = point.matrixTransform(matrix.inverse());
+    centerOnWorld(worldPoint.x, worldPoint.y);
+  }
+
+  return (
+    <div className={"luno-minimap" + (isMobile ? " is-mobile" : "")} onPointerDown={(event) => event.stopPropagation()}>
+      <button
+        className="luno-minimap__trigger"
+        type="button"
+        aria-label="Мини-карта доски"
+        aria-expanded={open}
+        title="Мини-карта"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Map size={16} /><span>Карта</span>
+      </button>
+      {open && (
+        <div className="luno-minimap__panel">
+          <div className="luno-minimap__heading"><strong>Мини-карта</strong><span>Нажми, чтобы перейти</span></div>
+          <svg
+            className="luno-minimap__svg"
+            viewBox={viewMinX + " " + viewMinY + " " + viewWidth + " " + viewHeight}
+            role="button"
+            tabIndex={0}
+            aria-label="Перейти к выбранной области доски"
+            onClick={navigateFromMap}
+            onKeyDown={(event: any) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                centerOnWorld((minX + maxX) / 2, (minY + maxY) / 2);
+              }
+            }}
+          >
+            {elements.slice(0, 250).map((element: any) => {
+              const x = Math.min(element.x, element.x + element.width);
+              const y = Math.min(element.y, element.y + element.height);
+              const width = Math.max(Math.abs(element.width), 2);
+              const height = Math.max(Math.abs(element.height), 2);
+              const isEllipse = element.type === "ellipse";
+              const fill = element.backgroundColor && element.backgroundColor !== "transparent"
+                ? element.backgroundColor
+                : "none";
+              const fillOpacity = fill === "none" ? 0 : 0.7;
+              const stroke = element.strokeColor || "#8c82b6";
+              const strokeOpacity = Math.max(0.25, Math.min(1, (element.opacity ?? 100) / 100));
+              return isEllipse
+                ? <ellipse key={element.id} cx={x + width / 2} cy={y + height / 2} rx={width / 2} ry={height / 2} fill={fill} fillOpacity={fillOpacity} stroke={stroke} strokeOpacity={strokeOpacity} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+                : <rect key={element.id} x={x} y={y} width={width} height={height} rx={element.type === "frame" ? 2 : 1} fill={fill} fillOpacity={fillOpacity} stroke={stroke} strokeOpacity={strokeOpacity} strokeWidth={1} vectorEffect="non-scaling-stroke" />;
+            })}
+            <rect
+              className="luno-minimap__viewport"
+              x={viewport.x}
+              y={viewport.y}
+              width={viewport.width}
+              height={viewport.height}
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          {elements.length === 0 && <span className="luno-minimap__empty">Добавь фигуру, чтобы увидеть её здесь</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function BoardWorkspace() {
   const router = useRouter();
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -49,6 +164,7 @@ export default function BoardWorkspace() {
   const localSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userIdRef = useRef<string | null>(null);
   const sceneRef = useRef<any>(EMPTY_SCENE);
+  const excalidrawApiRef = useRef<any>(null);
   const boardNameRef = useRef("Моё пространство");
   const pendingSaveRef = useRef<{ scene: any; name: string } | null>(null);
   const saveRunningRef = useRef(false);
@@ -317,6 +433,10 @@ export default function BoardWorkspace() {
           name="Luno"
           langCode="ru-RU"
           validateEmbeddable={validateBoardEmbed}
+          excalidrawAPI={(api: any) => { excalidrawApiRef.current = api; }}
+          renderTopRightUI={(isMobile: boolean, appState: any) => (
+            <BoardMiniMap isMobile={isMobile} appState={appState} apiRef={excalidrawApiRef} />
+          )}
           gridModeEnabled
           UIOptions={{
             canvasActions: {
