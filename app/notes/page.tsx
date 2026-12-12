@@ -305,7 +305,8 @@ export default function NotesPage() {
       }
       const result = isNew
         ? await supabase.from("user_notes").insert(payload).select("*").single()
-        : await supabase.from("user_notes").update(payload).eq("id", draft.id).select("*").single();
+        : await supabase.from("user_notes").update(payload).eq("id", snapshot.id).eq("updated_at", selectedNote?.updated_at || "").select("*").single();
+      if (result.error?.code === "PGRST116") throw new Error("Эта заметка изменилась в другом окне. Обнови страницу и сохрани изменения ещё раз.");
       if (result.error) throw result.error;
       const row = result.data as NoteRow;
       setAttachments(Array.isArray(row.attachments) ? row.attachments : []);
