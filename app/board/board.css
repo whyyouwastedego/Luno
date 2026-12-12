@@ -24,3 +24,14 @@
 .luno-board-canvas .excalidraw{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-width:0;min-height:0}
 .luno-board-canvas .excalidraw .App{width:100%;height:100%;min-width:0;min-height:0}
 .luno-board-canvas .excalidraw .App-menu_top{z-index:5}
+
+
+/* Luno keeps the canvas focused: hide Excalidraw's library entry points. */
+.luno-board-canvas .excalidraw [data-testid="library-button"],
+.luno-board-canvas .excalidraw [data-testid="library-menu"],
+.luno-board-canvas .excalidraw .library-button,
+.luno-board-canvas .excalidraw .library-menu,
+.luno-board-canvas .excalidraw button[aria-label*="Библиотек"],
+.luno-board-canvas .excalidraw button[title*="Библиотек"],
+.luno-board-canvas .excalidraw a[aria-label*="Библиотек"],
+.luno-board-canvas .excalidraw a[title*="Библиотек"]{display:none!important}
