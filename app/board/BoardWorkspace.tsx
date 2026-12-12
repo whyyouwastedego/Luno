@@ -149,10 +149,6 @@ export default function BoardWorkspace() {
     <main className="luno-board-page">
       <header className="luno-board-header">
         <div className="luno-board-brand-area">
-          <Link className="luno-board-brand" href="/">
-            <span>Luno</span><small>пространство для идей</small>
-          </Link>
-          <span className="luno-board-divider" />
           <div className="luno-board-title">
             {editingName ? (
               <form className="luno-board-name-form" onSubmit={(event) => {
@@ -179,11 +175,11 @@ export default function BoardWorkspace() {
           <button className="luno-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
             {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
-          <button className="luno-board-back" onClick={async () => {
+          <button className="luno-board-back luno-board-logout" onClick={async () => {
             await getSupabaseBrowserClient()?.auth.signOut();
             router.replace("/login");
           }}>Выйти</button>
-          <Link className="luno-board-back" href="/"><ArrowLeft size={14} /> На главную</Link>
+          <Link className="luno-board-back luno-board-home" href="/"><ArrowLeft size={14} /> На главную</Link>
         </div>
       </header>
       <section className="luno-board-canvas" aria-label="Рабочее пространство Luno">
