@@ -118,7 +118,6 @@ export default function AuthPage({ mode }: AuthPageProps) {
       <section className="auth-main" aria-label={isSignup ? "Регистрация" : "Вход"}>
         <div className="auth-card">
           <div className="auth-form-wrap">
-            <span className="auth-kicker"><i /> LUNO / YOUR SPACE</span>
             <h1 className="auth-title">{title}</h1>
             <p className="auth-lead">{subtitle}</p>
 
