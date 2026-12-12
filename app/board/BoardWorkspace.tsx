@@ -230,7 +230,7 @@ export default function BoardWorkspace() {
             await getSupabaseBrowserClient()?.auth.signOut();
             router.replace("/login");
           }}>Выйти</button>
-          <Link className="luno-board-back luno-board-home" href="/"><ArrowLeft size={14} /> На главную</Link>
+          <Link className="luno-board-back luno-board-home" href="/select"><ArrowLeft size={14} /> Назад</Link>
         </div>
       </header>
       <section className="luno-board-canvas" aria-label="Рабочее пространство Luno">
