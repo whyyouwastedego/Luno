@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 type AuthPageProps = { mode: "signup" | "login" };
 
@@ -22,14 +23,14 @@ export default function AuthPage({ mode }: AuthPageProps) {
   return (
     <main className="auth-page">
       <header className="auth-header">
-        <a className="auth-brand" href="/" aria-label="Luno — главная">
+        <Link className="auth-brand" href="/" aria-label="Luno — главная">
           <span className="auth-brand-name">Luno</span>
           <span className="auth-brand-caption">пространство для идей</span>
-        </a>
-        <a className="auth-back" href="/">
+        </Link>
+        <Link className="auth-back" href="/">
           <ArrowLeft size={19} strokeWidth={1.8} />
           <span>Назад</span>
-        </a>
+        </Link>
       </header>
 
       <section className="auth-main" aria-label={isSignup ? "Регистрация" : "Вход"}>
@@ -55,9 +56,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
           </form>
         </div>
         <div className="auth-below">
-          <a className="auth-switch" href={isSignup ? "/login" : "/signup"}>
+          <Link className="auth-switch" href={isSignup ? "/login" : "/signup"}>
             {isSignup ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Создать"} <ArrowRight size={14} />
-          </a>
+          </Link>
           <span className="auth-microcopy">Бесплатно · Начни за минуту</span>
         </div>
       </section>
