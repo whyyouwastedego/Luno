@@ -141,7 +141,8 @@ export default function NotesPage() {
   function createNote() {
     const id = "draft-" + crypto.randomUUID();
     setSelectedId(id);
-    setDraft({ id, title: "", content: "", is_encrypted: false });\n    setAttachments([]);
+    setDraft({ id, title: "", content: "", is_encrypted: false });
+    setAttachments([]);
     setError("");
   }
 
