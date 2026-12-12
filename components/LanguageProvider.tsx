@@ -75,7 +75,7 @@ const translations: Record<string, string> = {
   "Сохраняй идеи и возвращайся к ним в любой момент.": "Save your ideas and return to them anytime.",
   "Остался один шаг до твоего пространства.": "One more step to your workspace.",
   "Просто идеи. Одно пространство.": "Just ideas. One space.",
-  "Всё начинается": "It all starts", "с": "with",
+  "Всё начинается": "It all starts",
   "Ничего не теряется": "Nothing gets lost",
   "От мысли к системе": "From thought to system",
   "Командный процесс": "Teamwork", "Общий контекст": "Shared context",
@@ -85,6 +85,7 @@ const reverse = Object.fromEntries(Object.entries(translations).map(([ru, en]) =
 
 function translateTree(root: Node, locale: Locale) {
   const translateText = (node: Node) => {
+    if (node.parentElement?.closest("[contenteditable=true], textarea, input, script, style")) return;
     const value = node.nodeValue ?? "";
     const trimmed = value.trim();
     const replacement = locale === "en" ? translations[trimmed] : reverse[trimmed];
@@ -95,7 +96,7 @@ function translateTree(root: Node, locale: Locale) {
   let node: Node | null = root;
   while (node) {
     if (node.nodeType === Node.TEXT_NODE) translateText(node);
-    if (node instanceof HTMLElement) {
+    if (node instanceof HTMLElement && !node.closest("[contenteditable=true], textarea, input, script, style")) {
       for (const attr of ["placeholder", "aria-label", "title"]) {
         const value = node.getAttribute(attr);
         if (!value) continue;
