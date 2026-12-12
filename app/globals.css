@@ -252,3 +252,27 @@ body:has(.auth-page){height:auto;min-height:100svh;overflow-x:hidden;overflow-y:
   .auth-brand-caption{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.auth-submit,.auth-back{transition:none}}
+
+/* Quiet, minimal authentication — keep the interface focused on the form. */
+.auth-page{background:var(--page)}
+.auth-page::before{display:none}
+.auth-card{width:min(440px,100%);min-height:0;padding:44px 42px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:none}
+.auth-card::before,.auth-card::after,.auth-kicker{display:none}
+.auth-form-wrap{width:min(340px,100%);gap:0}
+.auth-title{font-size:27px;line-height:1.2;font-weight:650;letter-spacing:-.8px}
+.auth-lead{margin:10px 0 26px;color:var(--muted);font-size:13px;line-height:1.6}
+.auth-form{gap:12px}
+.auth-field,.auth-field input{height:50px}
+.auth-field input{padding:0 15px;border:1px solid var(--line);border-radius:9px;background:var(--page);font-size:13px;box-shadow:none}
+.auth-field input:hover{border-color:var(--subtle)}
+.auth-field input:focus{border-color:var(--accent-strong);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.auth-submit{height:48px;margin-top:5px;border:0;border-radius:9px;background:var(--nav-button);color:var(--nav-button-text);box-shadow:none;font-size:13px;font-weight:600}
+.auth-submit:hover{transform:none;opacity:.9}
+.auth-below{width:min(440px,100%);padding-top:22px;align-items:center;gap:10px}
+.auth-switch{font-size:13px;font-weight:500}
+.auth-microcopy{font-size:11px}
+.auth-footer{min-height:70px}
+.auth-footer-rule{height:1px}
+.auth-mail-icon{border-radius:12px;box-shadow:none}
+.auth-error{box-shadow:none}
+@media(max-width:760px){.auth-card{width:100%;padding:38px 24px;border-radius:12px}.auth-title{font-size:25px}.auth-lead{margin:9px 0 23px}}
