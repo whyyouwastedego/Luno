@@ -27,7 +27,7 @@ type NoteRow = {
 };
 
 type NoteDraft = { id: string; title: string; content: string; is_encrypted: boolean };
-type NoteAttachment = { name: string; path: string; type: string; size: number; uploaded_at?: string };
+type NoteAttachment = { name: string; path: string; type: string; size: number; uploaded_at?: string; deleted_at?: string | null };
 type NoteView = "all" | "favorites" | "trash";
 type NoteFolder = { id: string; user_id: string; name: string; created_at: string; updated_at: string };
 type NoteVersion = { id: string; note_id: string; user_id: string; title: string; content: string; is_encrypted: boolean; encryption_salt: string | null; encryption_iv: string | null; created_at: string };
@@ -178,6 +178,7 @@ export default function NotesPage() {
   }, [loadNotes]);
 
   const selectedNote = useMemo(() => notes.find((note) => note.id === selectedId) || null, [notes, selectedId]);
+  const visibleAttachments = useMemo(() => attachments.filter((item) => !item.deleted_at), [attachments]);
   const linkSuggestions = useMemo(() => {
     if (internalLinkQuery === null) return [];
     const query = internalLinkQuery.trim().toLocaleLowerCase("ru");
@@ -756,9 +757,16 @@ export default function NotesPage() {
     const currentNote = notes.find((note) => note.id === selectedNote.id);
     if (!currentNote) return;
     const currentAttachments = Array.isArray(currentNote.attachments) ? currentNote.attachments : [];
-    const next = currentAttachments.filter((entry) => entry.path !== item.path);
+    const deletedAt = new Date().toISOString();
+    let found = false;
+    const next = currentAttachments.map((entry) => {
+      if (entry.path !== item.path || entry.deleted_at) return entry;
+      found = true;
+      return { ...entry, deleted_at: deletedAt };
+    });
+    if (!found) return;
     const updateResult = await supabase.from("user_notes")
-      .update({ attachments: next, updated_at: new Date().toISOString() })
+      .update({ attachments: next, updated_at: deletedAt })
       .eq("id", currentNote.id)
       .eq("updated_at", currentNote.updated_at)
       .select("*")
@@ -770,18 +778,6 @@ export default function NotesPage() {
     const updatedNote = updateResult.data as NoteRow;
     if (selectedIdRef.current === selectedNote.id) setAttachments(next);
     setNotes((current) => current.map((note) => note.id === updatedNote.id ? updatedNote : note));
-
-    const { data: references, error: referenceError } = await supabase.from("user_notes")
-      .select("id")
-      .contains("attachments", [{ path: item.path }])
-      .limit(1);
-    if (referenceError) {
-      setError("Вложение удалено из заметки, но файл оставлен в хранилище: не удалось проверить другие ссылки.");
-      return;
-    }
-    if ((references || []).length) return;
-    const { error: storageError } = await supabase.storage.from("note-attachments").remove([item.path]);
-    if (storageError) setError("Вложение удалено из заметки, но файл не удалось очистить из хранилища: " + storageError.message);
   }
   async function downloadAttachment(item: NoteAttachment) {
     if (!supabase) return;
@@ -798,8 +794,9 @@ export default function NotesPage() {
   useEffect(() => {
     let cancelled = false;
     async function sign() {
-      if (!supabase || !attachments.length) { setAttachmentUrls({}); return; }
-      const entries = await Promise.all(attachments.map(async (item) => {
+      const activeAttachments = attachments.filter((item) => !item.deleted_at);
+      if (!supabase || !activeAttachments.length) { setAttachmentUrls({}); return; }
+      const entries = await Promise.all(activeAttachments.map(async (item) => {
         const { data } = await supabase.storage.from("note-attachments").createSignedUrl(item.path, 3600);
         return [item.path, data?.signedUrl || ""] as const;
       }));
@@ -912,7 +909,7 @@ export default function NotesPage() {
                  <div className="notes-link-picker-heading"><span>Ссылка на заметку</span><button type="button" onClick={() => { pendingLinkRangeRef.current = null; setInternalLinkQuery(null); }} aria-label="Закрыть список"><X size={14} /></button></div>
                  {linkSuggestions.length ? linkSuggestions.map((note) => <button type="button" className="notes-link-option" key={note.id} onMouseDown={(event) => event.preventDefault()} onClick={() => insertInternalLink(note)}><span>{note.title || "Без названия"}</span><small>{new Date(note.updated_at).toLocaleDateString("ru-RU")}</small></button>) : <p className="notes-link-empty">{notes.some((note) => !note.deleted_at && !note.is_encrypted) ? "Подходящих заметок нет" : "Сначала создай обычную заметку"}</p>}
                </div>}
-               {attachments.length > 0 && <div className="notes-attachments">{attachments.map((item) => <div className="notes-attachment" key={item.path}>{item.type.startsWith("image/") && attachmentUrls[item.path] ? <a href={attachmentUrls[item.path]} target="_blank" rel="noreferrer"><img src={attachmentUrls[item.path]} alt={item.name} /></a> : <a href={attachmentUrls[item.path] || "#"} target="_blank" rel="noreferrer"><FileText size={17} /><span>{item.name}</span></a>}<button type="button" onClick={() => void downloadAttachment(item)} aria-label={"Скачать " + item.name} title="Скачать"><ArrowDownToLine size={14} /></button><button type="button" onClick={() => void removeAttachment(item)} aria-label="Удалить вложение" title="Удалить"><X size={14} /></button></div>)}</div>}</div>}
+               {visibleAttachments.length > 0 && <div className="notes-attachments">{visibleAttachments.map((item) => <div className="notes-attachment" key={item.path}>{item.type.startsWith("image/") && attachmentUrls[item.path] ? <a href={attachmentUrls[item.path]} target="_blank" rel="noreferrer"><img src={attachmentUrls[item.path]} alt={item.name} /></a> : <a href={attachmentUrls[item.path] || "#"} target="_blank" rel="noreferrer"><FileText size={17} /><span>{item.name}</span></a>}<button type="button" onClick={() => void downloadAttachment(item)} aria-label={"Скачать " + item.name} title="Скачать"><ArrowDownToLine size={14} /></button><button type="button" onClick={() => void removeAttachment(item)} aria-label="Удалить вложение" title="Удалить"><X size={14} /></button></div>)}</div>}</div>}
               {draft.is_encrypted && draft.content && <p className="notes-encrypted-hint"><LockKeyhole size={13} /> Заметка открыта. Сохрани изменения, чтобы обновить шифротекст.</p>}
             </>
           ) : (
