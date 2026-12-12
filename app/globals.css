@@ -291,10 +291,19 @@ html:has(.select-page),body:has(.select-page){height:auto;min-height:100%;overfl
 .select-back{margin-left:auto;display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;transition:color .18s ease}
 .select-back:hover{color:var(--accent-strong)}
 .select-content{flex:1;display:flex;align-items:center;justify-content:center;padding:56px 0 64px}
-.select-cards{width:min(1275px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5.7vw,82px)}
+.select-cards{width:min(1375px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,36px)}
 .select-card{min-width:0;aspect-ratio:1/1;padding:20px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--text);transition:transform .2s ease,border-color .2s ease,background .2s ease}
 a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent-strong) 55%,var(--line));background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
 .select-card-notes{opacity:.82}
+.select-files-visual{display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 8%,var(--page))}
+.select-files-sheet{position:absolute;width:43%;height:62%;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));border-radius:7px;background:var(--surface)}
+.select-files-sheet-back{transform:translate(11px,-8px) rotate(7deg);background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.select-files-sheet-front{padding:9% 8%;display:flex;flex-direction:column;gap:8%;transform:rotate(-4deg);box-shadow:0 12px 28px rgba(32,33,42,.06)}
+.select-files-sheet-front span{height:4px;width:78%;border-radius:4px;background:color-mix(in srgb,var(--muted) 24%,transparent)}
+.select-files-sheet-front span:nth-child(2){width:60%}
+.select-files-sheet-front span:nth-child(3){width:70%}
+.select-files-sheet-front i{width:37%;height:27%;margin-top:auto;border-radius:4px;background:color-mix(in srgb,var(--accent) 28%,var(--surface))}
+.select-files-mark{position:absolute;width:10%;height:11%;right:27%;top:25%;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 14%,transparent)}
 .select-card-visual{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:8px;background:color-mix(in srgb,var(--page) 82%,var(--surface))}
 .select-board-visual{background-color:#f6f5f0;background-image:linear-gradient(rgba(120,100,216,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(120,100,216,.075) 1px,transparent 1px);background-size:26px 26px}
 :root[data-theme="dark"] .select-board-visual{background-color:#1b1a22;background-image:linear-gradient(rgba(182,168,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(182,168,255,.09) 1px,transparent 1px)}
@@ -315,7 +324,7 @@ a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,va
 .select-paper-front span:nth-child(3){width:58%}
 .select-paper-front i{width:42%;height:23%;margin-top:auto;border-radius:5px;background:color-mix(in srgb,var(--accent) 35%,var(--surface))}
 .select-paper-tab{position:absolute;width:11%;height:7%;left:59%;top:22%;border-radius:4px;background:var(--accent)}
-.select-card-label{min-height:88px;padding:17px 4px 3px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:clamp(28px,3.35vw,48px);font-weight:700;letter-spacing:-1.8px}
+.select-card-label{min-height:88px;padding:17px 4px 3px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(25px,2.5vw,36px);font-weight:700;letter-spacing:-1.4px}
 .select-card-label svg{flex:0 0 auto;color:var(--muted)}
 .select-card-label small{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--subtle);font-size:11px;font-weight:500;letter-spacing:0}
 .select-footer{min-height:86px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding-bottom:24px}
@@ -329,12 +338,12 @@ a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,va
 
 /* Mobile layout hardening: prevent page-level horizontal drift on every route. */
 @media (max-width: 760px) {
-  html, body { width: 100%; max-width: 100%; overflow-x: clip !important; }
+  html, body { width: 100%; max-width: 100%; }
   body { min-width: 320px; }
   #__next, main, header, section, footer { min-width: 0; }
   img, video, canvas, svg { max-width: 100%; }
   .site-shell, .features-page, .auth-page, .select-page, .notes-page {
-    width: 100%; max-width: 100%; overflow-x: clip;
+    width: 100%; max-width: 100%;
   }
   .site-shell { padding-inline: clamp(16px, 5vw, 24px); }
   .topbar, .brand-group, .desktop-nav, .hero, .hero-copy { min-width: 0; max-width: 100%; }
