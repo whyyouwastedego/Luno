@@ -20,7 +20,7 @@ alter table public.user_notes
 do $$
 begin
   if not exists (
-    select 1 from pg_constraint where conname = 'user_notes_folder_id_fkey'
+    select 1 from pg_constraint where conname = 'user_notes_folder_id_fkey' and conrelid = 'public.user_notes'::regclass
   ) then
     alter table public.user_notes
       add constraint user_notes_folder_id_fkey
