@@ -159,3 +159,79 @@
 .luno-board-canvas .excalidraw li:has(> a[href*="x.com/excalidraw"]) {
   display: none !important;
 }
+
+
+/* Luno polish: remove the upstream community-links group, including its heading. */
+.luno-board-canvas .excalidraw [class*="dropdown-menu-group"]:has(a[href*="github.com/excalidraw"]),
+.luno-board-canvas .excalidraw [class*="dropdown-menu-group"]:has(a[href*="discord"]),
+.luno-board-canvas .excalidraw [class*="dropdown-menu-group"]:has(a[href*="x.com/excalidraw"]),
+.luno-board-canvas .excalidraw [class*="dropdown-menu-item"]:has(a[href*="github.com/excalidraw"]),
+.luno-board-canvas .excalidraw [class*="dropdown-menu-item"]:has(a[href*="discord"]),
+.luno-board-canvas .excalidraw [class*="dropdown-menu-item"]:has(a[href*="x.com/excalidraw"]),
+.luno-board-canvas .excalidraw div:has(> h3 + ul a[href*="github.com/excalidraw"]),
+.luno-board-canvas .excalidraw div:has(> h4 + ul a[href*="github.com/excalidraw"]) {
+  display: none !important;
+}
+
+/* Compact, aligned zoom and history controls in the bottom-left corner. */
+.luno-board-canvas .excalidraw .App-bottom-bar,
+.luno-board-canvas .excalidraw .zoom-actions,
+.luno-board-canvas .excalidraw .undo-redo-buttons {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.luno-board-canvas .excalidraw .zoom-actions,
+.luno-board-canvas .excalidraw .undo-redo-buttons {
+  padding: 4px !important;
+  min-height: 38px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--page) !important;
+  box-shadow: 0 4px 16px rgba(38, 31, 65, .09) !important;
+}
+
+.luno-board-canvas .excalidraw .zoom-actions button,
+.luno-board-canvas .excalidraw .undo-redo-buttons button,
+.luno-board-canvas .excalidraw .zoom-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+}
+
+.luno-board-canvas .excalidraw .zoom-actions button:hover,
+.luno-board-canvas .excalidraw .undo-redo-buttons button:hover,
+.luno-board-canvas .excalidraw .zoom-button:hover {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+.luno-board-canvas .excalidraw .zoom-actions .zoom-text,
+.luno-board-canvas .excalidraw .zoom-actions [class*="zoom-text"] {
+  min-width: 38px !important;
+  padding: 0 4px !important;
+  color: var(--subtle) !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums !important;
+  text-align: center !important;
+}
+
+.luno-board-canvas .excalidraw .undo-redo-buttons {
+  margin-left: 6px !important;
+}
+
+:root[data-theme="dark"] .luno-board-canvas .excalidraw .zoom-actions,
+:root[data-theme="dark"] .luno-board-canvas .excalidraw .undo-redo-buttons {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .24) !important;
+}
