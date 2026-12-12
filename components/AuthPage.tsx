@@ -12,7 +12,7 @@ type Stage = "credentials" | "email-sent" | "complete";
 function getDestination() {
   if (typeof window === "undefined") return "/board";
   const requested = new URLSearchParams(window.location.search).get("next");
-  return requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/board";
+  return requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/select";
 }
 
 export default function AuthPage({ mode }: AuthPageProps) {
@@ -65,12 +65,12 @@ export default function AuthPage({ mode }: AuthPageProps) {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/login?next=/board` },
+          options: { emailRedirectTo: `${window.location.origin}/login?next=/select` },
         });
         if (signUpError) throw signUpError;
 
         if (data.session) {
-          router.replace("/board");
+          router.replace("/select");
           return;
         }
         setStage("email-sent");
@@ -142,7 +142,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
                 <div className="auth-mail-icon"><MailCheck size={27} strokeWidth={1.4} /></div>
                 <p className="auth-description">{notice}</p>
                 <p className="auth-description"><strong>{email}</strong></p>
-                <p className="auth-description">Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты попадёшь в свою доску.</p>
+                <p className="auth-description">Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты сможешь выбрать раздел Luno.</p>
                 <button className="auth-text-button" type="button" onClick={() => { setStage("credentials"); setError(""); setNotice(""); }}>
                   Вернуться к регистрации
                 </button>
