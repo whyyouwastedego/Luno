@@ -10,9 +10,9 @@
 .luno-board-theme{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%}.luno-board-theme:hover,.luno-board-back:hover{background:var(--surface)}
 .luno-board-back{text-decoration:none}
 .luno-board-canvas{position:relative;flex:1;min-width:0;min-height:0;background:var(--page)}
-.luno-board-canvas .luno-canvas-engine{--color-primary:var(--accent-strong);--color-primary-darker:#7864d8;--color-primary-darkest:#6652c4;--island-bg-color:var(--page);--popup-bg-color:var(--page);--button-gray-1:var(--surface);height:100%}
-.luno-board-canvas .luno-canvas-engine .App-menu_top{background:var(--page)}
-.luno-board-canvas .luno-canvas-engine .Island{border-color:var(--line);box-shadow:0 8px 28px rgba(50,40,90,.08)}
+.luno-board-canvas .excalidraw{--color-primary:var(--accent-strong);--color-primary-darker:#7864d8;--color-primary-darkest:#6652c4;--island-bg-color:var(--page);--popup-bg-color:var(--page);--button-gray-1:var(--surface);height:100%}
+.luno-board-canvas .excalidraw .App-menu_top{background:var(--page)}
+.luno-board-canvas .excalidraw .Island{border-color:var(--line);box-shadow:0 8px 28px rgba(50,40,90,.08)}
 .luno-board-loading{height:100%;display:grid;place-items:center;color:var(--subtle);font-size:13px}
 .luno-board-page button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 @media(max-width:700px){.luno-board-header{height:auto;min-height:68px;padding:10px 16px;gap:12px}.luno-board-brand-area{gap:12px}.luno-board-title small,.luno-board-divider{display:none}.luno-board-controls{gap:7px}.luno-board-save-status{font-size:9px}.luno-board-back{font-size:0;padding:0 9px}.luno-board-back svg{width:16px;height:16px}}
@@ -20,25 +20,25 @@
 
 
 .luno-board-canvas{position:relative;isolation:isolate;overflow:hidden}
-.luno-board-canvas>.luno-canvas-engine,
-.luno-board-canvas .luno-canvas-engine{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-width:0;min-height:0}
-.luno-board-canvas .luno-canvas-engine .App{width:100%;height:100%;min-width:0;min-height:0}
-.luno-board-canvas .luno-canvas-engine .App-menu_top{z-index:5}
+.luno-board-canvas>.excalidraw,
+.luno-board-canvas .excalidraw{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-width:0;min-height:0}
+.luno-board-canvas .excalidraw .App{width:100%;height:100%;min-width:0;min-height:0}
+.luno-board-canvas .excalidraw .App-menu_top{z-index:5}
 
 
 
-.luno-board-canvas .luno-canvas-engine [data-testid="library-button"],
-.luno-board-canvas .luno-canvas-engine [data-testid="library-menu"],
-.luno-board-canvas .luno-canvas-engine .library-button,
-.luno-board-canvas .luno-canvas-engine .library-menu,
-.luno-board-canvas .luno-canvas-engine button[aria-label*="Библиотек"],
-.luno-board-canvas .luno-canvas-engine button[title*="Библиотек"],
-.luno-board-canvas .luno-canvas-engine a[aria-label*="Библиотек"],
-.luno-board-canvas .luno-canvas-engine a[title*="Библиотек"]{display:none!important}
+.luno-board-canvas .excalidraw [data-testid="library-button"],
+.luno-board-canvas .excalidraw [data-testid="library-menu"],
+.luno-board-canvas .excalidraw .library-button,
+.luno-board-canvas .excalidraw .library-menu,
+.luno-board-canvas .excalidraw button[aria-label*="Библиотек"],
+.luno-board-canvas .excalidraw button[title*="Библиотек"],
+.luno-board-canvas .excalidraw a[aria-label*="Библиотек"],
+.luno-board-canvas .excalidraw a[title*="Библиотек"]{display:none!important}
 
 
 
-.luno-board-canvas .luno-canvas-engine .App-toolbar {
+.luno-board-canvas .excalidraw .App-toolbar {
   background: var(--page) !important;
   border: 1px solid var(--line) !important;
   border-radius: 16px !important;
@@ -46,11 +46,11 @@
   padding: 6px !important;
   gap: 4px !important;
 }
-.luno-board-canvas .luno-canvas-engine .App-toolbar__extra-tools-trigger,
-.luno-board-canvas .luno-canvas-engine .ToolIcon {
+.luno-board-canvas .excalidraw .App-toolbar__extra-tools-trigger,
+.luno-board-canvas .excalidraw .ToolIcon {
   border-radius: 10px !important;
 }
-.luno-board-canvas .luno-canvas-engine .ToolIcon {
+.luno-board-canvas .excalidraw .ToolIcon {
   width: 38px !important;
   height: 38px !important;
   min-width: 38px !important;
@@ -58,50 +58,50 @@
   color: var(--muted) !important;
   transition: background-color .16s ease, color .16s ease, transform .16s ease !important;
 }
-.luno-board-canvas .luno-canvas-engine .ToolIcon:hover,
-.luno-board-canvas .luno-canvas-engine .App-toolbar__extra-tools-trigger:hover {
+.luno-board-canvas .excalidraw .ToolIcon:hover,
+.luno-board-canvas .excalidraw .App-toolbar__extra-tools-trigger:hover {
   background: var(--surface) !important;
   color: var(--text) !important;
 }
-.luno-board-canvas .luno-canvas-engine .ToolIcon:active {
+.luno-board-canvas .excalidraw .ToolIcon:active {
   transform: scale(.96);
 }
-.luno-board-canvas .luno-canvas-engine .ToolIcon__icon,
-.luno-board-canvas .luno-canvas-engine .ToolIcon__icon svg,
-.luno-board-canvas .luno-canvas-engine .App-toolbar__extra-tools-trigger svg {
+.luno-board-canvas .excalidraw .ToolIcon__icon,
+.luno-board-canvas .excalidraw .ToolIcon__icon svg,
+.luno-board-canvas .excalidraw .App-toolbar__extra-tools-trigger svg {
   width: 19px !important;
   height: 19px !important;
 }
-.luno-board-canvas .luno-canvas-engine .ToolIcon__icon svg {
+.luno-board-canvas .excalidraw .ToolIcon__icon svg {
   stroke-width: 1.7 !important;
 }
-.luno-board-canvas .luno-canvas-engine .ToolIcon[aria-pressed="true"],
-.luno-board-canvas .luno-canvas-engine .ToolIcon.active {
+.luno-board-canvas .excalidraw .ToolIcon[aria-pressed="true"],
+.luno-board-canvas .excalidraw .ToolIcon.active {
   background: color-mix(in srgb, var(--accent) 30%, var(--surface)) !important;
   color: var(--accent-strong) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-strong) 18%, transparent) !important;
 }
-.luno-board-canvas .luno-canvas-engine .ToolIcon__keybinding {
+.luno-board-canvas .excalidraw .ToolIcon__keybinding {
   color: var(--subtle) !important;
   font-size: 9px !important;
   opacity: .7;
 }
-.luno-board-canvas .luno-canvas-engine .App-toolbar__extra-tools-trigger {
+.luno-board-canvas .excalidraw .App-toolbar__extra-tools-trigger {
   width: 38px !important;
   height: 38px !important;
   color: var(--muted) !important;
 }
-:root[data-theme="dark"] .luno-board-canvas .luno-canvas-engine .App-toolbar {
+:root[data-theme="dark"] .luno-board-canvas .excalidraw .App-toolbar {
   box-shadow: 0 8px 30px rgba(0, 0, 0, .28) !important;
 }
 @media (max-width: 700px) {
-  .luno-board-canvas .luno-canvas-engine .App-toolbar {
+  .luno-board-canvas .excalidraw .App-toolbar {
     border-radius: 13px !important;
     padding: 4px !important;
     max-width: calc(100vw - 20px);
     overflow-x: auto;
   }
-  .luno-board-canvas .luno-canvas-engine .ToolIcon {
+  .luno-board-canvas .excalidraw .ToolIcon {
     width: 34px !important;
     height: 34px !important;
     min-width: 34px !important;
@@ -110,24 +110,24 @@
 
 
 
-.luno-board-canvas .luno-canvas-engine .App-menu_top {
+.luno-board-canvas .excalidraw .App-menu_top {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
 }
-.luno-board-canvas .luno-canvas-engine .App-menu_top::before,
-.luno-board-canvas .luno-canvas-engine .App-menu_top::after {
+.luno-board-canvas .excalidraw .App-menu_top::before,
+.luno-board-canvas .excalidraw .App-menu_top::after {
   content: none !important;
   display: none !important;
 }
 
 
-.luno-board-canvas .luno-canvas-engine [data-testid*="library" i],
-.luno-board-canvas .luno-canvas-engine [aria-label*="library" i],
-.luno-board-canvas .luno-canvas-engine [title*="library" i],
-.luno-board-canvas .luno-canvas-engine [aria-label*="библиотек" i],
-.luno-board-canvas .luno-canvas-engine [title*="библиотек" i],
-.luno-board-canvas .luno-canvas-engine .library-button,
-.luno-board-canvas .luno-canvas-engine .library-menu {
+.luno-board-canvas .excalidraw [data-testid*="library" i],
+.luno-board-canvas .excalidraw [aria-label*="library" i],
+.luno-board-canvas .excalidraw [title*="library" i],
+.luno-board-canvas .excalidraw [aria-label*="библиотек" i],
+.luno-board-canvas .excalidraw [title*="библиотек" i],
+.luno-board-canvas .excalidraw .library-button,
+.luno-board-canvas .excalidraw .library-menu {
   display: none !important;
 }
