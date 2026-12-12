@@ -65,7 +65,7 @@ export default function SelectPage() {
             </div>
           </Link>
 
-          <div className="select-card select-card-notes" aria-disabled="true">
+          <Link className="select-card select-card-notes" href="/notes">
             <div className="select-card-visual select-notes-visual" aria-hidden="true">
               <div className="select-paper select-paper-back" />
               <div className="select-paper select-paper-front">
@@ -78,9 +78,9 @@ export default function SelectPage() {
             </div>
             <div className="select-card-label">
               <span>Заметки</span>
-              <small>Скоро</small>
+              <ArrowUpRight size={22} strokeWidth={1.5} />
             </div>
-          </div>
+          </Link>
         </div>
       </section>
 
