@@ -68,7 +68,7 @@ a{color:inherit;text-decoration:none}button{font:inherit}
 
 
 /* Features page */
-.features-page{min-height:100svh;width:100%;padding:0 clamp(28px,8.5vw,150px);background:var(--page);color:var(--text);overflow:hidden}
+.features-page{min-height:100svh;width:100%;padding:0 clamp(28px,8.5vw,150px);background:var(--page);color:var(--text);overflow-x:clip;overflow-y:visible}
 .features-topbar{height:92px}.features-nav .active{color:var(--accent-strong)}
 .features-intro{min-height:min(690px,calc(100svh - 92px));position:relative;display:flex;align-items:center;padding:38px 0 94px;border-bottom:1px solid var(--line)}
 .features-intro-copy{position:relative;z-index:2;max-width:620px;padding-bottom:24px}
