@@ -96,18 +96,34 @@ export default function BoardWorkspace() {
   useEffect(() => {
     const root = document.querySelector(".luno-board-canvas");
     if (!root) return;
+
     const removeUnwantedControls = () => {
-      root.querySelectorAll("button, [role=\"menuitem\"], .dropdown-menu-item").forEach((element) => {
-        const label = (element.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-        if (label.startsWith("библиотека") || label.startsWith("library") || label.startsWith("find on canvas") || label.startsWith("найти на холсте")) {
-          element.remove();
+      root.querySelectorAll("button, a, [role='button'], [role='menuitem'], [title], [aria-label]").forEach((element) => {
+        const node = element as HTMLElement;
+        const label = [
+          node.innerText,
+          node.textContent,
+          node.getAttribute("aria-label"),
+          node.getAttribute("title"),
+          node.getAttribute("data-testid"),
+        ].filter(Boolean).join(" ").replace(/\\s+/g, " ").trim().toLowerCase();
+
+        if (label.includes("библиотек") || label.includes("library") || label.includes("find on canvas") || label.includes("найти на холсте")) {
+          const target = node.closest("button, a, [role='button'], [role='menuitem']") as HTMLElement | null;
+          (target || node).style.setProperty("display", "none", "important");
+          (target || node).setAttribute("aria-hidden", "true");
         }
       });
     };
+
     removeUnwantedControls();
     const observer = new MutationObserver(removeUnwantedControls);
-    observer.observe(root, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    observer.observe(root, { childList: true, subtree: true, attributes: true });
+    const timer = window.setInterval(removeUnwantedControls, 700);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
   }, [ready]);
 
   function saveBoardName() {
