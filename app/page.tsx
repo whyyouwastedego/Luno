@@ -96,8 +96,8 @@ export default function Home() {
           <span>A space for everything</span>
           <span className="manifesto-dot" aria-hidden="true" />
           <span>A home for every idea</span>
+          <small className="canvas-attribution">Canvas powered by Excalidraw</small>
         </section>
-        <p className="canvas-attribution">Canvas powered by Excalidraw</p>
       </section>
 
     </main>
