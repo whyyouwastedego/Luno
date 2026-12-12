@@ -65,7 +65,7 @@ const translations: Record<string, string> = {
   "Открыть заметку": "Unlock note", "Заметка открыта. Сохрани изменения, чтобы обновить шифротекст.": "Note unlocked. Save your changes to update the encrypted content.",
   "Твои заметки": "Your notes", "Записывай мысли, планы и всё, к чему захочешь вернуться.": "Write down thoughts, plans and anything you want to come back to.",
   "Создать заметку": "Create a note", "Проверяем вход в Luno…": "Checking your Luno session…",
-  "Бесконечный холст": "Infinite canvas", "Выйти": "Log out",
+  "Выйти": "Log out",
   "Переключить тему": "Toggle theme", "Включить тёмную тему": "Enable dark theme", "Включить светлую тему": "Enable light theme",
   "Откройте заметку паролем перед сохранением.": "Unlock the note with its password before saving.",
   "Не удалось выполнить запрос. Попробуйте ещё раз.": "The request failed. Please try again.",
