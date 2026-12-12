@@ -1,3 +1,4 @@
+html:has(.notes-page),body:has(.notes-page){height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 
 .notes-page{--notes-border:var(--line);min-height:100svh;height:100svh;display:flex;flex-direction:column;background:var(--page);color:var(--text);overflow:hidden}
 .notes-loading{min-height:100svh;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--page);color:var(--muted);font-size:13px}
