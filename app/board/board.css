@@ -107,3 +107,27 @@
     min-width: 34px !important;
   }
 }
+
+
+/* Remove the full-width top strip without changing the centered tool palette. */
+.luno-board-canvas .excalidraw .App-menu_top {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.luno-board-canvas .excalidraw .App-menu_top::before,
+.luno-board-canvas .excalidraw .App-menu_top::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* The built-in library is intentionally not part of Luno's board UI. */
+.luno-board-canvas .excalidraw [data-testid*="library" i],
+.luno-board-canvas .excalidraw [aria-label*="library" i],
+.luno-board-canvas .excalidraw [title*="library" i],
+.luno-board-canvas .excalidraw [aria-label*="библиотек" i],
+.luno-board-canvas .excalidraw [title*="библиотек" i],
+.luno-board-canvas .excalidraw .library-button,
+.luno-board-canvas .excalidraw .library-menu {
+  display: none !important;
+}
