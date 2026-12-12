@@ -99,7 +99,7 @@ export default function BoardWorkspace() {
     const removeUnwantedControls = () => {
       root.querySelectorAll("button, [role=\"menuitem\"], .dropdown-menu-item").forEach((element) => {
         const label = (element.textContent || "").replace(/\\s+/g, " ").trim().toLowerCase();
-        if (label === "библиотека" || label === "library" || label === "find on canvas" || label === "найти на холсте") {
+        if (label.startsWith("библиотека") || label.startsWith("library") || label.startsWith("find on canvas") || label.startsWith("найти на холсте")) {
           element.remove();
         }
       });
