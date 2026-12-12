@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowDownToLine, FilePlus2, FileText, LockKeyhole, LockOpen,
-  Search, Trash2, X, Check, LoaderCircle
+  Search, Trash2, X, Check, LoaderCircle, Sun, Moon, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, ImagePlus, Paperclip
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import "./notes.css";
@@ -22,6 +22,7 @@ type NoteRow = {
 };
 
 type NoteDraft = { id: string; title: string; content: string; is_encrypted: boolean };
+type NoteAttachment = { name: string; path: string; type: string; size: number };
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -84,6 +85,12 @@ export default function NotesPage() {
   const [unlockedPassword, setUnlockedPassword] = useState("");
   const [passwordMode, setPasswordMode] = useState<"encrypt" | "unlock" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [attachments, setAttachments] = useState<NoteAttachment[]>([]);
+  const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
+  const imageInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
 
   const supabase = getSupabaseBrowserClient();
 
@@ -102,7 +109,9 @@ export default function NotesPage() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("luno-theme");
-    document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+    const initialTheme = saved === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = initialTheme;
+    setTheme(initialTheme);
     void loadNotes();
   }, [loadNotes]);
 
@@ -132,7 +141,7 @@ export default function NotesPage() {
   function createNote() {
     const id = "draft-" + crypto.randomUUID();
     setSelectedId(id);
-    setDraft({ id, title: "", content: "", is_encrypted: false });
+    setDraft({ id, title: "", content: "", is_encrypted: false });\n    setAttachments([]);
     setError("");
   }
 
@@ -166,7 +175,7 @@ export default function NotesPage() {
         ? await supabase.from("user_notes").insert(payload).select("*").single()
         : await supabase.from("user_notes").update(payload).eq("id", draft.id).select("*").single();
       if (result.error) throw result.error;
-      const row = result.data as NoteRow;
+      const row = result.data as NoteRow;\n      setAttachments(Array.isArray((row as any).attachments) ? (row as any).attachments : []);
       setNotes((current) => [row, ...current.filter((item) => item.id !== row.id)]);
       setSelectedId(row.id);
       setDraft({
@@ -247,7 +256,62 @@ export default function NotesPage() {
     downloadFile(safeName + ".md", "# " + draft.title + "\n\n" + draft.content, "text/markdown;charset=utf-8");
   }
 
-  const filteredNotes = notes.filter((note) => (note.is_encrypted ? "зашифрованная заметка" : note.title + " " + note.content).toLowerCase().includes(search.toLowerCase()));
+  const filteredNotes = notes.filter((note) => (note.is_encrypted ? "зашифрованная заметка" : note.title + " " + note.content.replace(/<[^>]*>/g, " ")).toLowerCase().includes(search.toLowerCase()));
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("luno-theme", next);
+  }
+  function format(command: string) {
+    editorRef.current?.focus();
+    document.execCommand(command, false);
+    if (editorRef.current) setDraft((current) => current ? { ...current, content: editorRef.current!.innerHTML } : current);
+  }
+  async function addAttachments(files: FileList | null) {
+    if (!files || !supabase || !draft || draft.is_encrypted) return;
+    if (draft.id.startsWith("draft-")) { setError("Сначала сохрани заметку, затем добавляй вложения."); return; }
+    setBusy(true); setError("");
+    try {
+      const user = (await supabase.auth.getUser()).data.user;
+      if (!user) throw new Error("Сессия истекла. Войди снова.");
+      const added: NoteAttachment[] = [];
+      for (const file of Array.from(files)) {
+        const path = user.id + "/" + draft.id + "/" + crypto.randomUUID() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const { error: uploadError } = await supabase.storage.from("note-attachments").upload(path, file, { contentType: file.type || "application/octet-stream" });
+        if (uploadError) throw uploadError;
+        added.push({ name: file.name, path, type: file.type, size: file.size });
+      }
+      const next = [...attachments, ...added];
+      const { error: updateError } = await supabase.from("user_notes").update({ attachments: next }).eq("id", draft.id);
+      if (updateError) throw updateError;
+      setAttachments(next);
+    } catch (e) { setError(e instanceof Error ? e.message : "Не удалось прикрепить файл."); }
+    finally { setBusy(false); }
+  }
+  async function removeAttachment(item: NoteAttachment) {
+    if (!supabase || !selectedNote) return;
+    const next = attachments.filter((entry) => entry.path !== item.path);
+    const { error: storageError } = await supabase.storage.from("note-attachments").remove([item.path]);
+    if (storageError) { setError(storageError.message); return; }
+    const { error: updateError } = await supabase.from("user_notes").update({ attachments: next }).eq("id", selectedNote.id);
+    if (updateError) { setError(updateError.message); return; }
+    setAttachments(next);
+  }
+  useEffect(() => {
+    let cancelled = false;
+    async function sign() {
+      if (!supabase || !attachments.length) { setAttachmentUrls({}); return; }
+      const entries = await Promise.all(attachments.map(async (item) => {
+        const { data } = await supabase.storage.from("note-attachments").createSignedUrl(item.path, 3600);
+        return [item.path, data?.signedUrl || ""] as const;
+      }));
+      if (!cancelled) setAttachmentUrls(Object.fromEntries(entries));
+    }
+    void sign();
+    return () => { cancelled = true; };
+  }, [attachments, supabase]);
 
   if (loading) return <main className="notes-loading"><LoaderCircle size={18} /> Загружаем заметки…</main>;
   if (!authorized) return <main className="notes-loading"><p>{error || "Проверяем доступ…"}</p><Link href="/select">Назад</Link></main>;
@@ -255,8 +319,8 @@ export default function NotesPage() {
   return (
     <main className="notes-page">
       <header className="notes-header">
-        <div className="notes-header-left"><Link href="/select" className="notes-back"><ArrowLeft size={16} /> Разделы</Link><span className="notes-divider" /><Link href="/" className="notes-brand">Luno</Link><span className="notes-header-caption">Заметки</span></div>
-        <button className="notes-new-button" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button>
+        <div className="notes-header-left"><Link href="/select" className="notes-back"><ArrowLeft size={16} /> Разделы</Link><span className="notes-header-caption">Заметки</span></div>
+        <div className="notes-header-actions"><button className="notes-theme-button" onClick={toggleTheme} title="Сменить тему" aria-label="Сменить тему">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><button className="notes-new-button" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button></div>
       </header>
       <div className="notes-layout">
         <aside className="notes-sidebar">
@@ -271,14 +335,14 @@ export default function NotesPage() {
             ))}
             {!filteredNotes.length && <p className="notes-empty-list">{search ? "Ничего не найдено" : "Здесь пока пусто"}</p>}
           </div>
-          <div className="notes-sidebar-footer">Личные заметки · Синхронизация через аккаунт</div>
+
         </aside>
 
         <section className="notes-editor">
           {draft ? (
             <>
               <div className="notes-editor-toolbar">
-                <span className="notes-updated">{selectedNote ? "Изменено " + new Date(selectedNote.updated_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" }) : "Новая заметка"}</span>
+                <span className="notes-updated"></span>
                 <div className="notes-actions">
                   {draft.is_encrypted && draft.content && <button className="notes-icon-button" title="Отключить шифрование" onClick={() => void disableEncryption()}><LockOpen size={16} /></button>}
                   {!draft.is_encrypted && <button className="notes-icon-button" title={draft.id.startsWith("draft-") ? "Сначала сохраните заметку" : "Зашифровать заметку"} disabled={draft.id.startsWith("draft-")} onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
@@ -288,7 +352,21 @@ export default function NotesPage() {
                 </div>
               </div>
               {draft.is_encrypted && !draft.content && <div className="notes-locked-state"><LockKeyhole size={23} /><strong>Заметка зашифрована</strong><span>Содержимое доступно только после ввода пароля.</span><button onClick={() => setPasswordMode("unlock")}>Открыть заметку</button></div>}
-              {(!draft.is_encrypted || draft.content) && <div className="notes-writing-area"><input className="notes-title-input" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Название заметки" disabled={draft.is_encrypted && !draft.content} /><textarea className="notes-content-input" value={draft.content} onChange={(event) => setDraft({ ...draft, content: event.target.value })} placeholder="Начни записывать…" disabled={draft.is_encrypted && !draft.content} /></div>}
+              {(!draft.is_encrypted || draft.content) && <div className="notes-writing-area"><input className="notes-title-input" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Название заметки" disabled={draft.is_encrypted && !draft.content} /><div className="notes-format-toolbar">
+                <button type="button" title="Жирный" onClick={() => format("bold")}><Bold size={16} /></button>
+                <button type="button" title="Курсив" onClick={() => format("italic")}><Italic size={16} /></button>
+                <button type="button" title="Подчёркнутый" onClick={() => format("underline")}><UnderlineIcon size={16} /></button>
+                <span />
+                <button type="button" title="Маркированный список" onClick={() => format("insertUnorderedList")}><List size={16} /></button>
+                <button type="button" title="Нумерованный список" onClick={() => format("insertOrderedList")}><ListOrdered size={16} /></button>
+                <span />
+                <button type="button" title="Добавить изображение" disabled={draft.is_encrypted || busy} onClick={() => imageInput.current?.click()}><ImagePlus size={16} /></button>
+                <button type="button" title="Прикрепить файл" disabled={draft.is_encrypted || busy} onClick={() => fileInput.current?.click()}><Paperclip size={16} /></button>
+                <input ref={imageInput} hidden type="file" accept="image/*" multiple onChange={(e) => void addAttachments(e.target.files)} />
+                <input ref={fileInput} hidden type="file" multiple onChange={(e) => void addAttachments(e.target.files)} />
+              </div>
+              <div ref={editorRef} className="notes-content-input" contentEditable={!draft.is_encrypted} suppressContentEditableWarning dangerouslySetInnerHTML={{ __html: draft.content }} data-placeholder="Начни записывать…" onInput={(event) => setDraft({ ...draft, content: event.currentTarget.innerHTML })} />
+              {attachments.length > 0 && <div className="notes-attachments">{attachments.map((item) => <div className="notes-attachment" key={item.path}>{item.type.startsWith("image/") && attachmentUrls[item.path] ? <a href={attachmentUrls[item.path]} target="_blank" rel="noreferrer"><img src={attachmentUrls[item.path]} alt={item.name} /></a> : <a href={attachmentUrls[item.path] || "#"} target="_blank" rel="noreferrer"><FileText size={17} /><span>{item.name}</span></a>}<button type="button" onClick={() => void removeAttachment(item)} aria-label="Удалить вложение"><X size={14} /></button></div>)}</div>}</div>}
               {draft.is_encrypted && draft.content && <p className="notes-encrypted-hint"><LockKeyhole size={13} /> Заметка открыта. Сохрани изменения, чтобы обновить шифротекст.</p>}
             </>
           ) : (
