@@ -77,6 +77,20 @@ export default function Home() {
           <div className="glass-orb orb-small orb-bottom" />
         </div>
 
+        <section className="trust-strip" aria-label="Команды, которые доверяют Luno">
+          <p>Нам доверяют команды из разных сфер</p>
+          <div className="trust-marquee">
+            <div className="trust-track">
+              <div className="trust-group">
+                <span>6–7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
+              </div>
+              <div className="trust-group" aria-hidden="true">
+                <span>6–7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="manifesto" id="manifesto" aria-label="О Luno">
           <span>A space for everything</span>
           <span className="manifesto-dot" aria-hidden="true" />
