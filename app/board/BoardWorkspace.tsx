@@ -24,6 +24,7 @@ export default function BoardWorkspace() {
   const [initialData, setInitialData] = useState<any>(EMPTY_SCENE);
   const [ready, setReady] = useState(false);
   const [authorized, setAuthorized] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [boardName, setBoardName] = useState("Моё пространство");
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("Моё пространство");
@@ -31,23 +32,20 @@ export default function BoardWorkspace() {
   const userIdRef = useRef<string | null>(null);
   const sceneRef = useRef<any>(EMPTY_SCENE);
   const boardNameRef = useRef("Моё пространство");
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   const persistBoard = useCallback(async (scene: any, name: string) => {
     const supabase = getSupabaseBrowserClient();
     const userId = userIdRef.current;
-    if (!supabase || !userId) return;
-
-    try {
+    if (!supabase || !userId) throw new Error("Нет активной сессии для сохранения доски.");
+    const write = async () => {
       const { error } = await supabase.from("user_boards").upsert({
-        user_id: userId,
-        board_name: name,
-        scene,
-        updated_at: new Date().toISOString(),
+        user_id: userId, board_name: name, scene, updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
-      if (error) console.error("Luno board cloud save failed:", error.message);
-    } catch (error) {
-      console.error("Luno board cloud save failed:", error);
-    }
+      if (error) throw error;
+    };
+    saveQueueRef.current = saveQueueRef.current.catch(() => {}).then(write);
+    await saveQueueRef.current;
   }, []);
 
   useEffect(() => {
@@ -84,6 +82,8 @@ export default function BoardWorkspace() {
 
       if (loadError) {
         console.error("Luno board cloud load failed:", loadError.message);
+        setLoadError("Не удалось загрузить облачную доску. Данные не изменены. Проверь подключение и обнови страницу.");
+        return;
       }
 
       if (cloudBoard?.scene && Array.isArray(cloudBoard.scene.elements)) {
@@ -112,8 +112,14 @@ export default function BoardWorkspace() {
         setInitialData(localScene);
         setBoardName(localName);
         setNameDraft(localName);
-        // Copy the existing device's board into the account on first cloud use.
-        await persistBoard(localScene, localName);
+        // Migrate only a non-empty local board; never initialize cloud with an empty scene.
+        if (localScene.elements.length > 0) {
+          try { await persistBoard(localScene, localName); }
+          catch {
+            setLoadError("Не удалось перенести локальную доску в облако. Локальная копия не удалена. Обнови страницу после восстановления соединения.");
+            return;
+          }
+        }
       }
 
       setAuthorized(true);
@@ -140,14 +146,18 @@ export default function BoardWorkspace() {
     const scene = { elements: [...elements], appState: stableAppState, files: files || {} };
     sceneRef.current = scene;
 
+    // Keep a recovery copy immediately, before the cloud debounce.
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(scene));
+      window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
+    } catch (error) {
+      console.warn("Luno local recovery copy could not be updated:", error);
+    }
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(scene));
-      } catch (error) {
-        console.warn("Luno local cache could not be updated:", error);
-      }
-      void persistBoard(scene, boardNameRef.current);
+      void persistBoard(scene, boardNameRef.current).catch((error) => {
+        console.error("Board remains in local recovery storage; cloud save failed:", error);
+      });
     }, 700);
   }, [persistBoard]);
 
@@ -207,6 +217,9 @@ export default function BoardWorkspace() {
     window.localStorage.setItem("luno-theme", next);
   }
 
+  if (loadError) {
+    return <main className="luno-board-page"><div className="luno-board-loading" role="alert">{loadError}</div></main>;
+  }
   if (!authorized) {
     return <main className="luno-board-page"><div className="luno-board-loading"><LoaderCircle className="auth-spinner" size={18} /> Проверяем вход в Luno…</div></main>;
   }
