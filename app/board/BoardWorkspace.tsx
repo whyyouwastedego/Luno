@@ -29,23 +29,35 @@ export default function BoardWorkspace() {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("Моё пространство");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const localSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userIdRef = useRef<string | null>(null);
   const sceneRef = useRef<any>(EMPTY_SCENE);
   const boardNameRef = useRef("Моё пространство");
-  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingSaveRef = useRef<{ scene: any; name: string } | null>(null);
+  const saveRunningRef = useRef(false);
 
   const persistBoard = useCallback(async (scene: any, name: string) => {
     const supabase = getSupabaseBrowserClient();
     const userId = userIdRef.current;
     if (!supabase || !userId) throw new Error("Нет активной сессии для сохранения доски.");
-    const write = async () => {
-      const { error } = await supabase.from("user_boards").upsert({
-        user_id: userId, board_name: name, scene, updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id" });
-      if (error) throw error;
-    };
-    saveQueueRef.current = saveQueueRef.current.catch(() => {}).then(write);
-    await saveQueueRef.current;
+
+    // Keep only the newest pending snapshot instead of queuing every stale scene.
+    pendingSaveRef.current = { scene, name };
+    if (saveRunningRef.current) return;
+    saveRunningRef.current = true;
+    try {
+      while (pendingSaveRef.current) {
+        const snapshot = pendingSaveRef.current;
+        pendingSaveRef.current = null;
+        const { error } = await supabase.from("user_boards").upsert({
+          user_id: userId, board_name: snapshot.name, scene: snapshot.scene,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
+    } finally {
+      saveRunningRef.current = false;
+    }
   }, []);
 
   useEffect(() => {
@@ -60,31 +72,34 @@ export default function BoardWorkspace() {
     }
 
     let active = true;
-    supabase.auth.getSession().then(async ({ data, error }) => {
-      if (!active) return;
-      if (error || !data.session) {
-        router.replace("/login?next=/board");
-        return;
-      }
+    const loadBoard = async () => {
+      try {
+        const sessionResult = await Promise.race([
+          supabase.auth.getSession(),
+          new Promise<never>((_, reject) => window.setTimeout(
+            () => reject(new Error("Истекло время проверки авторизации.")), 15000
+          )),
+        ]);
+        if (!active) return;
+        const { data, error } = sessionResult;
+        if (error || !data.session) {
+          router.replace("/login?next=/board");
+          return;
+        }
 
-      const userId = data.session.user.id;
-      userIdRef.current = userId;
+        const userId = data.session.user.id;
+        userIdRef.current = userId;
 
-      // Cloud data is authoritative. Local storage is used only as a one-time
-      // migration source for boards created before cloud sync was added.
-      const { data: cloudBoard, error: loadError } = await supabase
-        .from("user_boards")
-        .select("scene, board_name")
-        .eq("user_id", userId)
-        .maybeSingle();
+        // Cloud data is authoritative. Never fall back to local data after a failed cloud read.
+        const { data: cloudBoard, error: queryError } = await supabase
+          .from("user_boards")
+          .select("scene, board_name")
+          .eq("user_id", userId)
+          .abortSignal(AbortSignal.timeout(15000))
+          .maybeSingle();
 
-      if (!active) return;
-
-      if (loadError) {
-        console.error("Luno board cloud load failed:", loadError.message);
-        setLoadError("Не удалось загрузить облачную доску. Данные не изменены. Проверь подключение и обнови страницу.");
-        return;
-      }
+        if (!active) return;
+        if (queryError) throw queryError;
 
       if (cloudBoard?.scene && Array.isArray(cloudBoard.scene.elements)) {
         sceneRef.current = cloudBoard.scene;
@@ -122,9 +137,14 @@ export default function BoardWorkspace() {
         }
       }
 
-      setAuthorized(true);
-      setReady(true);
-    });
+        setAuthorized(true);
+        setReady(true);
+      } catch (error) {
+        console.error("Luno board initialization failed:", error);
+        if (active) setLoadError("Не удалось открыть доску. Проверь подключение и авторизацию, затем обнови страницу. Данные не изменены.");
+      }
+    };
+    void loadBoard();
 
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (active && event === "SIGNED_OUT") router.replace("/login?next=/board");
@@ -134,6 +154,7 @@ export default function BoardWorkspace() {
       active = false;
       listener.subscription.unsubscribe();
       if (saveTimer.current) clearTimeout(saveTimer.current);
+      if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
     };
   }, [router, persistBoard]);
 
@@ -146,19 +167,24 @@ export default function BoardWorkspace() {
     const scene = { elements: [...elements], appState: stableAppState, files: files || {} };
     sceneRef.current = scene;
 
-    // Keep a recovery copy immediately, before the cloud debounce.
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(scene));
-      window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
-    } catch (error) {
-      console.warn("Luno local recovery copy could not be updated:", error);
-    }
+    // Debounce serialization: writing a large scene synchronously on every pointer
+    // update can freeze the canvas, especially when it contains image files.
+    if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
+    localSaveTimer.current = setTimeout(() => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
+        window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
+      } catch (error) {
+        console.warn("Luno local recovery copy could not be updated:", error);
+      }
+    }, 250);
+
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      void persistBoard(scene, boardNameRef.current).catch((error) => {
-        console.error("Board remains in local recovery storage; cloud save failed:", error);
+      void persistBoard(sceneRef.current, boardNameRef.current).catch((error) => {
+        console.error("Board cloud save failed; local recovery copy is retained:", error);
       });
-    }, 700);
+    }, 1000);
   }, [persistBoard]);
 
   useEffect(() => {
