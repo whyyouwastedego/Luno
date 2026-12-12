@@ -318,3 +318,15 @@
 .luno-board-theme,.luno-board-back{border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
 .luno-board-theme:hover,.luno-board-back:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--surface))}
 @media(max-width:700px){.luno-board-name-edit strong{max-width:145px}.luno-board-name-form input{width:130px}}
+
+/* Hide the canvas library entry regardless of the UI-kit wrapper used. */
+.luno-board-canvas [data-testid*="library" i],
+.luno-board-canvas [aria-label*="библиотек" i],
+.luno-board-canvas [title*="библиотек" i],
+.luno-board-canvas [aria-label*="library" i],
+.luno-board-canvas [title*="library" i],
+.luno-board-canvas [data-testid*="library" i]{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
