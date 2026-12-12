@@ -3,18 +3,13 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
-const teams = ["6–7 corp", "Wikiteku", "LOXA AI", "TheDoubles", "LOXA RPG"];
-const mobileTeams = ["NORTHSTAR", "forma", "WAVE / CO", "KITE", "ATLAS"];
-
 export default function Home() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("luno-theme");
-    const initial = saved === "dark" || saved === "light"
-      ? saved
-      : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const initial = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
   }, []);
@@ -35,7 +30,7 @@ export default function Home() {
         </a>
         <nav className={`desktop-nav ${menuOpen ? "is-open" : ""}`} aria-label="Главная навигация">
           <a href="#possibilities" onClick={() => setMenuOpen(false)}>Возможности</a>
-          <a href="#teams" onClick={() => setMenuOpen(false)}>Для команд</a>
+          <a href="#manifesto" onClick={() => setMenuOpen(false)}>О Luno</a>
           <a href="mailto:hello@luno.space" onClick={() => setMenuOpen(false)}>Обратная связь</a>
           <a href="#login" onClick={() => setMenuOpen(false)}>Войти</a>
           <a className="nav-cta" href="#create" onClick={() => setMenuOpen(false)}>Начать бесплатно</a>
@@ -80,28 +75,13 @@ export default function Home() {
           <div className="glass-orb orb-small orb-bottom" />
         </div>
 
-        <section className="manifesto" id="possibilities" aria-label="О Luno">
+        <section className="manifesto" id="manifesto" aria-label="О Luno">
           <span>A space for everything</span>
           <span className="manifesto-dot" aria-hidden="true" />
           <span>A home for every idea</span>
         </section>
       </section>
 
-      <section className="trust-strip" id="teams">
-        <p className="trust-caption"><span className="desktop-trust-caption">Нам доверяют команды из разных сфер</span><span className="mobile-trust-caption">Нам доверяют</span></p>
-        <div className="trust-rule" />
-        <div className="team-list desktop-team-list">
-          {teams.map((team) => <span className="team-wordmark" key={team}>{team}</span>)}
-        </div>
-        <div className="team-list mobile-team-list">
-          {mobileTeams.map((team) => <span className="team-wordmark" key={team}>{team}</span>)}
-        </div>
-      </section>
-
-      <footer className="footer">
-        <span>© {new Date().getFullYear()} Luno</span>
-        <span>Make space for ideas.</span>
-      </footer>
     </main>
   );
 }
