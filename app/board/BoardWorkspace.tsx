@@ -284,12 +284,24 @@ export default function BoardWorkspace() {
         setReady(true);
       } catch (error) {
         console.error("Luno board initialization failed:", error);
-        const detail = error instanceof Error ? error.message : String(error ?? "");
-        const missingBoardSetup = /user_boards|PGRST205|schema cache/i.test(detail);
+        const failure = error && typeof error === "object" ? error as {
+          message?: string; code?: string; details?: string; hint?: string;
+        } : null;
+        const detail = [
+          failure?.message,
+          failure?.details,
+          failure?.hint,
+          failure?.code,
+          error instanceof Error ? error.message : typeof error === "string" ? error : "",
+        ].filter(Boolean).join(" ");
+        const missingBoardSetup = /user_boards|PGRST205|schema cache|42P01|does not exist|could not find the table/i.test(detail);
+        console.error("Luno board load diagnostic:", { code: failure?.code, message: failure?.message, details: failure?.details, hint: failure?.hint });
         if (active) {
           setLoadError(missingBoardSetup
-            ? "Облачная доска ещё не настроена в базе. Примени миграцию supabase/migrations/20261212110000_user_boards.sql в Supabase, затем обнови страницу. Данные не изменены."
-            : "Не удалось открыть доску. Проверь подключение и авторизацию, затем обнови страницу. Данные не изменены.");
+            ? "В базе Supabase не найдена таблица user_boards. Открой Supabase → SQL Editor, выполни файл supabase/migrations/20261212110000_user_boards.sql из репозитория и обнови страницу. Данные доски не изменены."
+            : detail
+              ? `Не удалось загрузить доску: ${detail}. Проверь Supabase URL/ключи, интернет и авторизацию. Данные не изменены.`
+              : "Не удалось открыть доску. Проверь подключение к Supabase и авторизацию, затем обнови страницу. Данные не изменены.");
         }
       }
     };
