@@ -156,6 +156,14 @@ export default function BoardWorkspace() {
     if (!root) return;
 
     const removeUnwantedControls = () => {
+      root.querySelectorAll("*").forEach((element) => {
+        const node = element as HTMLElement;
+        if (node.children.length === 0 && node.textContent?.trim().toLowerCase() === "generate") {
+          node.style.display = "none";
+          node.setAttribute("aria-hidden", "true");
+        }
+      });
+
       root.querySelectorAll("button, a, [role='button'], [role='menuitem'], [title], [aria-label]").forEach((element) => {
         const node = element as HTMLElement;
         const label = [
