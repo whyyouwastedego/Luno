@@ -158,6 +158,7 @@ export default function NotesPage() {
         encryption_salt: null,
         encryption_iv: null,
         updated_at: new Date().toISOString(),
+        attachments,
       };
       if (draft.is_encrypted) {
         if (!unlockedPassword) throw new Error("Открой заметку паролем перед сохранением.");
@@ -175,7 +176,8 @@ export default function NotesPage() {
         ? await supabase.from("user_notes").insert(payload).select("*").single()
         : await supabase.from("user_notes").update(payload).eq("id", draft.id).select("*").single();
       if (result.error) throw result.error;
-      const row = result.data as NoteRow;\n      setAttachments(Array.isArray((row as any).attachments) ? (row as any).attachments : []);
+      const row = result.data as NoteRow;
+      setAttachments(Array.isArray((row as any).attachments) ? (row as any).attachments : []);
       setNotes((current) => [row, ...current.filter((item) => item.id !== row.id)]);
       setSelectedId(row.id);
       setDraft({
