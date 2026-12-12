@@ -98,7 +98,7 @@ export default function BoardWorkspace() {
     if (!root) return;
     const removeUnwantedControls = () => {
       root.querySelectorAll("button, [role=\"menuitem\"], .dropdown-menu-item").forEach((element) => {
-        const label = (element.textContent || "").replace(/\\s+/g, " ").trim().toLowerCase();
+        const label = (element.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
         if (label.startsWith("библиотека") || label.startsWith("library") || label.startsWith("find on canvas") || label.startsWith("найти на холсте")) {
           element.remove();
         }
@@ -138,12 +138,28 @@ export default function BoardWorkspace() {
           </Link>
           <span className="luno-board-divider" />
           <div className="luno-board-title">
-            <strong>Моё пространство</strong>
-            <small>Бесконечный холст <span className="luno-board-powered">· Powered by Excalidraw</span></small>
+            {editingName ? (
+              <form className="luno-board-name-form" onSubmit={(event) => {
+                event.preventDefault();
+                const next = nameDraft.trim() || "Моё пространство";
+                setBoardName(next);
+                setNameDraft(next);
+                window.localStorage.setItem(BOARD_NAME_KEY, next);
+                setEditingName(false);
+              }}>
+                <input aria-label="Название холста" autoFocus maxLength={60} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} />
+                <button type="submit" aria-label="Сохранить название"><Check size={14} /></button>
+                <button type="button" aria-label="Отменить переименование" onClick={() => { setNameDraft(boardName); setEditingName(false); }}><X size={14} /></button>
+              </form>
+            ) : (
+              <button className="luno-board-name-edit" type="button" onClick={() => { setNameDraft(boardName); setEditingName(true); }} title="Переименовать холст">
+                <strong>{boardName}</strong><Pencil size={12} />
+              </button>
+            )}
+            <small>Бесконечный холст</small>
           </div>
         </div>
         <div className="luno-board-controls">
-          <span className="luno-board-save-status"><i />{saveState}</span>
           <button className="luno-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
             {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
