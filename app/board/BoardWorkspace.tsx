@@ -284,7 +284,13 @@ export default function BoardWorkspace() {
         setReady(true);
       } catch (error) {
         console.error("Luno board initialization failed:", error);
-        if (active) setLoadError("Не удалось открыть доску. Проверь подключение и авторизацию, затем обнови страницу. Данные не изменены.");
+        const detail = error instanceof Error ? error.message : String(error ?? "");
+        const missingBoardSetup = /user_boards|PGRST205|schema cache/i.test(detail);
+        if (active) {
+          setLoadError(missingBoardSetup
+            ? "Облачная доска ещё не настроена в базе. Примени миграцию supabase/migrations/20261212110000_user_boards.sql в Supabase, затем обнови страницу. Данные не изменены."
+            : "Не удалось открыть доску. Проверь подключение и авторизацию, затем обнови страницу. Данные не изменены.");
+        }
       }
     };
     void loadBoard();
