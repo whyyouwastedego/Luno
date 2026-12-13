@@ -647,3 +647,14 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
   .home-footer{min-height:82px;flex-wrap:wrap;padding:20px 0}
 }
 @media(max-width:380px){.home-editorial{padding-inline:16px}.home-intro h1{font-size:46px}.home-manifesto-heading h2{font-size:29px}}
+
+
+/* Homepage scroll/layout correction: keep the full headline in the viewport. */
+html:has(.home-editorial), body:has(.home-editorial){
+  height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;
+}
+.home-editorial{min-height:100svh;overflow-x:clip;overflow-y:visible}
+.home-intro{align-items:center;padding-top:clamp(72px,10vh,116px);padding-bottom:clamp(82px,10vh,120px)}
+@media(max-width:760px){
+  .home-intro{min-height:0;align-items:flex-start;padding-top:58px;padding-bottom:76px}
+}
