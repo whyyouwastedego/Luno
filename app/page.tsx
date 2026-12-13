@@ -14,11 +14,11 @@ const copy = {
     overline: "ПРОСТРАНСТВО ДЛЯ ТВОИХ ИДЕЙ",
     title: "Всё важное.\nВ одном месте.",
     intro: "Заметки, файлы и свободный холст. Собери свой рабочий процесс в одном пространстве.",
-    explore: "Попробовать LNK", scroll: "ЛИСТАЙ ВНИЗ",
+    explore: "Попробовать lnk", scroll: "ЛИСТАЙ ВНИЗ",
     projects: "С НАМИ РАБОТАЮТ",
-    aboutLabel: "О LNK",
+    aboutLabel: "О lnk",
     aboutTitle: "Место, где идеи обретают форму.",
-    aboutText: "LNK помогает держать мысли, материалы и работу над проектами рядом. Без лишних окон и постоянных переключений.",
+    aboutText: "lnk помогает держать мысли, материалы и работу над проектами рядом. Без лишних окон и постоянных переключений.",
     toolsLabel: "ИНСТРУМЕНТЫ",
     toolsTitle: "Три инструмента. Одно пространство.",
     notes: "Заметки", notesText: "Фиксируй мысли, собирай материалы и возвращайся к ним, когда понадобится.", notesLink: "Перейти к заметкам",
@@ -35,11 +35,11 @@ const copy = {
     overline: "A SPACE FOR YOUR IDEAS",
     title: "Everything that matters.\nIn one place.",
     intro: "Notes, files and an open canvas. Bring your workflow together in one space.",
-    explore: "Try LNK", scroll: "SCROLL DOWN",
+    explore: "Try lnk", scroll: "SCROLL DOWN",
     projects: "WORKING WITH",
-    aboutLabel: "ABOUT LNK",
+    aboutLabel: "ABOUT lnk",
     aboutTitle: "A place where ideas take shape.",
-    aboutText: "LNK keeps your thoughts, materials and project work close together. Fewer windows, fewer interruptions.",
+    aboutText: "lnk keeps your thoughts, materials and project work close together. Fewer windows, fewer interruptions.",
     toolsLabel: "TOOLS",
     toolsTitle: "Three tools. One space.",
     notes: "Notes", notesText: "Capture thoughts, collect material and return to it whenever you need.", notesLink: "Go to notes",
@@ -110,7 +110,7 @@ export default function Home() {
   return (
     <main className="lnk-home">
       <header className="lnk-header">
-        <Link className="lnk-wordmark" href="/" aria-label="LNK">lnk<span>.</span></Link>
+        <Link className="lnk-wordmark" href="/" aria-label="lnk">lnk<span>.</span></Link>
         <button className="lnk-menu-button" type="button" aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "lnk-nav is-open" : "lnk-nav"}>
           <Link href="/features" onClick={() => setMenuOpen(false)}>{t.features}</Link>
@@ -133,7 +133,7 @@ export default function Home() {
       <section className="lnk-hero">
         <div className="lnk-hero-content">
           <span className="lnk-overline">{t.overline}</span>
-          <h1>{t.title.split("\\n").map((line) => <span key={line}>{line}</span>)}</h1>
+          <h1>{t.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
           <p>{t.intro}</p>
           <Link className="lnk-button" href="/signup">{t.explore}<ArrowUpRight size={16} /></Link>
         </div>
@@ -173,7 +173,7 @@ export default function Home() {
       </section>
 
       <section className="lnk-principles">\n        <div className="lnk-principles-heading"><span className="lnk-label">{t.principlesLabel}</span><h2>{t.principlesTitle}</h2></div>\n        <div className="lnk-principles-list">\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.simple}</h3><p>{t.simpleText}</p></div></article>\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.connected}</h3><p>{t.connectedText}</p></div></article>\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.freedom}</h3><p>{t.freedomText}</p></div></article>\n        </div>\n      </section>\n      <Wave />\n      <section className="lnk-closing">
-        <span className="lnk-label">LNK</span>
+        <span className="lnk-label">lnk</span>
         <h2>{t.ctaTitle}</h2>
         <p>{t.ctaText}</p>
         <Link className="lnk-button" href="/signup">{t.cta}<ArrowUpRight size={16} /></Link>
