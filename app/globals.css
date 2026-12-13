@@ -658,3 +658,85 @@ html:has(.home-editorial), body:has(.home-editorial){
 @media(max-width:760px){
   .home-intro{min-height:0;align-items:flex-start;padding-top:58px;padding-bottom:76px}
 }
+
+
+/* Léron — Modern Editorial identity */
+:root{
+  color-scheme:light;
+  --page:#f4f1e9;
+  --surface:#ebe7de;
+  --text:#24221f;
+  --muted:#69645d;
+  --subtle:#918a80;
+  --line:#d8d1c6;
+  --accent:#b56b4f;
+  --accent-strong:#8f4935;
+  --button-text:#f8f5ef;
+  --nav-button:#24221f;
+  --nav-button-text:#f8f5ef;
+  --shadow:0 22px 60px rgba(48,39,30,.08);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#191816;
+  --surface:#24221e;
+  --text:#eee9df;
+  --muted:#c0b8ac;
+  --subtle:#8f887d;
+  --line:#39352e;
+  --accent:#c17a5d;
+  --accent-strong:#d18b6e;
+  --button-text:#1b1916;
+  --nav-button:#eee9df;
+  --nav-button-text:#1b1916;
+  --shadow:0 22px 60px rgba(0,0,0,.24);
+}
+body{background:var(--page);color:var(--text)}
+/* Editorial typography: retain Codex's Georgia serif wordmark and display face. */
+.luno-wordmark{
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-weight:500!important;
+  letter-spacing:-.075em!important;
+  font-size:clamp(25px,2.2vw,31px)!important;
+  line-height:1!important;
+}
+.home-intro h1,.home-manifesto-heading h2,
+.features-intro h1,.features-heading h2,.team-copy h2,
+.select-intro h1,.files-title-row h1,
+.notes-title-input,.notes-placeholder h2,
+.auth-title,.luno-board-title strong{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:500;
+  letter-spacing:-.045em;
+}
+.home-intro h1,.features-intro h1,.features-heading h2,.team-copy h2,
+.select-intro h1,.files-title-row h1{letter-spacing:-.055em}
+.home-intro h1 span,.gradient-word{background:none!important;color:var(--accent-strong)!important}
+.home-intro .features-eyebrow i,.features-eyebrow i,.eyebrow-line>span{background:var(--accent-strong)}
+.home-manifesto-dot,.manifesto-dot{background:var(--accent-strong);box-shadow:none}
+.home-actions .primary-button,.primary-button,.nav-cta,.auth-submit,.notes-password-submit{
+  background:var(--nav-button)!important;color:var(--nav-button-text)!important;
+  border:1px solid var(--nav-button)!important;border-radius:3px!important;
+  box-shadow:none!important;
+}
+.theme-toggle,.menu-toggle,.home-menu-toggle{border-radius:2px!important}
+.desktop-nav>a:not(.nav-cta):hover,.login-link:hover,.auth-back:hover,
+.auth-footer a:hover,.auth-switch:hover,.notes-back:hover{color:var(--accent-strong)}
+.features-intro-art,.home-editorial .home-art,.art-glow{filter:grayscale(1)}
+.feature-card,.select-card,.auth-card,.notes-password-modal,
+.notes-history-modal{border-radius:3px!important;box-shadow:none!important}
+.feature-card{background:transparent!important;border-color:var(--line)!important}
+.feature-card:hover{border-color:var(--accent-strong)!important}
+.auth-card,.select-card{background:var(--surface)!important;border-color:var(--line)!important}
+.auth-field input,.notes-search,.notes-password-modal input{
+  border-radius:2px!important;background:var(--page)!important;border-color:var(--line)!important;
+}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--text)}
+:where(a,button,input,textarea,select,[contenteditable="true"]):focus-visible{
+  outline:2px solid color-mix(in srgb,var(--accent-strong) 72%,transparent);outline-offset:3px
+}
+/* Consistent, calm editorial rhythm instead of scattered decorative objects. */
+.home-editorial,.features-page{max-width:none}
+.home-manifesto,.home-trust,.home-footer,.features-heading,.features-footer{border-color:var(--line)}
+.home-trust-list span{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
