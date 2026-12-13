@@ -3,8 +3,8 @@ import "./globals.css";
 import { LanguageProvider } from "../components/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "Luno — пространство для идей",
-  description: "Думай шире. Создавай вместе. Пространство для идей, планов и совместной работы.",
+  title: "LNK — пространство для идей",
+  description: "LNK объединяет заметки, файлы и бесконечный холст в одном цифровом пространстве.",
   icons: {
     icon: [{ url: "/luno-mark.svg", type: "image/svg+xml" }],
     shortcut: "/luno-mark.svg",
