@@ -121,8 +121,8 @@ export default function Home() {
               <button type="button" className={locale === "en" ? "selected" : ""} onClick={() => changeLocale("en")}>EN</button>
             </div>
             <div className="lnk-toggle lnk-theme-toggle" aria-label={t.theme}>
-              <button type="button" className={theme === "light" ? "selected" : ""} onClick={() => changeTheme("light")} aria-label={t.light}><Sun size={15} /><span>{t.light}</span></button>
-              <button type="button" className={theme === "dark" ? "selected" : ""} onClick={() => changeTheme("dark")} aria-label={t.dark}><Moon size={15} /><span>{t.dark}</span></button>
+              <button type="button" className={theme === "light" ? "selected" : ""} onClick={() => changeTheme("light")} aria-label={t.light}><Sun size={15} /></button>
+              <button type="button" className={theme === "dark" ? "selected" : ""} onClick={() => changeTheme("dark")} aria-label={t.dark}><Moon size={15} /></button>
             </div>
             <Link className="lnk-signin" href="/login">{t.signIn}</Link>
             <Link className="lnk-header-cta" href="/signup">{t.start}<ArrowUpRight size={15} /></Link>
@@ -143,7 +143,11 @@ export default function Home() {
 
       <section className="lnk-partners" aria-label={t.projects}>
         <span>{t.projects}</span>
-        <div>{partners.map((partner) => <b key={partner}>{partner}</b>)}</div>
+        <div className="lnk-marquee" aria-label={t.projects}>
+          <div className="lnk-marquee-track">
+            {[...partners, ...partners].map((partner, index) => <b key={partner + index}>{partner}</b>)}
+          </div>
+        </div>
       </section>
 
       <section className="lnk-about" id="about" data-reveal>
