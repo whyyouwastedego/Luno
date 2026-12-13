@@ -29,7 +29,7 @@ const copy = {
     openNotes: "Открыть заметки", openFiles: "Открыть файлы", openCanvas: "Открыть Canvas", exploreFeatures: "Все возможности",
     canvasKicker: "БЕСКОНЕЧНЫЙ ХОЛСТ",
     canvasTitle: "Пространство для любых идей.",
-    canvasDesc: "Превращай разрозненные мысли в ясную картину. Размещай элементы, соединяй их и находи новые взаимосвязи.",
+    canvasShowcaseDesc: "Превращай разрозненные мысли в ясную картину. Размещай элементы, соединяй их и находи новые взаимосвязи.",
     canvasPowered: "Canvas powered by Excalidraw", canvasHome: "Дом для каждой идеи",
     ctaTitleA: "Освободи место", ctaTitleB: "для идей.",
     ctaDesc: "Всё начинается с мысли. Найди для неё своё пространство.",
@@ -57,7 +57,7 @@ const copy = {
     openNotes: "Open notes", openFiles: "Open files", openCanvas: "Open Canvas", exploreFeatures: "Explore all features",
     canvasKicker: "INFINITE CANVAS",
     canvasTitle: "Space for every possibility.",
-    canvasDesc: "Turn scattered thoughts into a clear picture. Arrange elements, connect them and discover new relationships.",
+    canvasShowcaseDesc: "Turn scattered thoughts into a clear picture. Arrange elements, connect them and discover new relationships.",
     canvasPowered: "Canvas powered by Excalidraw", canvasHome: "A home for every idea",
     ctaTitleA: "Make room", ctaTitleB: "for ideas.",
     ctaDesc: "Everything starts with a thought. Give yours a place.",
@@ -220,7 +220,7 @@ export default function Home() {
         <div className="lnk-canvas-copy lnk-reveal">
           <span className="lnk-section-index">03 / {t.canvasKicker}</span>
           <h2>{t.canvasTitle}</h2>
-          <p>{t.canvasDesc}</p>
+          <p>{t.canvasShowcaseDesc}</p>
           <div className="lnk-canvas-caption"><span>{t.canvasPowered}</span><span>{t.canvasHome}</span></div>
         </div>
         <div className="lnk-canvas-visual lnk-reveal"><CanvasArtwork dark={theme === "dark"} /><span className="lnk-canvas-note">{t.canvasNote}</span></div>
