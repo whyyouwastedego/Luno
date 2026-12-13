@@ -26,8 +26,8 @@ export default function Home() {
     <main className="home-editorial">
       <header className="topbar home-topbar">
         <div className="brand-group">
-          <Link className="brand" href="/" aria-label="Luno — главная">
-            <span className="luno-wordmark">luno</span>
+          <Link className="brand" href="/" aria-label="Léron — главная">
+            <span className="luno-wordmark">léron</span>
           </Link>
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
             {theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
@@ -38,7 +38,7 @@ export default function Home() {
         </div>
         <nav id="home-navigation" className={"desktop-nav home-nav" + (menuOpen ? " is-open" : "")} aria-label="Главная навигация" onClick={() => setMenuOpen(false)}>
           <Link href="/features">Возможности</Link>
-          <a href="#manifesto">О Luno</a>
+          <a href="#manifesto">О Léron</a>
           <a href="mailto:hello@luno.space">Обратная связь</a>
           <Link href="/login">Войти</Link>
           <Link className="nav-cta" href="/signup">Начать бесплатно</Link>
@@ -58,7 +58,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="home-manifesto" id="manifesto" aria-label="О Luno">
+      <section className="home-manifesto" id="manifesto" aria-label="О Léron">
         <div className="home-manifesto-heading">
           <span className="section-kicker">ОДНО ПРОСТРАНСТВО</span>
           <h2>A space for everything<span className="home-manifesto-dot" />A home for every idea</h2>
@@ -66,7 +66,7 @@ export default function Home() {
         <p>Доска, заметки и файлы — в одном рабочем пространстве.</p>
       </section>
 
-      <section className="home-trust" aria-label="Команды, которые доверяют Luno">
+      <section className="home-trust" aria-label="Команды, которые доверяют Léron">
         <p>В хорошей компании</p>
         <div className="home-trust-list">
           <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
@@ -74,7 +74,7 @@ export default function Home() {
       </section>
 
       <footer className="home-footer">
-        <Link className="brand" href="/" aria-label="Luno — главная"><span className="luno-wordmark">luno</span></Link>
+        <Link className="brand" href="/" aria-label="Léron — главная"><span className="luno-wordmark">léron</span></Link>
         <small>Canvas powered by Excalidraw</small>
         <Link href="/features">Возможности <ArrowRight size={14} /></Link>
       </footer>
