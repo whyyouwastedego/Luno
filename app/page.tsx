@@ -50,7 +50,6 @@ export default function Home() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <span className="eyebrow-line" />
           <h1 id="hero-title">
             <span className="headline-first">Думай шире<span className="mobile-period">.</span></span>
             <span className="headline-second"><span className="gradient-word">Создавай</span><span className="together-word"> вместе<span className="mobile-period">.</span></span></span>
@@ -67,26 +66,27 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-glow" />
-          <div className="art-prism prism-one" />
-          <div className="art-prism prism-two" />
-          <div className="orbit orbit-back" />
-          <div className="orbit orbit-front" />
-          <div className="glass-core"><span className="core-shine" /></div>
-          <div className="glass-orb orb-small orb-top" />
-          <div className="glass-orb orb-small orb-bottom" />
+        <div className="home-board-preview" aria-label="Пример доски Luno" role="img">
+          <div className="board-preview-header"><span className="board-preview-dot" /> Доска команды</div>
+          <div className="board-preview-canvas">
+            <span className="board-preview-link link-one" />
+            <span className="board-preview-link link-two" />
+            <span className="board-preview-link link-three" />
+            <article className="board-note note-main"><small>ЗАМЫСЕЛ</small><strong>Запуск проекта</strong><span>Собрать всё в одном месте</span></article>
+            <article className="board-note note-ideas"><small>ИДЕИ</small><strong>Что важно?</strong><span>Цель · люди · сроки</span></article>
+            <article className="board-note note-plan"><small>СЛЕДУЮЩИЙ ШАГ</small><strong>Первый набросок</strong><span>Обсудить с командой</span></article>
+          </div>
         </div>
 
         <section className="trust-strip" aria-label="Команды, которые доверяют Luno">
-          <p>Нам доверяют команды из разных сфер</p>
+          <p>В хорошей компании</p>
           <div className="trust-marquee">
             <div className="trust-track">
               <div className="trust-group">
-                <span>6–7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
+                <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
               </div>
               <div className="trust-group" aria-hidden="true">
-                <span>6–7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
+                <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
               </div>
             </div>
           </div>
@@ -99,7 +99,6 @@ export default function Home() {
         </section>
         <small className="canvas-attribution">Canvas powered by Excalidraw</small>
       </section>
-
     </main>
   );
 }

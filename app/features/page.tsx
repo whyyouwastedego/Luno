@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Moon, Sun, Network, Users, PencilLine, Layers3, Share2, GitBranch, Menu, X } from "lucide-react";
+import { ArrowRight, Moon, Sun, Network, Users, PencilLine, Layers3, Share2, GitBranch, Menu, X } from "lucide-react";
 
 const items = [
   { n: "01", icon: Network, title: "Бесконечный холст", tag: "Пространство без рамок", text: "Свободное пространство, где можно разложить идеи, заметки и материалы так, как удобно именно тебе.", visual: "canvas" },
@@ -46,10 +46,6 @@ export default function FeaturesPage() {
           <h1>Всё начинается<br />с <span className="gradient-word">одной идеи.</span></h1>
           <p>Пространство, в котором мысли обретают форму, связи становятся видимыми, а совместная работа — понятнее.</p>
         </div>
-        <div className="features-intro-art" aria-hidden="true">
-          <div className="intro-halo" /><div className="intro-orbit" /><div className="intro-core"><Layers3 size={48} strokeWidth={1.1} /></div>
-          <i className="intro-node node-one" /><i className="intro-node node-two" /><i className="intro-node node-three" />
-        </div>
       </section>
 
       <section className="features-overview">
@@ -60,21 +56,16 @@ export default function FeaturesPage() {
         <div className="features-grid">
           {items.map((item) => {
             const Icon = item.icon;
-            return <article className={"feature-card feature-" + item.visual} key={item.n}>
-              <div className="feature-top"><Icon size={20} strokeWidth={1.5} /></div>
-              <div className={"feature-visual " + item.visual} aria-hidden="true">
-                <i /><i /><i /><b />
-              </div>
+            return <article className="feature-card" key={item.n}>
+              <div className="feature-top"><span>{item.n}</span><Icon size={18} strokeWidth={1.5} /></div>
               <div className="feature-copy"><span>{item.tag}</span><h3>{item.title}</h3><p>{item.text}</p></div>
-              <ArrowUpRight className="feature-arrow" size={18} />
             </article>;
           })}
         </div>
       </section>
 
       <section className="features-team" id="teams">
-        <div className="team-orbit" aria-hidden="true"><i /><i /><i /><b /></div>
-        <div className="team-copy"><span className="section-kicker">ВМЕСТЕ — ЗНАЧИТ БОЛЬШЕ</span><h2>Общая идея.<br /><span className="gradient-word">Общее движение.</span></h2><p>Когда у команды есть общее пространство, проще делиться контекстом, обсуждать решения и двигаться от замысла к результату.</p><a className="primary-button" href="/signup">Создать пространство <ArrowUpRight size={15} /></a></div>
+        <div className="team-copy"><span className="section-kicker">ВМЕСТЕ — ЗНАЧИТ БОЛЬШЕ</span><h2>Общая идея.<br /><span className="gradient-word">Общее движение.</span></h2><p>Когда у команды есть общее пространство, проще делиться контекстом, обсуждать решения и двигаться от замысла к результату.</p><a className="primary-button" href="/signup">Создать пространство <ArrowRight size={15} /></a></div>
       </section>
       <footer className="features-footer"><a className="brand" href="/"><span className="brand-name">Luno</span><span className="brand-caption">пространство для идей</span></a><span>A space for everything</span><a href="/">На главную <ArrowRight size={14} /></a></footer>
     </main>
