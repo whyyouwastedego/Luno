@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import "./homepage.css";
 
 type Theme = "light" | "dark";
