@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { useLanguage } from "../../components/LanguageProvider";
 import "luno-canvas/index.css";
 import "./board.css";
 
@@ -150,6 +151,7 @@ function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appSt
 }
 
 export default function BoardWorkspace() {
+  const { locale } = useLanguage();
   const router = useRouter();
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [initialData, setInitialData] = useState<any>(EMPTY_SCENE);
@@ -492,6 +494,8 @@ export default function BoardWorkspace() {
     <main className="luno-board-page">
       <header className="luno-board-header">
         <div className="luno-board-brand-area">
+          <Link className="luno-board-brand luno-wordmark" href="/select" aria-label="К выбору раздела">luno</Link>
+          <span className="luno-board-divider" aria-hidden="true" />
           <div className="luno-board-title">
             {editingName ? (
               <form className="luno-board-name-form" onSubmit={(event) => { event.preventDefault(); void commitBoardName(); }}>
@@ -526,7 +530,7 @@ export default function BoardWorkspace() {
           onChange={handleChange}
           theme={theme}
           name="Luno"
-          langCode="ru-RU"
+          langCode={locale === "en" ? "en-US" : "ru-RU"}
           validateEmbeddable={validateBoardEmbed}
           excalidrawAPI={(api: any) => { excalidrawApiRef.current = api; }}
           renderTopRightUI={(isMobile: boolean, appState: any) => (

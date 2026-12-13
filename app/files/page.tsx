@@ -7,6 +7,7 @@ import {
   RotateCcw, Search, Trash2,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { useLanguage } from "../../components/LanguageProvider";
 import "./files.css";
 
 type NoteAttachment = {
@@ -34,11 +35,11 @@ function categoryOf(item: NoteAttachment): Exclude<FileFilter, "all"> {
   if (extension === "zip" || item.type.includes("zip")) return "archives";
   return "documents";
 }
-function formatSize(bytes: number) {
-  if (!Number.isFinite(bytes) || bytes < 0) return "Размер неизвестен";
-  if (bytes < 1024) return bytes + " Б";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " КБ";
-  return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
+function formatSize(bytes: number, locale: "ru" | "en") {
+  if (!Number.isFinite(bytes) || bytes < 0) return locale === "en" ? "Unknown size" : "Размер неизвестен";
+  if (bytes < 1024) return bytes + (locale === "en" ? " B" : " Б");
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + (locale === "en" ? " KB" : " КБ");
+  return (bytes / (1024 * 1024)).toFixed(1) + (locale === "en" ? " MB" : " МБ");
 }
 function typeLabel(item: NoteAttachment) {
   const extension = item.name.split(".").pop()?.toUpperCase();
@@ -46,6 +47,7 @@ function typeLabel(item: NoteAttachment) {
 }
 
 export default function FilesPage() {
+  const { locale } = useLanguage();
   const [items, setItems] = useState<FileItem[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FileFilter>("all");
@@ -308,12 +310,12 @@ export default function FilesPage() {
               return (
                 <article className="files-row" key={key}>
                   <span className={"files-type-icon is-" + category}><Icon size={20} strokeWidth={1.6} /></span>
-                  <div className="files-file-copy"><strong title={attachment.name}>{attachment.name}</strong><span>{typeLabel(attachment)} <i /> {formatSize(attachment.size)}</span></div>
+                  <div className="files-file-copy"><strong title={attachment.name}>{attachment.name}</strong><span>{typeLabel(attachment)} <i /> {formatSize(attachment.size, locale)}</span></div>
                   <div className="files-reference">
                     <Link href={"/notes?note=" + encodeURIComponent(note.id)}>{note.is_encrypted ? "Зашифрованная заметка" : note.title || "Без названия"} <span aria-hidden="true">↗</span></Link>
                     {(attachment.deleted_at || note.deleted_at) && <small>{attachment.deleted_at ? "В корзине" : "Заметка в корзине"}</small>}
                   </div>
-                  <time className="files-date" dateTime={date}>{new Date(date).toLocaleDateString("ru-RU")}</time>
+                  <time className="files-date" dateTime={date}>{new Date(date).toLocaleDateString(locale === "en" ? "en-US" : "ru-RU")}</time>
                   <div className="files-row-actions">
                     <button type="button" aria-label={"Скачать " + attachment.name} title="Скачать" onClick={() => void downloadFile(item)}><ArrowDownToLine size={16} /></button>
                     {trashView ? <>
