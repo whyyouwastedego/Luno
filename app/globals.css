@@ -413,3 +413,27 @@ a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,va
 
 .features-menu-toggle{display:none;width:36px;height:36px;place-items:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);cursor:pointer}
 @media(max-width:760px){.features-topbar{position:relative}.features-menu-toggle{display:grid}.features-nav{display:none;position:absolute;top:calc(100% - 4px);left:0;right:0;z-index:10;align-items:stretch;gap:0;padding:8px 14px;border:1px solid var(--line);background:var(--page);box-shadow:0 12px 28px rgba(32,33,42,.1)}.features-nav.is-open{display:flex;flex-direction:column}.features-nav>a{min-height:44px;display:flex;align-items:center;padding:0 8px}.features-nav .nav-cta{justify-content:center;margin:5px 0}}
+
+/* Luno identity: editorial type, quiet surfaces and a geometric orbital mark. */
+.luno-mark{width:24px;height:24px;flex:0 0 24px;color:var(--accent-strong)}
+.brand{align-items:center}.brand-name{font-size:21px;letter-spacing:-1px}
+.eyebrow-line{width:auto;height:auto;display:flex;align-items:center;gap:11px;background:none;opacity:1;color:var(--subtle);font:600 10px/1.2 "SFMono-Regular",Consolas,monospace;letter-spacing:1.55px;margin-bottom:clamp(28px,5.3vh,54px)}
+.eyebrow-line>span{display:block;width:25px;height:1px;background:var(--accent-strong)}
+.hero h1{font-weight:680;letter-spacing:-.065em}.gradient-word{background:none;color:var(--accent-strong)}
+.primary-button,.nav-cta{border-radius:8px}.primary-button{background:var(--accent);color:#211d31}
+.hero-art{width:min(59%,800px);right:1%;top:5%;height:min(68%,620px)}
+.art-glow{filter:blur(16px);opacity:.55}
+.art-prism{backdrop-filter:none;box-shadow:none;background:color-mix(in srgb,var(--surface) 30%,transparent);border-color:color-mix(in srgb,var(--accent-strong) 35%,transparent)}
+.orbit{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-strong) 20%,transparent);border-color:color-mix(in srgb,var(--accent-strong) 35%,transparent)}
+.glass-core{background:color-mix(in srgb,var(--accent) 45%,var(--page));box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 18px 48px rgba(80,63,145,.13);backdrop-filter:none}
+.glass-core .luno-mark{position:absolute;width:34%;height:34%;left:33%;top:33%;color:var(--accent-strong)}
+.glass-orb{background:var(--surface);box-shadow:none}
+.art-coordinate{position:absolute;z-index:6;color:var(--subtle);font:10px "SFMono-Regular",Consolas,monospace;letter-spacing:1px}
+.coordinate-one{left:6%;top:15%}.coordinate-two{right:1%;bottom:17%}
+.trust-strip{background:transparent;border-top:1px solid var(--line);height:74px}
+.trust-strip p{font:10px "SFMono-Regular",Consolas,monospace;letter-spacing:.7px;text-transform:uppercase}
+.trust-group{font-weight:550;letter-spacing:.15px;color:var(--muted)}
+.manifesto{border-bottom:0;border-top:1px solid var(--line);font-family:inherit;font-size:12px;letter-spacing:.2px}
+.manifesto-dot{box-shadow:none}
+@media(max-width:760px){.brand{gap:7px}.brand .luno-mark{width:22px;height:22px;flex-basis:22px}.eyebrow-line{margin-bottom:27px}.hero-art{right:-14%;top:470px}.art-coordinate{font-size:8px}.trust-strip{border-top:1px solid var(--line)}}
+@media(max-width:380px){.hero-art{top:465px}}
