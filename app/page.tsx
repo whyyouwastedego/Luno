@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
+function LunoMark() {
+  return <svg className="luno-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <path d="M20 3.5 36.5 20 20 36.5 3.5 20 20 3.5Z" stroke="currentColor" strokeWidth="1.5"/>
+    <path d="M20 10.5 29.5 20 20 29.5 10.5 20 20 10.5Z" fill="currentColor"/>
+    <circle cx="20" cy="20" r="3" fill="var(--page)"/>
+  </svg>;
+}
+
 export default function Home() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,7 +35,7 @@ export default function Home() {
       <header className="topbar">
         <div className="brand-group">
           <Link className="brand" href="/" aria-label="Luno — главная">
-            <span className="brand-name">Luno</span>
+            <LunoMark /><span className="brand-name">Luno</span>
             <span className="brand-caption">пространство для идей</span>
           </Link>
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
@@ -50,7 +58,7 @@ export default function Home() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <span className="eyebrow-line" />
+          <span className="eyebrow-line"><span /> YOUR SPACE TO THINK</span>
           <h1 id="hero-title">
             <span className="headline-first">Думай шире<span className="mobile-period">.</span></span>
             <span className="headline-second"><span className="gradient-word">Создавай</span><span className="together-word"> вместе<span className="mobile-period">.</span></span></span>
@@ -73,20 +81,22 @@ export default function Home() {
           <div className="art-prism prism-two" />
           <div className="orbit orbit-back" />
           <div className="orbit orbit-front" />
-          <div className="glass-core"><span className="core-shine" /></div>
+          <div className="glass-core"><span className="core-shine" /><LunoMark /></div>
           <div className="glass-orb orb-small orb-top" />
           <div className="glass-orb orb-small orb-bottom" />
+          <span className="art-coordinate coordinate-one">01 / COLLECT</span>
+          <span className="art-coordinate coordinate-two">IDEAS IN ORBIT</span>
         </div>
 
         <section className="trust-strip" aria-label="Команды, которые доверяют Luno">
-          <p>Нам доверяют команды из разных сфер</p>
+          <p>В хорошей компании</p>
           <div className="trust-marquee">
             <div className="trust-track">
               <div className="trust-group">
-                <span>6–7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
+                <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
               </div>
               <div className="trust-group" aria-hidden="true">
-                <span>6–7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
+                <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
               </div>
             </div>
           </div>
@@ -99,7 +109,6 @@ export default function Home() {
         </section>
         <small className="canvas-attribution">Canvas powered by Excalidraw</small>
       </section>
-
     </main>
   );
 }
