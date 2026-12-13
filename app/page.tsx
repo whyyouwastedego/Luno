@@ -16,15 +16,15 @@ const copy = {
     intro: "Заметки, файлы и свободный холст. Собери свой рабочий процесс в одном пространстве.",
     explore: "Попробовать LNK", scroll: "ЛИСТАЙ ВНИЗ",
     projects: "С НАМИ РАБОТАЮТ",
-    aboutLabel: "01 — О LNK",
+    aboutLabel: "О LNK",
     aboutTitle: "Место, где идеи обретают форму.",
     aboutText: "LNK помогает держать мысли, материалы и работу над проектами рядом. Без лишних окон и постоянных переключений.",
-    toolsLabel: "02 — ИНСТРУМЕНТЫ",
+    toolsLabel: "ИНСТРУМЕНТЫ",
     toolsTitle: "Три инструмента. Одно пространство.",
     notes: "Заметки", notesText: "Фиксируй мысли, собирай материалы и возвращайся к ним, когда понадобится.", notesLink: "Перейти к заметкам",
     files: "Файлы", filesText: "Храни документы и изображения рядом с проектами и заметками.", filesLink: "Перейти к файлам",
     canvas: "Canvas", canvasText: "Работай с идеями на свободном холсте: размещай элементы и связывай их между собой.", canvasLink: "Открыть Canvas",
-    canvasLabel: "03 — CANVAS", canvasTitle: "Думай свободно.",
+    canvasLabel: "CANVAS", canvasTitle: "Думай свободно.",
     canvasSectionText: "Бесконечное пространство для схем, планов и взаимосвязей. Начни с чистого листа и выстрой собственную картину.",
     powered: "Canvas powered by Excalidraw", home: "Дом для каждой идеи",
     ctaTitle: "Начни с одной идеи.", ctaText: "Остальное можно собрать здесь.", cta: "Создать пространство",
@@ -37,15 +37,15 @@ const copy = {
     intro: "Notes, files and an open canvas. Bring your workflow together in one space.",
     explore: "Try LNK", scroll: "SCROLL DOWN",
     projects: "WORKING WITH",
-    aboutLabel: "01 — ABOUT LNK",
+    aboutLabel: "ABOUT LNK",
     aboutTitle: "A place where ideas take shape.",
     aboutText: "LNK keeps your thoughts, materials and project work close together. Fewer windows, fewer interruptions.",
-    toolsLabel: "02 — TOOLS",
+    toolsLabel: "TOOLS",
     toolsTitle: "Three tools. One space.",
     notes: "Notes", notesText: "Capture thoughts, collect material and return to it whenever you need.", notesLink: "Go to notes",
     files: "Files", filesText: "Keep documents and images close to the projects and notes they belong to.", filesLink: "Go to files",
     canvas: "Canvas", canvasText: "Work with ideas on an open canvas. Place elements and connect them.", canvasLink: "Open Canvas",
-    canvasLabel: "03 — CANVAS", canvasTitle: "Think without limits.",
+    canvasLabel: "CANVAS", canvasTitle: "Think without limits.",
     canvasSectionText: "An open space for diagrams, plans and connections. Start with a blank page and build your own picture.",
     powered: "Canvas powered by Excalidraw", home: "A home for every idea",
     ctaTitle: "Start with one idea.", ctaText: "You can build the rest here.", cta: "Create your space",
@@ -161,9 +161,9 @@ export default function Home() {
           <h2>{t.toolsTitle}</h2>
         </div>
         <div className="lnk-tool-list">
-          <article className="lnk-tool" data-reveal><span>01</span><div><h3>{t.notes}</h3><p>{t.notesText}</p><Link href="/notes">{t.notesLink}<ArrowUpRight size={14} /></Link></div></article>
-          <article className="lnk-tool" data-reveal><span>02</span><div><h3>{t.files}</h3><p>{t.filesText}</p><Link href="/files">{t.filesLink}<ArrowUpRight size={14} /></Link></div></article>
-          <article className="lnk-tool" data-reveal><span>03</span><div><h3>{t.canvas}</h3><p>{t.canvasText}</p><Link href="/board">{t.canvasLink}<ArrowUpRight size={14} /></Link></div></article>
+          <article className="lnk-tool" data-reveal><div><h3>{t.notes}</h3><p>{t.notesText}</p><Link href="/notes">{t.notesLink}<ArrowUpRight size={14} /></Link></div></article>
+          <article className="lnk-tool" data-reveal><div><h3>{t.files}</h3><p>{t.filesText}</p><Link href="/files">{t.filesLink}<ArrowUpRight size={14} /></Link></div></article>
+          <article className="lnk-tool" data-reveal><div><h3>{t.canvas}</h3><p>{t.canvasText}</p><Link href="/board">{t.canvasLink}<ArrowUpRight size={14} /></Link></div></article>
         </div>
       </section>
 
@@ -173,7 +173,7 @@ export default function Home() {
       </section>
 
       <section className="lnk-closing" data-reveal>
-        <span className="lnk-label">04 — LNK</span>
+        <span className="lnk-label">LNK</span>
         <h2>{t.ctaTitle}</h2>
         <p>{t.ctaText}</p>
         <Link className="lnk-button" href="/signup">{t.cta}<ArrowUpRight size={16} /></Link>
