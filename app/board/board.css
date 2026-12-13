@@ -596,3 +596,17 @@ html:has(.luno-board-page), body:has(.luno-board-page) {
   }
   .luno-board-card-button span { display: none; }
 }
+
+
+/* Léron board palette — monochrome canvas with restrained terracotta interaction. */
+.luno-board-canvas .excalidraw{
+  --color-primary:var(--accent-strong);
+  --color-primary-darker:#713b2c;
+  --color-primary-darkest:#5d3025;
+  --island-bg-color:var(--page);
+  --popup-bg-color:var(--page);
+  --button-gray-1:var(--surface);
+}
+.luno-board-page{background:var(--page);color:var(--text)}
+.luno-board-header{background:var(--page);border-color:var(--line)}
+.luno-board-brand.luno-wordmark{font-family:Georgia,"Times New Roman",serif;font-weight:500}
