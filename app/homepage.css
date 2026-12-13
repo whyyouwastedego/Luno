@@ -9,7 +9,7 @@ body:has(.lnk-home){height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;
 .lnk-toggle{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--lnk-line);border-radius:4px}.lnk-toggle button{height:28px;min-width:31px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:2px;background:transparent;color:var(--lnk-muted);font:11px Arial,sans-serif;cursor:pointer}.lnk-toggle button.selected{background:var(--lnk-panel);color:var(--lnk-text)}.lnk-theme-toggle button{min-width:32px}
 .lnk-signin{padding:0 4px;color:var(--lnk-text)}.lnk-header-cta,.lnk-button{min-height:42px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--lnk-button);color:var(--lnk-button-text);font-size:12px;font-weight:600;text-decoration:none}.lnk-header-cta:hover,.lnk-button:hover{opacity:.82}
 .lnk-menu-button{display:none}
-.lnk-hero{position:relative;min-height:650px;height:calc(100svh - 88px);max-height:850px;display:flex;align-items:flex-start;overflow:hidden}
+.lnk-hero{position:relative;min-height:560px;height:min(72svh,760px);max-height:760px;display:flex;align-items:flex-start;overflow:hidden}
 .lnk-hero-content{position:relative;z-index:1;max-width:980px;margin-top:clamp(105px,13vh,150px)}
 .lnk-overline,.lnk-label{color:var(--lnk-faint);font-size:10px;font-weight:600;letter-spacing:1.2px}
 .lnk-hero h1{margin:28px 0 24px;font:500 clamp(64px,9vw,124px)/.98 Georgia,"Times New Roman",serif;letter-spacing:-.065em}.lnk-hero h1 span{display:block}.lnk-hero h1 span+span{color:var(--lnk-accent)}
