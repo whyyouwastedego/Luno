@@ -8,7 +8,7 @@ body:has(.lnk-home){background:var(--page);color:var(--text);font-family:Inter,u
 .lnk-nav{display:flex;align-items:center;gap:clamp(18px,2.4vw,36px);font-size:13px;color:var(--muted)}.lnk-nav>a:hover{color:var(--text)}
 .lnk-nav-controls{display:flex;align-items:center;gap:12px}
 .lnk-segment{display:flex;align-items:center;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);gap:2px}
-.lnk-segment button{height:29px;min-width:34px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:600 10px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .25s,color .25s,box-shadow .25s}
+.lnk-segment button{height:29px;min-width:34px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:600 10px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .25s,color .25s,box-shadow .25s}
 .lnk-segment button.active{background:var(--page);color:var(--text);box-shadow:0 1px 5px rgba(20,30,38,.12)}.theme-segment button{min-width:74px;font-size:11px}
 .lnk-login{padding:0 5px;color:var(--text)}
 .lnk-start,.lnk-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:43px;padding:0 17px;border:1px solid var(--nav-button);background:var(--nav-button);color:var(--nav-button-text);font-size:12px;font-weight:650;transition:transform .25s,opacity .25s}
