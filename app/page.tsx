@@ -23,8 +23,8 @@ export default function Home() {
   }
 
   return (
-    <main className="site-shell">
-      <header className="topbar">
+    <main className="home-editorial">
+      <header className="topbar home-topbar">
         <div className="brand-group">
           <Link className="brand" href="/" aria-label="Luno — главная">
             <span className="luno-wordmark">luno</span>
@@ -32,72 +32,52 @@ export default function Home() {
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
             {theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
           </button>
-        </div>
-        <nav className={`desktop-nav ${menuOpen ? "is-open" : ""}`} aria-label="Главная навигация">
-          <a href="/features" onClick={() => setMenuOpen(false)}>Возможности</a>
-          <a href="#manifesto" onClick={() => setMenuOpen(false)}>О Luno</a>
-          <a href="mailto:hello@luno.space" onClick={() => setMenuOpen(false)}>Обратная связь</a>
-          <Link href="/login" onClick={() => setMenuOpen(false)}>Войти</Link>
-          <Link className="nav-cta" href="/signup" onClick={() => setMenuOpen(false)}>Начать бесплатно</Link>
-        </nav>
-        <div className="topbar-actions">
-          <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}>
-            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          <button className="home-menu-toggle" type="button" aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"} aria-expanded={menuOpen} aria-controls="home-navigation" onClick={() => setMenuOpen((open) => !open)}>
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
+        <nav id="home-navigation" className={"desktop-nav home-nav" + (menuOpen ? " is-open" : "")} aria-label="Главная навигация" onClick={() => setMenuOpen(false)}>
+          <Link href="/features">Возможности</Link>
+          <a href="#manifesto">О Luno</a>
+          <a href="mailto:hello@luno.space">Обратная связь</a>
+          <Link href="/login">Войти</Link>
+          <Link className="nav-cta" href="/signup">Начать бесплатно</Link>
+        </nav>
       </header>
 
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <h1 id="hero-title">
-            <span className="headline-first">Думай шире<span className="mobile-period">.</span></span>
-            <span className="headline-second"><span className="gradient-word">Создавай</span><span className="together-word"> вместе<span className="mobile-period">.</span></span></span>
-          </h1>
-          <p className="hero-description">
-            Идеи становятся яснее, когда их можно увидеть.<br />
-            Собирай мысли, связывай их и превращай в планы —<br className="desktop-break" />
-            на одном бесконечном холсте.
-          </p>
-          <div className="hero-actions">
+      <section className="home-intro" aria-labelledby="home-title">
+        <div className="home-intro-copy">
+          <span className="features-eyebrow">ПРОСТРАНСТВО ДЛЯ ИДЕЙ</span>
+          <h1 id="home-title">Думай шире.<br /><span>Создавай вместе.</span></h1>
+          <p>Идеи становятся яснее, когда их можно увидеть.<br className="home-desktop-break" /> Собирай мысли, связывай их и превращай в планы —<br className="home-desktop-break" /> на одном бесконечном холсте.</p>
+          <div className="home-actions">
             <Link className="primary-button" href="/signup" id="create">Создать пространство <ArrowUpRight size={15} /></Link>
-            <Link className="login-link" href="/login" id="login">Уже есть аккаунт? Войти <ArrowRight size={14} /></Link>
-            <span className="microcopy">Бесплатно · Начни за минуту</span>
+            <Link className="home-login-link" href="/login" id="login">Уже есть аккаунт? Войти <ArrowRight size={14} /></Link>
+            <span>Бесплатно · Начни за минуту</span>
           </div>
         </div>
-
-        <div className="home-board-preview" aria-label="Пример доски Luno" role="img">
-          <div className="board-preview-header"><span className="board-preview-dot" /> Доска команды</div>
-          <div className="board-preview-canvas">
-            <span className="board-preview-link link-one" />
-            <span className="board-preview-link link-two" />
-            <span className="board-preview-link link-three" />
-            <article className="board-note note-main"><small>ЗАМЫСЕЛ</small><strong>Запуск проекта</strong><span>Собрать всё в одном месте</span></article>
-            <article className="board-note note-ideas"><small>ИДЕИ</small><strong>Что важно?</strong><span>Цель · люди · сроки</span></article>
-            <article className="board-note note-plan"><small>СЛЕДУЮЩИЙ ШАГ</small><strong>Первый набросок</strong><span>Обсудить с командой</span></article>
-          </div>
-        </div>
-
-        <section className="trust-strip" aria-label="Команды, которые доверяют Luno">
-          <p>В хорошей компании</p>
-          <div className="trust-marquee">
-            <div className="trust-track">
-              <div className="trust-group">
-                <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
-              </div>
-              <div className="trust-group" aria-hidden="true">
-                <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="manifesto" id="manifesto" aria-label="О Luno">
-          <span>A space for everything</span>
-          <span className="manifesto-dot" aria-hidden="true" />
-          <span>A home for every idea</span>
-        </section>
-        <small className="canvas-attribution">Canvas powered by Excalidraw</small>
       </section>
+
+      <section className="home-manifesto" id="manifesto" aria-label="О Luno">
+        <div className="home-manifesto-heading">
+          <span className="section-kicker">ОДНО ПРОСТРАНСТВО</span>
+          <h2>A space for everything<span className="home-manifesto-dot" />A home for every idea</h2>
+        </div>
+        <p>Доска, заметки и файлы — в одном рабочем пространстве.</p>
+      </section>
+
+      <section className="home-trust" aria-label="Команды, которые доверяют Luno">
+        <p>В хорошей компании</p>
+        <div className="home-trust-list">
+          <span>6-7 corp</span><span>LOXA AI</span><span>Wikiteku</span><span>LOXA RPG</span><span>TheDoubles</span>
+        </div>
+      </section>
+
+      <footer className="home-footer">
+        <Link className="brand" href="/" aria-label="Luno — главная"><span className="luno-wordmark">luno</span></Link>
+        <small>Canvas powered by Excalidraw</small>
+        <Link href="/features">Возможности <ArrowRight size={14} /></Link>
+      </footer>
     </main>
   );
 }
