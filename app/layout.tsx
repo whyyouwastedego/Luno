@@ -6,9 +6,9 @@ export const metadata: Metadata = {
   title: "Luno — пространство для идей",
   description: "Думай шире. Создавай вместе. Пространство для идей, планов и совместной работы.",
   icons: {
-    icon: [{ url: "/luno-mark.svg", type: "image/svg+xml" }],
-    shortcut: "/luno-mark.svg",
-    apple: "/luno-mark.svg",
+    icon: [{ url: "/luno-favicon.svg", type: "image/svg+xml" }],
+    shortcut: "/luno-favicon.svg",
+    apple: "/luno-favicon.svg",
   },
 };
 
