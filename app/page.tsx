@@ -28,7 +28,7 @@ const copy = {
     canvasSectionText: "Бесконечное пространство для схем, планов и взаимосвязей. Начни с чистого листа и выстрой собственную картину.",
     powered: "Canvas powered by Excalidraw", home: "Дом для каждой идеи",
     ctaTitle: "Начни с одной идеи.", ctaText: "Остальное можно собрать здесь.", cta: "Создать пространство",
-    footer: "Пространство для твоих идей.", theme: "Тема", language: "Язык", light: "Светлая", dark: "Тёмная",
+    principlesLabel: "ПРИНЦИПЫ", principlesTitle: "Ничего лишнего между тобой и работой.", simple: "Простота", simpleText: "Понятные инструменты без перегруженного интерфейса.", connected: "Связность", connectedText: "Заметки, файлы и идеи остаются рядом.", freedom: "Свобода", freedomText: "Организуй пространство под свой способ думать.", footer: "Пространство для твоих идей.", theme: "Тема", language: "Язык", light: "Светлая", dark: "Тёмная",
   },
   en: {
     features: "Features", about: "About", signIn: "Sign in", start: "Get started",
@@ -49,7 +49,7 @@ const copy = {
     canvasSectionText: "An open space for diagrams, plans and connections. Start with a blank page and build your own picture.",
     powered: "Canvas powered by Excalidraw", home: "A home for every idea",
     ctaTitle: "Start with one idea.", ctaText: "You can build the rest here.", cta: "Create your space",
-    footer: "A space for your ideas.", theme: "Theme", language: "Language", light: "Light", dark: "Dark",
+    principlesLabel: "PRINCIPLES", principlesTitle: "Nothing between you and your work.", simple: "Simplicity", simpleText: "Clear tools without a crowded interface.", connected: "Connection", connectedText: "Notes, files and ideas stay close.", freedom: "Freedom", freedomText: "Shape the space around the way you think.", footer: "A space for your ideas.", theme: "Theme", language: "Language", light: "Light", dark: "Dark",
   },
 } as const;
 
@@ -150,29 +150,29 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="lnk-about" id="about" data-reveal>
+      <section className="lnk-about" id="about">
         <span className="lnk-label">{t.aboutLabel}</span>
         <div><h2>{t.aboutTitle}</h2><p>{t.aboutText}</p></div>
       </section>
 
-      <section className="lnk-tools" id="features">
-        <div className="lnk-section-head" data-reveal>
+      <Wave />\n      <section className="lnk-tools" id="features">
+        <div className="lnk-section-head">
           <span className="lnk-label">{t.toolsLabel}</span>
           <h2>{t.toolsTitle}</h2>
         </div>
         <div className="lnk-tool-list">
-          <article className="lnk-tool" data-reveal><div><h3>{t.notes}</h3><p>{t.notesText}</p><Link href="/notes">{t.notesLink}<ArrowUpRight size={14} /></Link></div></article>
+          <article className="lnk-tool"><div><h3>{t.notes}</h3><p>{t.notesText}</p><Link href="/notes">{t.notesLink}<ArrowUpRight size={14} /></Link></div></article>
           <article className="lnk-tool" data-reveal><div><h3>{t.files}</h3><p>{t.filesText}</p><Link href="/files">{t.filesLink}<ArrowUpRight size={14} /></Link></div></article>
           <article className="lnk-tool" data-reveal><div><h3>{t.canvas}</h3><p>{t.canvasText}</p><Link href="/board">{t.canvasLink}<ArrowUpRight size={14} /></Link></div></article>
         </div>
       </section>
 
-      <section className="lnk-canvas" data-reveal>
+      <Wave />\n      <section className="lnk-canvas">
         <span className="lnk-label">{t.canvasLabel}</span>
         <div className="lnk-canvas-copy"><h2>{t.canvasTitle}</h2><p>{t.canvasSectionText}</p><div className="lnk-canvas-foot"><span>{t.powered}</span><span>{t.home}</span></div></div>
       </section>
 
-      <section className="lnk-closing" data-reveal>
+      <section className="lnk-principles">\n        <div className="lnk-principles-heading"><span className="lnk-label">{t.principlesLabel}</span><h2>{t.principlesTitle}</h2></div>\n        <div className="lnk-principles-list">\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.simple}</h3><p>{t.simpleText}</p></div></article>\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.connected}</h3><p>{t.connectedText}</p></div></article>\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.freedom}</h3><p>{t.freedomText}</p></div></article>\n        </div>\n      </section>\n      <Wave />\n      <section className="lnk-closing">
         <span className="lnk-label">LNK</span>
         <h2>{t.ctaTitle}</h2>
         <p>{t.ctaText}</p>
