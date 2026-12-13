@@ -25,7 +25,7 @@ const copy = {
     files: "Файлы", filesText: "Храни документы и изображения рядом с проектами и заметками.", filesLink: "Перейти к файлам",
     canvas: "Canvas", canvasText: "Работай с идеями на свободном холсте: размещай элементы и связывай их между собой.", canvasLink: "Открыть Canvas",
     canvasLabel: "03 — CANVAS", canvasTitle: "Думай свободно.",
-    canvasText: "Бесконечное пространство для схем, планов и взаимосвязей. Начни с чистого листа и выстрой собственную картину.",
+    canvasSectionText: "Бесконечное пространство для схем, планов и взаимосвязей. Начни с чистого листа и выстрой собственную картину.",
     powered: "Canvas powered by Excalidraw", home: "Дом для каждой идеи",
     ctaTitle: "Начни с одной идеи.", ctaText: "Остальное можно собрать здесь.", cta: "Создать пространство",
     footer: "Пространство для твоих идей.", theme: "Тема", language: "Язык", light: "Светлая", dark: "Тёмная",
@@ -46,7 +46,7 @@ const copy = {
     files: "Files", filesText: "Keep documents and images close to the projects and notes they belong to.", filesLink: "Go to files",
     canvas: "Canvas", canvasText: "Work with ideas on an open canvas. Place elements and connect them.", canvasLink: "Open Canvas",
     canvasLabel: "03 — CANVAS", canvasTitle: "Think without limits.",
-    canvasText: "An open space for diagrams, plans and connections. Start with a blank page and build your own picture.",
+    canvasSectionText: "An open space for diagrams, plans and connections. Start with a blank page and build your own picture.",
     powered: "Canvas powered by Excalidraw", home: "A home for every idea",
     ctaTitle: "Start with one idea.", ctaText: "You can build the rest here.", cta: "Create your space",
     footer: "A space for your ideas.", theme: "Theme", language: "Language", light: "Light", dark: "Dark",
@@ -165,7 +165,7 @@ export default function Home() {
 
       <section className="lnk-canvas" data-reveal>
         <span className="lnk-label">{t.canvasLabel}</span>
-        <div className="lnk-canvas-copy"><h2>{t.canvasTitle}</h2><p>{t.canvasText}</p><div className="lnk-canvas-foot"><span>{t.powered}</span><span>{t.home}</span></div></div>
+        <div className="lnk-canvas-copy"><h2>{t.canvasTitle}</h2><p>{t.canvasSectionText}</p><div className="lnk-canvas-foot"><span>{t.powered}</span><span>{t.home}</span></div></div>
       </section>
 
       <section className="lnk-closing" data-reveal>
