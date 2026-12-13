@@ -27,8 +27,7 @@ export default function Home() {
       <header className="topbar">
         <div className="brand-group">
           <Link className="brand" href="/" aria-label="Luno — главная">
-            <span className="brand-name">Luno</span>
-            <span className="brand-caption">пространство для идей</span>
+            <span className="luno-wordmark">luno</span>
           </Link>
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
             {theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}

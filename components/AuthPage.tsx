@@ -106,7 +106,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
     <main className="auth-page">
       <header className="auth-header">
         <Link className="auth-brand" href="/" aria-label="Luno — главная">
-          <span className="auth-brand-name">Luno</span>
+          <span className="luno-wordmark">luno</span>
           <span className="auth-brand-caption">пространство для идей</span>
         </Link>
         <Link className="auth-back" href="/">
