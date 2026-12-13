@@ -240,7 +240,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => ({ locale, toggle }), [locale, toggle]);
   return <LanguageContext.Provider value={value}>
     {children}
-    <button className="language-toggle" type="button" onClick={toggle} aria-label={locale === "ru" ? "Switch to English" : "Переключить на русский"}>{locale === "ru" ? "EN" : "RU"}</button>
+    {window.location.pathname !== "/" && <button className="language-toggle" type="button" onClick={toggle} aria-label={locale === "ru" ? "Switch to English" : "Переключить на русский"}>{locale === "ru" ? "EN" : "RU"}</button>}
   </LanguageContext.Provider>;
 }
 
