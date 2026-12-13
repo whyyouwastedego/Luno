@@ -4,14 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
-function LunoMark() {
-  return <svg className="luno-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-    <path d="M20 3.5 36.5 20 20 36.5 3.5 20 20 3.5Z" stroke="currentColor" strokeWidth="1.5"/>
-    <path d="M20 10.5 29.5 20 20 29.5 10.5 20 20 10.5Z" fill="currentColor"/>
-    <circle cx="20" cy="20" r="3" fill="var(--page)"/>
-  </svg>;
-}
-
 export default function Home() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -35,7 +27,7 @@ export default function Home() {
       <header className="topbar">
         <div className="brand-group">
           <Link className="brand" href="/" aria-label="Luno — главная">
-            <LunoMark /><span className="brand-name">Luno</span>
+            <span className="brand-name">Luno</span>
             <span className="brand-caption">пространство для идей</span>
           </Link>
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}>
@@ -58,7 +50,6 @@ export default function Home() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <span className="eyebrow-line"><span /> YOUR SPACE TO THINK</span>
           <h1 id="hero-title">
             <span className="headline-first">Думай шире<span className="mobile-period">.</span></span>
             <span className="headline-second"><span className="gradient-word">Создавай</span><span className="together-word"> вместе<span className="mobile-period">.</span></span></span>
@@ -75,17 +66,16 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-glow" />
-          <div className="art-prism prism-one" />
-          <div className="art-prism prism-two" />
-          <div className="orbit orbit-back" />
-          <div className="orbit orbit-front" />
-          <div className="glass-core"><span className="core-shine" /><LunoMark /></div>
-          <div className="glass-orb orb-small orb-top" />
-          <div className="glass-orb orb-small orb-bottom" />
-          <span className="art-coordinate coordinate-one">01 / COLLECT</span>
-          <span className="art-coordinate coordinate-two">IDEAS IN ORBIT</span>
+        <div className="home-board-preview" aria-label="Пример доски Luno" role="img">
+          <div className="board-preview-header"><span className="board-preview-dot" /> Доска команды</div>
+          <div className="board-preview-canvas">
+            <span className="board-preview-link link-one" />
+            <span className="board-preview-link link-two" />
+            <span className="board-preview-link link-three" />
+            <article className="board-note note-main"><small>ЗАМЫСЕЛ</small><strong>Запуск проекта</strong><span>Собрать всё в одном месте</span></article>
+            <article className="board-note note-ideas"><small>ИДЕИ</small><strong>Что важно?</strong><span>Цель · люди · сроки</span></article>
+            <article className="board-note note-plan"><small>СЛЕДУЮЩИЙ ШАГ</small><strong>Первый набросок</strong><span>Обсудить с командой</span></article>
+          </div>
         </div>
 
         <section className="trust-strip" aria-label="Команды, которые доверяют Luno">

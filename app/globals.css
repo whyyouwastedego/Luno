@@ -437,3 +437,79 @@ a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,va
 .manifesto-dot{box-shadow:none}
 @media(max-width:760px){.brand{gap:7px}.brand .luno-mark{width:22px;height:22px;flex-basis:22px}.eyebrow-line{margin-bottom:27px}.hero-art{right:-14%;top:470px}.art-coordinate{font-size:8px}.trust-strip{border-top:1px solid var(--line)}}
 @media(max-width:380px){.hero-art{top:465px}}
+
+/* Shared Luno interaction and surface rules across the product. */
+:where(a,button,input,textarea,select,[contenteditable="true"]):focus-visible{outline:2px solid color-mix(in srgb,var(--accent-strong) 72%,transparent);outline-offset:3px}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
+.features-page,.auth-page,.select-page,.notes-page,.files-page,.board-page{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.auth-card,.select-card,.feature-card,.notes-sidebar,.notes-editor{border-radius:0}
+.auth-submit,.auth-home-button,.select-card,.notes-new-button,.notes-save-button,.notes-password-submit{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.auth-submit:hover:not(:disabled),.notes-new-button:hover:not(:disabled),.notes-save-button:hover:not(:disabled){transform:translateY(-1px)}
+.auth-field input:focus,.notes-title-input:focus,.notes-password-modal input:focus{outline:none;border-color:var(--accent-strong);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+::selection{background:color-mix(in srgb,var(--accent) 42%,transparent);color:var(--text)}
+@media(max-width:760px){.auth-page{padding-inline:20px}.features-page{overflow-x:clip}}
+
+/* A typographic landing page; no decorative 3D illustration or invented labels. */
+.hero{align-items:flex-start}
+.hero-copy{width:min(100%,920px);max-width:920px;padding-top:clamp(38px,5.2vh,58px)}
+.hero-art{display:none}
+.hero h1{font-size:clamp(60px,7vw,90px);line-height:.98;letter-spacing:-.075em}
+.hero-description{font-size:clamp(16px,1.4vw,19px);margin-top:clamp(20px,2.4vh,28px)}
+.hero-actions{margin-top:clamp(22px,3.2vh,32px)}
+.brand-name{font-weight:700;letter-spacing:-1.1px}
+@media(max-width:760px){.hero-copy{padding-top:48px}.hero h1{font-size:clamp(40px,10vw,54px);line-height:1.04}.hero-description{font-size:14px}.hero-actions{margin-top:28px}}
+
+/* A small, legible preview of the actual board product fills the desktop hero. */
+@media(min-width:761px){
+ .hero-copy{width:53%;max-width:620px}
+ .hero h1{font-size:clamp(54px,5.2vw,72px);line-height:1.02}
+ .home-board-preview{position:absolute;top:7%;right:0;width:43%;height:360px;color:var(--text)}
+}
+.board-preview-header{height:42px;display:flex;align-items:center;gap:9px;padding:0 12px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.board-preview-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-strong)}
+.board-preview-canvas{position:relative;height:calc(100% - 42px);overflow:hidden;background-image:radial-gradient(color-mix(in srgb,var(--line) 75%,transparent) .7px,transparent .7px);background-size:18px 18px}
+.board-note{position:absolute;z-index:1;width:164px;min-height:84px;padding:12px 13px;border:1px solid var(--line);background:var(--page);display:flex;flex-direction:column;gap:6px}
+.board-note small{color:var(--accent-strong);font-size:8px;font-weight:650;letter-spacing:.7px}
+.board-note strong{font-size:12px;font-weight:650;letter-spacing:-.15px}
+.board-note span{color:var(--subtle);font-size:9px}
+.note-main{left:36%;top:30%;border-left:2px solid var(--accent-strong)}
+.note-ideas{left:3%;top:8%}
+.note-plan{right:3%;bottom:8%}
+.board-preview-link{position:absolute;z-index:0;height:1px;background:var(--accent-strong);opacity:.5;transform-origin:left center}
+.link-one{left:23%;top:29%;width:18%;transform:rotate(25deg)}
+.link-two{left:60%;top:42%;width:22%;transform:rotate(29deg)}
+.link-three{left:23%;top:56%;width:19%;transform:rotate(-25deg);opacity:.2}
+
+/* Feature information is presented as an index, not a row of mock illustrations. */
+.features-intro{min-height:min(610px,calc(100svh - 92px));align-items:flex-end;padding:70px 0 110px}
+.features-intro-copy{max-width:760px;padding:0}
+.features-intro h1{font-size:clamp(58px,8vw,104px);line-height:.98}
+.features-intro-art{display:none}
+.features-overview{padding:clamp(72px,9vw,120px) 0}
+.features-heading{margin-bottom:42px}
+.features-heading h2{font-size:clamp(42px,5.5vw,70px)}
+.features-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,6vw,84px);row-gap:0}
+.feature-card,.feature-canvas,.feature-flow{grid-column:auto;min-height:235px;padding:22px 4px 28px;border-top:1px solid var(--line);background:transparent}
+.feature-top{font-size:11px}
+.feature-visual,.feature-arrow{display:none}
+.feature-copy>span{font-size:10px;letter-spacing:.35px}
+.feature-card h3{margin:12px 0 8px;font-size:23px}
+.feature-card p{max-width:430px;font-size:13px}
+.features-team{min-height:370px;margin:0 calc(-1 * clamp(28px,8.5vw,150px));padding:78px clamp(28px,8.5vw,150px);background:var(--surface)}
+.team-orbit{display:none}
+.team-copy h2{font-size:clamp(42px,5vw,68px)}
+.gradient-word{color:var(--accent-strong)}
+.auth-page{background:var(--page)}
+.auth-page:before{display:none}
+@media(max-width:760px){.features-intro{min-height:520px;padding:48px 0 76px}.features-intro h1{font-size:clamp(48px,12vw,70px)}.features-grid{grid-template-columns:1fr}.feature-card,.feature-canvas,.feature-flow{min-height:205px;padding-inline:0}.features-team{min-height:390px;padding:68px 22px}}
+@media(max-width:760px){
+ .home-board-preview{display:none}
+ .hero{min-height:0}
+ .trust-strip{height:auto;min-height:92px;margin-top:clamp(64px,10vh,88px);padding:13px 18px;gap:12px}
+ .trust-strip p{align-self:center;text-align:center}
+ .trust-marquee{overflow:visible;mask-image:none}
+ .trust-track{width:100%;animation:none;transform:none}
+ .trust-group:first-child{width:100%;flex-wrap:wrap;justify-content:center;gap:10px 18px;padding:0;white-space:normal;font-size:11px}
+ .trust-group[aria-hidden="true"]{display:none}
+ .canvas-attribution{right:auto;left:18px;text-align:left}
+}

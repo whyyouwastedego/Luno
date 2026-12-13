@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/luno-mark.svg", type: "image/svg+xml" }],
     shortcut: "/luno-mark.svg",
-    apple: "/luno-mark.svg",
+    apple: "/apple-touch-icon.png",
   },
 };
 
