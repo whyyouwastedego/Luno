@@ -105,8 +105,8 @@ export default function AuthPage({ mode }: AuthPageProps) {
   return (
     <main className="auth-page">
       <header className="auth-header">
-        <Link className="auth-brand" href="/" aria-label="Luno — главная">
-          <span className="luno-wordmark">luno</span>
+        <Link className="auth-brand" href="/" aria-label="Léron — главная">
+          <span className="luno-wordmark">léron</span>
           <span className="auth-brand-caption">пространство для идей</span>
         </Link>
         <Link className="auth-back" href="/">
@@ -142,7 +142,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
                 <div className="auth-mail-icon"><MailCheck size={27} strokeWidth={1.4} /></div>
                 <p className="auth-description">{notice}</p>
                 <p className="auth-description"><strong>{email}</strong></p>
-                <p className="auth-description">Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты сможешь выбрать раздел Luno.</p>
+                <p className="auth-description">Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты сможешь выбрать раздел Léron.</p>
                 <button className="auth-text-button" type="button" onClick={() => { setStage("credentials"); setError(""); setNotice(""); }}>
                   Вернуться к регистрации
                 </button>
@@ -163,7 +163,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
         {stage === "credentials" && (
           <div className="auth-below">
             <Link className="auth-switch" href={isSignup ? "/login" : "/signup"}>
-              {isSignup ? "Уже есть аккаунт? Войти" : "Впервые в Luno? Создать аккаунт"} <ArrowRight size={14} />
+              {isSignup ? "Уже есть аккаунт? Войти" : "Впервые в Léron? Создать аккаунт"} <ArrowRight size={14} />
             </Link>
             <span className="auth-microcopy">Просто идеи. Одно пространство.</span>
           </div>
