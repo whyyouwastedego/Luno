@@ -3,12 +3,12 @@ import "./globals.css";
 import { LanguageProvider } from "../components/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "Luno — пространство для идей",
+  title: "Léron — пространство для идей",
   description: "Думай шире. Создавай вместе. Пространство для идей, планов и совместной работы.",
   icons: {
-    icon: [{ url: "/luno-mark.svg", type: "image/svg+xml" }],
-    shortcut: "/luno-mark.svg",
-    apple: "/apple-touch-icon.png",
+    icon: [{ url: "/luno-favicon.svg", type: "image/svg+xml" }],
+    shortcut: "/luno-favicon.svg",
+    apple: "/luno-favicon.svg",
   },
 };
 

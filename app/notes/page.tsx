@@ -708,7 +708,7 @@ export default function NotesPage() {
               title = parsed.title || baseTitle;
               content = typeof parsed.content === "string" ? sanitizeNoteHtml(parsed.content) : "";
             } else {
-              throw new Error("JSON не распознан как экспорт заметки Luno.");
+              throw new Error("JSON не распознан как экспорт заметки Léron.");
             }
           } else {
             throw new Error("Формат не поддерживается. Используй MD, TXT, HTML или JSON.");

@@ -285,7 +285,7 @@ export default function BoardWorkspace() {
         setAuthorized(true);
         setReady(true);
       } catch (error) {
-        console.error("Luno board initialization failed:", error);
+        console.error("Léron board initialization failed:", error);
         const failure = error && typeof error === "object" ? error as {
           message?: string; code?: string; details?: string; hint?: string;
         } : null;
@@ -298,7 +298,7 @@ export default function BoardWorkspace() {
         ].filter(Boolean).join(" ");
         const missingBoardSetup = /user_boards|PGRST205|schema cache|42P01|does not exist|could not find the table/i.test(detail);
         const requestTimedOut = /AbortError|operation was aborted|request was aborted|timeout/i.test(detail);
-        console.error("Luno board load diagnostic:", { code: failure?.code, message: failure?.message, details: failure?.details, hint: failure?.hint });
+        console.error("Léron board load diagnostic:", { code: failure?.code, message: failure?.message, details: failure?.details, hint: failure?.hint });
         if (active) {
           setLoadError(missingBoardSetup
             ? "В базе Supabase не найдена таблица user_boards. Открой Supabase → SQL Editor, выполни файл supabase/migrations/20261212110000_user_boards.sql из репозитория и обнови страницу. Данные доски не изменены."
@@ -341,7 +341,7 @@ export default function BoardWorkspace() {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
         window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
       } catch (error) {
-        console.warn("Luno local recovery copy could not be updated:", error);
+        console.warn("Léron local recovery copy could not be updated:", error);
       }
     }, 250);
 
@@ -478,7 +478,7 @@ export default function BoardWorkspace() {
       ]);
       api.updateScene({ elements: [...api.getSceneElements(), ...card] });
     } catch (error) {
-      console.error("Luno board card could not be added:", error);
+      console.error("Léron board card could not be added:", error);
     }
   }
 
@@ -487,14 +487,14 @@ export default function BoardWorkspace() {
     return <main className="luno-board-page"><div className="luno-board-loading" role="alert">{loadError}</div></main>;
   }
   if (!authorized) {
-    return <main className="luno-board-page"><div className="luno-board-loading"><LoaderCircle className="auth-spinner" size={18} /> Проверяем вход в Luno…</div></main>;
+    return <main className="luno-board-page"><div className="luno-board-loading"><LoaderCircle className="auth-spinner" size={18} /> Проверяем вход в Léron…</div></main>;
   }
 
   return (
     <main className="luno-board-page">
       <header className="luno-board-header">
         <div className="luno-board-brand-area">
-          <Link className="luno-board-brand luno-wordmark" href="/select" aria-label="К выбору раздела">luno</Link>
+          <Link className="luno-board-brand luno-wordmark" href="/select" aria-label="К выбору раздела">léron</Link>
           <span className="luno-board-divider" aria-hidden="true" />
           <div className="luno-board-title">
             {editingName ? (
@@ -524,12 +524,12 @@ export default function BoardWorkspace() {
           <Link className="luno-board-back luno-board-home" href="/select"><ArrowLeft size={14} /> Назад</Link>
         </div>
       </header>
-      <section className="luno-board-canvas" aria-label="Рабочее пространство Luno">
+      <section className="luno-board-canvas" aria-label="Рабочее пространство Léron">
         {ready && <CanvasEditor
           initialData={initialData}
           onChange={handleChange}
           theme={theme}
-          name="Luno"
+          name="Léron"
           langCode={locale === "en" ? "en-US" : "ru-RU"}
           validateEmbeddable={validateBoardEmbed}
           excalidrawAPI={(api: any) => { excalidrawApiRef.current = api; }}

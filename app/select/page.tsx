@@ -40,7 +40,7 @@ export default function SelectPage() {
   return (
     <main className="select-page">
       <header className="select-header">
-        <Link className="select-brand luno-wordmark" href="/" aria-label="Luno — главная">luno</Link>
+        <Link className="select-brand luno-wordmark" href="/" aria-label="Léron — главная">léron</Link>
         <span className="select-header-caption">пространство для идей</span>
         <Link className="select-back" href="/">
           <ArrowLeft size={16} strokeWidth={1.7} />

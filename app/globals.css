@@ -569,3 +569,174 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
 .select-destination-copy small{color:var(--muted);font-size:13px}
 .select-footer{min-height:76px}
 @media(max-width:760px){.select-main{margin:auto 0}.select-content{padding-block:52px}.select-intro{margin-bottom:36px}.select-intro h1{font-size:42px}.select-destination{min-height:84px}.select-destination-copy strong{font-size:19px}}
+
+
+/* Homepage: editorial layout aligned with the Features page. */
+.home-editorial{
+  min-height:100svh;width:100%;padding:0 clamp(22px,8.5vw,150px);
+  overflow-x:clip;background:var(--page);color:var(--text);
+}
+.home-topbar{height:92px}
+.home-topbar .brand{align-items:center}
+.home-nav{gap:clamp(16px,2.1vw,32px)}
+.home-menu-toggle{display:none;width:36px;height:36px;place-items:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text)}
+.home-intro{
+  min-height:min(690px,calc(100svh - 92px));display:flex;align-items:flex-end;
+  padding:clamp(64px,9vw,116px) 0 clamp(86px,11vw,142px);
+}
+.home-intro-copy{width:min(100%,920px)}
+.home-intro .features-eyebrow{margin-bottom:22px}
+.home-intro h1{
+  margin:0;color:var(--text);font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(62px,9.2vw,124px);font-weight:500;line-height:.91;
+  letter-spacing:-.065em;
+}
+.home-intro h1 span{color:var(--accent-strong)}
+.home-intro-copy>p{
+  max-width:650px;margin:clamp(28px,4vw,42px) 0 0;color:var(--muted);
+  font-size:clamp(15px,1.35vw,18px);line-height:1.75;letter-spacing:-.015em;
+}
+.home-actions{display:flex;align-items:center;flex-wrap:wrap;gap:18px 26px;margin-top:34px}
+.home-actions .primary-button{background:var(--text);color:var(--page);border-radius:8px}
+.home-login-link{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px}
+.home-actions>span{flex-basis:100%;color:var(--subtle);font-size:11px;margin-top:-7px}
+.home-manifesto{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr);
+  align-items:end;gap:50px;padding:clamp(64px,8vw,104px) 0;
+  border-top:1px solid var(--line);
+}
+.home-manifesto-heading h2{
+  display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin:20px 0 0;
+  font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,4.6vw,62px);
+  font-weight:500;letter-spacing:-.055em;line-height:1.05;
+}
+.home-manifesto-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--accent-strong)}
+.home-manifesto>p{max-width:320px;margin:0 0 5px;color:var(--muted);font-size:14px;line-height:1.7}
+.home-trust{padding:25px 0 32px;border-top:1px solid var(--line)}
+.home-trust>p{margin:0 0 24px;color:var(--subtle);font-size:10px;font-weight:600;letter-spacing:1.25px;text-transform:uppercase}
+.home-trust-list{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.home-trust-list span{color:var(--muted);font-size:clamp(13px,1.2vw,16px);font-weight:550;letter-spacing:-.02em}
+.home-footer{
+  min-height:92px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+  border-top:1px solid var(--line);color:var(--muted)
+}
+.home-footer .luno-wordmark{font-size:25px}
+.home-footer small{color:var(--subtle);font-size:10px}
+.home-footer>a:last-child{display:inline-flex;align-items:center;gap:7px;font-size:12px}
+@media(max-width:760px){
+  .home-editorial{padding-inline:22px}
+  .home-topbar{height:76px}
+  .home-topbar .brand-group{gap:14px}
+  .home-menu-toggle{display:grid}
+  .home-nav{display:none;position:absolute;top:calc(100% - 4px);left:0;right:0;z-index:10;align-items:stretch;gap:0;padding:8px 14px;border:1px solid var(--line);background:var(--page);box-shadow:0 12px 28px rgba(32,33,42,.1)}
+  .home-nav.is-open{display:flex;flex-direction:column}
+  .home-nav>a{min-height:44px;display:flex;align-items:center;padding:0 8px}
+  .home-nav .nav-cta{justify-content:center;margin:5px 0}
+  .home-intro{min-height:540px;padding:68px 0 88px}
+  .home-intro h1{font-size:clamp(48px,12vw,76px);line-height:.98}
+  .home-intro-copy>p{font-size:14px;line-height:1.7}
+  .home-desktop-break{display:none}
+  .home-actions{align-items:flex-start;flex-direction:column;gap:17px;margin-top:28px}
+  .home-actions>span{margin-top:-7px}
+  .home-manifesto{grid-template-columns:1fr;gap:24px;padding:64px 0}
+  .home-manifesto-heading h2{font-size:clamp(30px,8vw,44px);gap:10px 14px}
+  .home-manifesto>p{font-size:13px}
+  .home-trust{padding:22px 0 28px}
+  .home-trust-list{justify-content:flex-start;gap:16px 24px}
+  .home-trust-list span{font-size:12px}
+  .home-footer{min-height:82px;flex-wrap:wrap;padding:20px 0}
+}
+@media(max-width:380px){.home-editorial{padding-inline:16px}.home-intro h1{font-size:46px}.home-manifesto-heading h2{font-size:29px}}
+
+
+/* Homepage scroll/layout correction: keep the full headline in the viewport. */
+html:has(.home-editorial), body:has(.home-editorial){
+  height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;
+}
+.home-editorial{min-height:100svh;overflow-x:clip;overflow-y:visible}
+.home-intro{align-items:center;padding-top:clamp(72px,10vh,116px);padding-bottom:clamp(82px,10vh,120px)}
+@media(max-width:760px){
+  .home-intro{min-height:0;align-items:flex-start;padding-top:58px;padding-bottom:76px}
+}
+
+
+/* Léron — Modern Editorial identity */
+:root{
+  color-scheme:light;
+  --page:#f4f1e9;
+  --surface:#ebe7de;
+  --text:#24221f;
+  --muted:#69645d;
+  --subtle:#918a80;
+  --line:#d8d1c6;
+  --accent:#b56b4f;
+  --accent-strong:#8f4935;
+  --button-text:#f8f5ef;
+  --nav-button:#24221f;
+  --nav-button-text:#f8f5ef;
+  --shadow:0 22px 60px rgba(48,39,30,.08);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#191816;
+  --surface:#24221e;
+  --text:#eee9df;
+  --muted:#c0b8ac;
+  --subtle:#8f887d;
+  --line:#39352e;
+  --accent:#c17a5d;
+  --accent-strong:#d18b6e;
+  --button-text:#1b1916;
+  --nav-button:#eee9df;
+  --nav-button-text:#1b1916;
+  --shadow:0 22px 60px rgba(0,0,0,.24);
+}
+body{background:var(--page);color:var(--text)}
+/* Editorial typography: retain Codex's Georgia serif wordmark and display face. */
+.luno-wordmark{
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-weight:500!important;
+  letter-spacing:-.075em!important;
+  font-size:clamp(25px,2.2vw,31px)!important;
+  line-height:1!important;
+}
+.home-intro h1,.home-manifesto-heading h2,
+.features-intro h1,.features-heading h2,.team-copy h2,
+.select-intro h1,.files-title-row h1,
+.notes-title-input,.notes-placeholder h2,
+.auth-title,.luno-board-title strong{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:500;
+  letter-spacing:-.045em;
+}
+.home-intro h1,.features-intro h1,.features-heading h2,.team-copy h2,
+.select-intro h1,.files-title-row h1{letter-spacing:-.055em}
+.home-intro h1 span,.gradient-word{background:none!important;color:var(--accent-strong)!important}
+.home-intro .features-eyebrow i,.features-eyebrow i,.eyebrow-line>span{background:var(--accent-strong)}
+.home-manifesto-dot,.manifesto-dot{background:var(--accent-strong);box-shadow:none}
+.home-actions .primary-button,.primary-button,.nav-cta,.auth-submit,.notes-password-submit{
+  background:var(--nav-button)!important;color:var(--nav-button-text)!important;
+  border:1px solid var(--nav-button)!important;border-radius:3px!important;
+  box-shadow:none!important;
+}
+.theme-toggle,.menu-toggle,.home-menu-toggle{border-radius:2px!important}
+.desktop-nav>a:not(.nav-cta):hover,.login-link:hover,.auth-back:hover,
+.auth-footer a:hover,.auth-switch:hover,.notes-back:hover{color:var(--accent-strong)}
+.features-intro-art,.home-editorial .home-art,.art-glow{filter:grayscale(1)}
+.feature-card,.select-card,.auth-card,.notes-password-modal,
+.notes-history-modal{border-radius:3px!important;box-shadow:none!important}
+.feature-card{background:transparent!important;border-color:var(--line)!important}
+.feature-card:hover{border-color:var(--accent-strong)!important}
+.auth-card,.select-card{background:var(--surface)!important;border-color:var(--line)!important}
+.auth-field input,.notes-search,.notes-password-modal input{
+  border-radius:2px!important;background:var(--page)!important;border-color:var(--line)!important;
+}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--text)}
+:where(a,button,input,textarea,select,[contenteditable="true"]):focus-visible{
+  outline:2px solid color-mix(in srgb,var(--accent-strong) 72%,transparent);outline-offset:3px
+}
+/* Consistent, calm editorial rhythm instead of scattered decorative objects. */
+.home-editorial,.features-page{max-width:none}
+.home-manifesto,.home-trust,.home-footer,.features-heading,.features-footer{border-color:var(--line)}
+.home-trust-list span{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

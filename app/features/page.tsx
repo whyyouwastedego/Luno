@@ -31,7 +31,7 @@ export default function FeaturesPage() {
     <main className="features-page">
       <header className="topbar features-topbar">
         <div className="brand-group">
-          <a className="brand" href="/" aria-label="Luno — главная"><span className="luno-wordmark">luno</span></a>
+          <a className="brand" href="/" aria-label="Léron — главная"><span className="luno-wordmark">léron</span></a>
           <button className="theme-toggle" onClick={toggleTheme} aria-label="Переключить тему">{theme === "light" ? <Moon size={16} /> : <Sun size={16} />}</button>
           <button className="features-menu-toggle" type="button" aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"} aria-expanded={menuOpen} aria-controls="features-navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
@@ -63,7 +63,7 @@ export default function FeaturesPage() {
       <section className="features-team" id="start">
         <div className="team-copy"><span className="section-kicker">НАЧНИ С ДОСКИ</span><h2>Собери всё<br />в одном месте.</h2><p>Создай пространство, а заметки и файлы добавляй по мере работы.</p><a className="primary-button" href="/signup">Создать пространство <ArrowRight size={15} /></a></div>
       </section>
-      <footer className="features-footer"><a className="brand" href="/" aria-label="Luno — главная"><span className="luno-wordmark">luno</span></a><a href="/">На главную <ArrowRight size={14} /></a></footer>
+      <footer className="features-footer"><a className="brand" href="/" aria-label="Léron — главная"><span className="luno-wordmark">léron</span></a><a href="/">На главную <ArrowRight size={14} /></a></footer>
     </main>
   );
 }
