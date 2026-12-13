@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Moon, Sun, Network, Users, PencilLine, Layers3, Share2, GitBranch, Menu, X } from "lucide-react";
+import { ArrowRight, Moon, Sun, Menu, X } from "lucide-react";
 
 const items = [
-  { n: "01", icon: Network, title: "Бесконечный холст", tag: "Пространство без рамок", text: "Свободное пространство, где можно разложить идеи, заметки и материалы так, как удобно именно тебе.", visual: "canvas" },
-  { n: "02", icon: GitBranch, title: "Связи между идеями", tag: "От мысли к системе", text: "Соединяй элементы, выстраивай логику и замечай взаимосвязи, которые раньше терялись в потоке мыслей.", visual: "network" },
-  { n: "03", icon: Users, title: "Работа вместе", tag: "Командный процесс", text: "Обсуждай идеи и собирай общую картину с командой — в одном общем пространстве.", visual: "people" },
-  { n: "04", icon: PencilLine, title: "Мысли и заметки", tag: "Ничего не теряется", text: "Фиксируй важное рядом с контекстом: короткие наблюдения, большие идеи и промежуточные выводы.", visual: "notes" },
-  { n: "05", icon: Layers3, title: "Порядок в хаосе", tag: "Ясность вместо хаоса", text: "Группируй материалы, создавай понятную структуру и превращай разрозненные фрагменты в цельную картину.", visual: "layers" },
-  { n: "06", icon: Share2, title: "Общее пространство", tag: "Общий контекст", text: "Собирай рабочие материалы в одном месте, чтобы команда видела общую картину и двигалась в одном направлении.", visual: "flow" },
+  { title: "Бесконечный холст", text: "Размещай идеи, заметки и материалы свободно — без ограничений готовым шаблоном." },
+  { title: "Связи между идеями", text: "Соединяй элементы прямо на доске и сохраняй ход мысли, даже если проект разрастается." },
+  { title: "Заметки рядом с работой", text: "Фиксируй наблюдения и решения там, где они появились, с исходным контекстом под рукой." },
+  { title: "Файлы в одном месте", text: "Храни материалы проекта рядом с доской и заметками, чтобы не искать их по разным сервисам." },
+  { title: "История изменений", text: "Возвращайся к предыдущим версиям заметки и восстанавливай нужную." },
+  { title: "Папки и избранное", text: "Собирай заметки по темам и закрепляй то, к чему нужно быстро вернуться." },
 ];
 
 export default function FeaturesPage() {
@@ -31,43 +31,39 @@ export default function FeaturesPage() {
     <main className="features-page">
       <header className="topbar features-topbar">
         <div className="brand-group">
-          <a className="brand" href="/"><span className="brand-name">Luno</span><span className="brand-caption">пространство для идей</span></a>
+          <a className="brand" href="/" aria-label="Luno — главная"><span className="luno-wordmark">luno</span></a>
           <button className="theme-toggle" onClick={toggleTheme} aria-label="Переключить тему">{theme === "light" ? <Moon size={16} /> : <Sun size={16} />}</button>
           <button className="features-menu-toggle" type="button" aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"} aria-expanded={menuOpen} aria-controls="features-navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
         <nav id="features-navigation" className={"desktop-nav features-nav" + (menuOpen ? " is-open" : "")} aria-label="Навигация" onClick={() => setMenuOpen(false)}>
-          <a className="active" href="/features">Возможности</a><a href="/features#teams">Для команд</a><a href="mailto:hello@luno.space">Обратная связь</a><a href="/login">Войти</a><a className="nav-cta" href="/signup">Начать бесплатно</a>
+          <a className="active" href="/features">Возможности</a><a href="/features#start">Начать</a><a href="mailto:hello@luno.space">Обратная связь</a><a href="/login">Войти</a><a className="nav-cta" href="/signup">Начать бесплатно</a>
         </nav>
       </header>
 
       <section className="features-intro">
         <div className="features-intro-copy">
-          <span className="features-eyebrow"><i /> ВОЗМОЖНОСТИ LUNO</span>
-          <h1>Всё начинается<br />с <span className="gradient-word">одной идеи.</span></h1>
-          <p>Пространство, в котором мысли обретают форму, связи становятся видимыми, а совместная работа — понятнее.</p>
+          <span className="features-eyebrow">ВОЗМОЖНОСТИ</span>
+          <h1>Всё для проекта</h1>
+          <p>Доска, заметки и файлы — в одном рабочем пространстве.</p>
         </div>
       </section>
 
       <section className="features-overview">
         <div className="features-heading">
-          <div><span className="section-kicker">ОДНО ПРОСТРАНСТВО — МНОГО ВОЗМОЖНОСТЕЙ</span><h2>Работай с идеями<br />по-своему.</h2></div>
-          <p>Не нужно переключаться между десятками инструментов, чтобы увидеть целое. Собирай свой процесс в Luno.</p>
+          <div><span className="section-kicker">ИНСТРУМЕНТЫ</span><h2>Одна доска.<br />Все материалы.</h2></div>
+          <p>Собери материалы и ход работы в одном месте. Начни с доски, а заметки и файлы добавляй по мере необходимости.</p>
         </div>
         <div className="features-grid">
-          {items.map((item) => {
-            const Icon = item.icon;
-            return <article className="feature-card" key={item.n}>
-              <div className="feature-top"><span>{item.n}</span><Icon size={18} strokeWidth={1.5} /></div>
-              <div className="feature-copy"><span>{item.tag}</span><h3>{item.title}</h3><p>{item.text}</p></div>
-            </article>;
-          })}
+          {items.map((item) => <article className="feature-row" key={item.title}>
+            <h3>{item.title}</h3><p>{item.text}</p>
+          </article>)}
         </div>
       </section>
 
-      <section className="features-team" id="teams">
-        <div className="team-copy"><span className="section-kicker">ВМЕСТЕ — ЗНАЧИТ БОЛЬШЕ</span><h2>Общая идея.<br /><span className="gradient-word">Общее движение.</span></h2><p>Когда у команды есть общее пространство, проще делиться контекстом, обсуждать решения и двигаться от замысла к результату.</p><a className="primary-button" href="/signup">Создать пространство <ArrowRight size={15} /></a></div>
+      <section className="features-team" id="start">
+        <div className="team-copy"><span className="section-kicker">НАЧНИ С ДОСКИ</span><h2>Собери всё<br />в одном месте.</h2><p>Создай пространство, а заметки и файлы добавляй по мере работы.</p><a className="primary-button" href="/signup">Создать пространство <ArrowRight size={15} /></a></div>
       </section>
-      <footer className="features-footer"><a className="brand" href="/"><span className="brand-name">Luno</span><span className="brand-caption">пространство для идей</span></a><span>A space for everything</span><a href="/">На главную <ArrowRight size={14} /></a></footer>
+      <footer className="features-footer"><a className="brand" href="/" aria-label="Luno — главная"><span className="luno-wordmark">luno</span></a><a href="/">На главную <ArrowRight size={14} /></a></footer>
     </main>
   );
 }

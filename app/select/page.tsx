@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 
@@ -40,7 +40,7 @@ export default function SelectPage() {
   return (
     <main className="select-page">
       <header className="select-header">
-        <Link className="select-brand" href="/" aria-label="Luno — главная">Luno</Link>
+        <Link className="select-brand luno-wordmark" href="/" aria-label="Luno — главная">luno</Link>
         <span className="select-header-caption">пространство для идей</span>
         <Link className="select-back" href="/">
           <ArrowLeft size={16} strokeWidth={1.7} />
@@ -49,50 +49,23 @@ export default function SelectPage() {
       </header>
 
       <section className="select-content" aria-label="Выбор раздела">
-        <div className="select-cards">
-          <Link className="select-card select-card-board" href="/board">
-            <div className="select-card-visual select-board-visual" aria-hidden="true">
-              <div className="select-board-grid" />
-              <div className="select-board-line select-board-line-one" />
-              <div className="select-board-line select-board-line-two" />
-              <div className="select-board-note select-board-note-one">Идеи</div>
-              <div className="select-board-note select-board-note-two">Планы</div>
-              <div className="select-board-note select-board-note-three" />
-            </div>
-            <div className="select-card-label">
-              <span>Пространство</span>
-              <ArrowUpRight size={22} strokeWidth={1.5} />
-            </div>
-          </Link>
-
-          <Link className="select-card select-card-files" href="/files">
-            <div className="select-card-visual select-files-visual" aria-hidden="true">
-              <div className="select-files-sheet select-files-sheet-back" />
-              <div className="select-files-sheet select-files-sheet-front"><span /><span /><span /><i /></div>
-              <div className="select-files-mark" />
-            </div>
-            <div className="select-card-label">
-              <span>Файлы</span>
-              <ArrowUpRight size={22} strokeWidth={1.5} />
-            </div>
-          </Link>
-
-          <Link className="select-card select-card-notes" href="/notes">
-            <div className="select-card-visual select-notes-visual" aria-hidden="true">
-              <div className="select-paper select-paper-back" />
-              <div className="select-paper select-paper-front">
-                <span />
-                <span />
-                <span />
-                <i />
-              </div>
-              <div className="select-paper-tab" />
-            </div>
-            <div className="select-card-label">
-              <span>Заметки</span>
-              <ArrowUpRight size={22} strokeWidth={1.5} />
-            </div>
-          </Link>
+        <div className="select-main">
+          <div className="select-intro">
+            <span className="section-kicker">РАБОЧЕЕ ПРОСТРАНСТВО</span>
+            <h1>Куда продолжим?</h1>
+            <p>Выбери раздел. Все они работают с одним аккаунтом.</p>
+          </div>
+          <div className="select-destinations">
+            <Link className="select-destination" href="/board">
+              <span className="select-destination-copy"><strong>Доска</strong><small>Свободный холст для идей и планов</small></span><ArrowRight size={19} />
+            </Link>
+            <Link className="select-destination" href="/files">
+              <span className="select-destination-copy"><strong>Файлы</strong><small>Материалы и документы проекта</small></span><ArrowRight size={19} />
+            </Link>
+            <Link className="select-destination" href="/notes">
+              <span className="select-destination-copy"><strong>Заметки</strong><small>Текстовые записи и быстрые мысли</small></span><ArrowRight size={19} />
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -513,3 +513,59 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
  .trust-group[aria-hidden="true"]{display:none}
  .canvas-attribution{right:auto;left:18px;text-align:left}
 }
+
+/* A typographic wordmark replaces the generic moon glyph. */
+.luno-wordmark{
+  display:inline-block;
+  color:var(--text);
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:26px;
+  font-weight:500;
+  letter-spacing:-.095em;
+  line-height:.9;
+  text-decoration:none;
+}
+.brand:has(.luno-wordmark){align-items:center}
+.select-brand.luno-wordmark{font-size:27px}
+.auth-brand .luno-wordmark{font-size:27px}
+
+/* Features: editorial list with direct product language, no badges or counters. */
+.features-eyebrow{display:block;color:var(--subtle);font-size:10px;font-weight:600;letter-spacing:1.35px}
+.features-eyebrow i{display:none}
+.features-intro h1,.team-copy h2{color:var(--text)}
+.features-intro h1,.features-heading h2,.team-copy h2,.select-intro h1,.files-title-row h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.055em}
+.features-intro h1 .gradient-word,.team-copy h2 .gradient-word{color:var(--text)}
+.features-heading .section-kicker,.team-copy .section-kicker{color:var(--subtle)}
+.features-grid{display:block;border-top:1px solid var(--line)}
+.feature-row{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);align-items:baseline;gap:40px;padding:24px 4px 27px;border-bottom:1px solid var(--line)}
+.feature-row h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,2vw,25px);font-weight:500;letter-spacing:-.045em}
+.feature-row p{max-width:560px;margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+.features-team{background:var(--surface)}
+.features-team .primary-button{background:var(--text);color:var(--page)}
+.features-footer{justify-content:space-between}
+.features-footer>span{display:none}
+@media(max-width:760px){
+  .feature-row{grid-template-columns:1fr;gap:8px;padding:20px 0 22px}
+  .feature-row h3{font-size:20px}
+  .feature-row p{font-size:13px}
+}
+
+/* Workspace chooser: plain destinations with room to breathe. */
+.select-main{width:min(100%,760px);margin:auto 0}
+.select-content{justify-content:flex-start;align-items:center}
+.select-intro{margin-bottom:52px}
+.select-intro .section-kicker{display:block;margin-bottom:16px}
+.select-intro h1{margin:0;font-size:clamp(40px,6vw,66px);font-weight:600;letter-spacing:-.065em;line-height:1.02}
+.select-intro p{margin:18px 0 0;color:var(--muted);font-size:15px;line-height:1.6}
+.select-destinations{border-top:1px solid var(--line)}
+.select-destination{min-height:91px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 5px;border-bottom:1px solid var(--line);color:var(--text);transition:padding .18s ease,color .18s ease}
+.select-destination:hover{padding-inline:13px;color:var(--accent-strong)}
+.select-destination>svg{flex:0 0 auto;color:var(--subtle);transition:transform .18s ease,color .18s ease}
+.select-destination:hover>svg{transform:translateX(4px);color:var(--accent-strong)}
+.select-destination-copy{display:grid;gap:5px}
+.select-destination-copy strong{font-size:20px;font-weight:550;letter-spacing:-.04em}
+.select-destination-copy strong{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.035em}
+.files-title-row h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.055em}
+.select-destination-copy small{color:var(--muted);font-size:13px}
+.select-footer{min-height:76px}
+@media(max-width:760px){.select-main{margin:auto 0}.select-content{padding-block:52px}.select-intro{margin-bottom:36px}.select-intro h1{font-size:42px}.select-destination{min-height:84px}.select-destination-copy strong{font-size:19px}}
