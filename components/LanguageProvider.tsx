@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type Locale = "ru" | "en";
 const LanguageContext = createContext<{ locale: Locale; toggle: () => void }>({ locale: "ru", toggle: () => {} });
@@ -210,6 +211,7 @@ function translateTree(root: Node, locale: Locale) {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [locale, setLocale] = useState<Locale>("ru");
   useEffect(() => {
     const saved = window.localStorage.getItem("luno-language");
@@ -240,7 +242,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => ({ locale, toggle }), [locale, toggle]);
   return <LanguageContext.Provider value={value}>
     {children}
-    {window.location.pathname !== "/" && <button className="language-toggle" type="button" onClick={toggle} aria-label={locale === "ru" ? "Switch to English" : "Переключить на русский"}>{locale === "ru" ? "EN" : "RU"}</button>}
+    {pathname !== "/" && <button className="language-toggle" type="button" onClick={toggle} aria-label={locale === "ru" ? "Switch to English" : "Переключить на русский"}>{locale === "ru" ? "EN" : "RU"}</button>}
   </LanguageContext.Provider>;
 }
 
