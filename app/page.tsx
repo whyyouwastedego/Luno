@@ -133,7 +133,8 @@ export default function Home() {
       <section className="lnk-hero">
         <div className="lnk-hero-content">
           <span className="lnk-overline">{t.overline}</span>
-          <h1>{t.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
+          <h1>{t.title.split("
+").map((line) => <span key={line}>{line}</span>)}</h1>
           <p>{t.intro}</p>
           <Link className="lnk-button" href="/signup">{t.explore}<ArrowUpRight size={16} /></Link>
         </div>
@@ -155,7 +156,8 @@ export default function Home() {
         <div><h2>{t.aboutTitle}</h2><p>{t.aboutText}</p></div>
       </section>
 
-      <Wave />\n      <section className="lnk-tools" id="features">
+      <Wave />
+      <section className="lnk-tools" id="features">
         <div className="lnk-section-head">
           <span className="lnk-label">{t.toolsLabel}</span>
           <h2>{t.toolsTitle}</h2>
@@ -167,12 +169,22 @@ export default function Home() {
         </div>
       </section>
 
-      <Wave />\n      <section className="lnk-canvas">
+      <Wave />
+      <section className="lnk-canvas">
         <span className="lnk-label">{t.canvasLabel}</span>
         <div className="lnk-canvas-copy"><h2>{t.canvasTitle}</h2><p>{t.canvasSectionText}</p><div className="lnk-canvas-foot"><span>{t.powered}</span><span>{t.home}</span></div></div>
       </section>
 
-      <section className="lnk-principles">\n        <div className="lnk-principles-heading"><span className="lnk-label">{t.principlesLabel}</span><h2>{t.principlesTitle}</h2></div>\n        <div className="lnk-principles-list">\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.simple}</h3><p>{t.simpleText}</p></div></article>\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.connected}</h3><p>{t.connectedText}</p></div></article>\n          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.freedom}</h3><p>{t.freedomText}</p></div></article>\n        </div>\n      </section>\n      <Wave />\n      <section className="lnk-closing">
+      <section className="lnk-principles">
+        <div className="lnk-principles-heading"><span className="lnk-label">{t.principlesLabel}</span><h2>{t.principlesTitle}</h2></div>
+        <div className="lnk-principles-list">
+          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.simple}</h3><p>{t.simpleText}</p></div></article>
+          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.connected}</h3><p>{t.connectedText}</p></div></article>
+          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.freedom}</h3><p>{t.freedomText}</p></div></article>
+        </div>
+      </section>
+      <Wave />
+      <section className="lnk-closing">
         <span className="lnk-label">lnk</span>
         <h2>{t.ctaTitle}</h2>
         <p>{t.ctaText}</p>
