@@ -8,7 +8,7 @@ const LanguageContext = createContext<{ locale: Locale; toggle: () => void }>({ 
 
 const translations: Record<string, string> = {
   "пространство для идей": "a space for ideas",
-  "Возможности": "Features", "О Luno": "About Luno", "Обратная связь": "Contact",
+  "Возможности": "Features", "О lnk": "About lnk", "Обратная связь": "Contact",
   "Войти": "Log in", "Начать бесплатно": "Get started",
   "Думай шире": "Think bigger", "Создавай": "Create", "вместе": "together",
   "Идеи становятся яснее, когда их можно увидеть.": "Ideas become clearer when you can see them.",
@@ -21,7 +21,7 @@ const translations: Record<string, string> = {
   "Пространство, в котором мысли обретают форму, связи становятся видимыми, а совместная работа — понятнее.": "A space where thoughts take shape, connections become visible and collaboration feels clearer.",
   "ОДНО ПРОСТРАНСТВО — МНОГО ВОЗМОЖНОСТЕЙ": "ONE SPACE — MANY POSSIBILITIES",
   "Работай с идеями": "Work with ideas", "по-своему.": "your way.",
-  "Не нужно переключаться между десятками инструментов, чтобы увидеть целое. Собирай свой процесс в Luno.": "No need to switch between dozens of tools to see the whole picture. Build your workflow in Luno.",
+  "Не нужно переключаться между десятками инструментов, чтобы увидеть целое. Собирай свой процесс в lnk.": "No need to switch between dozens of tools to see the whole picture. Build your workflow in lnk.",
   "Бесконечный холст": "Infinite canvas", "Пространство без рамок": "Room to think",
   "Свободное пространство, где можно разложить идеи, заметки и материалы так, как удобно именно тебе.": "An open space to arrange ideas, notes and materials in the way that works for you.",
   "Связи между идеями": "Connections between ideas", "От мысли к системе": "From thought to system",
@@ -50,9 +50,9 @@ const translations: Record<string, string> = {
   "Продолжай с того места, где остановился.": "Pick up where you left off.",
   "Придумайте пароль": "Create a password", "Пароль": "Password", "Email": "Email",
   "Мы отправили письмо со ссылкой для подтверждения на вашу почту.": "We've sent an email with a confirmation link.",
-  "Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты сможешь выбрать раздел Luno.": "Open the email and follow the link to confirm your account. Then you can choose a Luno workspace.",
+  "Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты сможешь выбрать раздел lnk.": "Open the email and follow the link to confirm your account. Then you can choose a lnk workspace.",
   "Вернуться к регистрации": "Back to sign up", "Открыть доску": "Open board",
-  "Впервые в Luno? Создать аккаунт": "New to Luno? Create an account",
+  "Впервые в lnk? Создать аккаунт": "New to lnk? Create an account",
   "Просто идеи. Одно пространство.": "Just ideas. One space.",
   "ВОЗМОЖНОСТИ LUNO": "WHAT LUNO OFFERS",
   "Для команд": "For teams", "A space for everything": "A space for everything",
@@ -65,12 +65,12 @@ const translations: Record<string, string> = {
   "Содержимое доступно только после ввода пароля.": "Content is available after entering the password.",
   "Открыть заметку": "Unlock note", "Заметка открыта. Сохрани изменения, чтобы обновить шифротекст.": "Note unlocked. Save your changes to update the encrypted content.",
   "Твои заметки": "Your notes", "Записывай мысли, планы и всё, к чему захочешь вернуться.": "Write down thoughts, plans and anything you want to come back to.",
-  "Создать заметку": "Create a note", "Проверяем вход в Luno…": "Checking your Luno session…",
+  "Создать заметку": "Create a note", "Проверяем вход в lnk…": "Checking your lnk session…",
   "Выйти": "Log out",
   "Переключить тему": "Toggle theme", "Включить тёмную тему": "Enable dark theme", "Включить светлую тему": "Enable light theme",
   "Откройте заметку паролем перед сохранением.": "Unlock the note with its password before saving.",
   "Не удалось выполнить запрос. Попробуйте ещё раз.": "The request failed. Please try again.",
-  "Создавай вместе": "Create together", "Возможности Luno": "Luno features",
+  "Создавай вместе": "Create together", "Возможности lnk": "lnk features",
   "ВОЗМОЖНОСТИ": "FEATURES", "Всё для проекта": "Everything for your project",
   "Доска, заметки и файлы — в одном рабочем пространстве.": "Boards, notes and files in one workspace.",
   "ИНСТРУМЕНТЫ": "TOOLS", "Одна доска.": "One board.", "Все материалы.": "All your materials.",
@@ -99,7 +99,7 @@ const translations: Record<string, string> = {
   "Название холста": "Board name", "Отменить переименование": "Cancel rename", "Сохранить название": "Save name",
   "Переименовать холст": "Rename board", "Перейти к выбранной области доски": "Go to the selected area of the board",
   "Ошибка сохранения": "Save failed", "Сохранено": "Saved", "Сохраняем…": "Saving…", "Повторить": "Retry",
-  "Рабочее пространство Luno": "Luno workspace", "Сменить тему": "Toggle theme",
+  "Рабочее пространство lnk": "lnk workspace", "Сменить тему": "Toggle theme",
   "В базе Supabase не найдена таблица user_boards. Открой Supabase → SQL Editor, выполни файл supabase/migrations/20261212110000_user_boards.sql из репозитория и обнови страницу. Данные доски не изменены.": "The user_boards table was not found in Supabase. Open Supabase → SQL Editor, run supabase/migrations/20261212110000_user_boards.sql from the repository, then refresh. Board data was not changed.",
   "Не удалось открыть доску. Проверь подключение к Supabase и авторизацию, затем обнови страницу. Данные не изменены.": "Could not open the board. Check your Supabase connection and sign-in, then refresh. No data was changed.",
   "Не удалось перенести локальную доску в облако. Локальная копия не удалена. Обнови страницу после восстановления соединения.": "Could not move the local board to the cloud. The local copy is still intact. Refresh after your connection is restored.",
@@ -138,8 +138,8 @@ const translations: Record<string, string> = {
   "Подожди…": "Please wait…", "Подходящих заметок нет": "No matching notes",
   "Переместить заметку в корзину?": "Move this note to trash?", "Переместить в корзину": "Move to trash",
   "Файловый раздел ещё не настроен в базе данных. Примени миграцию supabase/migrations/20261212080000_note_attachments.sql в Supabase и обнови страницу.": "The file library is not set up in the database. Apply supabase/migrations/20261212080000_note_attachments.sql in Supabase, then refresh.",
-  "Luno — главная": "Luno — home", "Файл": "File", "файл": "file", "файлов": "files",
-  "Файлы Luno": "Luno files", "Импорт…": "Importing…", "Фильтр заметок": "Filter notes",
+  "lnk — главная": "lnk — home", "Файл": "File", "файл": "file", "файлов": "files",
+  "Файлы lnk": "lnk files", "Импорт…": "Importing…", "Фильтр заметок": "Filter notes",
   "Экспортировать": "Export", "Удалить": "Delete", "Удалить вложение": "Remove attachment",
   "Сначала сохраните заметку": "Save the note first",
   "Сначала создай обычную заметку": "Create a regular note first", "Зашифрованная версия": "Encrypted version", "Предыдущих версий пока нет.": "There are no previous versions yet.",
@@ -176,7 +176,7 @@ const translations: Record<string, string> = {
   "Не удалось зашифровать заметку.": "Could not encrypt the note.", "Успешно импортировано заметок: ": "Successfully imported notes: ",
   "Импортировано: ": "Imported: ", ". Не удалось импортировать: ": ". Could not import: ", "ошибка импорта": "import error",
   "Формат не поддерживается. Используй MD, TXT, HTML или JSON.": "This format is not supported. Use MD, TXT, HTML or JSON.",
-  "JSON не распознан как экспорт заметки Luno.": "This JSON file is not a Luno note export.",
+  "JSON не распознан как экспорт заметки lnk.": "This JSON file is not a lnk note export.",
   "Удалить заметку и вложения навсегда?": "Permanently delete this note and its attachments?",
   "Заметка изменялась в другом окне. Обнови страницу и повтори действие.": "This note was changed in another window. Refresh and try again.",
   "Заметка изменилась в другом окне. Обнови страницу и повтори действие.": "This note was changed in another window. Refresh and try again.",
@@ -214,7 +214,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [locale, setLocale] = useState<Locale>("ru");
   useEffect(() => {
-    const saved = window.localStorage.getItem("luno-language");
+    const legacyLanguage = window.localStorage.getItem("luno-language");
+    const saved = window.localStorage.getItem("lnk-language") ?? legacyLanguage;
+    if (legacyLanguage) window.localStorage.removeItem("luno-language");
+    if (saved) window.localStorage.setItem("lnk-language", saved);
     const initial: Locale = saved === "en" ? "en" : "ru";
     setLocale(initial);
     document.documentElement.lang = initial;
@@ -235,7 +238,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     setLocale((current) => {
       const next = current === "ru" ? "en" : "ru";
-      window.localStorage.setItem("luno-language", next);
+      window.localStorage.setItem("lnk-language", next);
       return next;
     });
   }, []);
