@@ -16,7 +16,9 @@ export default function FeaturesPage() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
-    const saved = window.localStorage.getItem("lnk-theme") ?? window.localStorage.getItem("luno-theme");
+    const legacyTheme = window.localStorage.getItem("luno-theme");
+    const saved = window.localStorage.getItem("lnk-theme") ?? legacyTheme;
+    if (legacyTheme) window.localStorage.removeItem("luno-theme");
     const initial = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
@@ -26,7 +28,7 @@ export default function FeaturesPage() {
     setTheme(next);
     document.documentElement.dataset.theme = next;
     window.localStorage.setItem("lnk-theme", next);
-    window.localStorage.removeItem("luno-theme");
+    window.localStorage.removeItem("lnk-theme");
   }
   return (
     <main className="features-page">
