@@ -11,7 +11,8 @@ export default function SelectPage() {
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("luno-theme");
+    const saved = window.localStorage.getItem("lnk-theme") ?? window.localStorage.getItem("luno-theme");
+    if (saved) { window.localStorage.setItem("lnk-theme", saved); window.localStorage.removeItem("luno-theme"); }
     document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
 
     const supabase = getSupabaseBrowserClient();
@@ -40,7 +41,7 @@ export default function SelectPage() {
   return (
     <main className="select-page">
       <header className="select-header">
-        <Link className="select-brand luno-wordmark" href="/" aria-label="Luno — главная">luno</Link>
+        <Link className="select-brand lnk-wordmark" href="/" aria-label="lnk — главная">lnk</Link>
         <span className="select-header-caption">пространство для идей</span>
         <Link className="select-back" href="/">
           <ArrowLeft size={16} strokeWidth={1.7} />
