@@ -54,7 +54,7 @@ const translations: Record<string, string> = {
   "Вернуться к регистрации": "Back to sign up", "Открыть доску": "Open board",
   "Впервые в lnk? Создать аккаунт": "New to lnk? Create an account",
   "Просто идеи. Одно пространство.": "Just ideas. One space.",
-  "ВОЗМОЖНОСТИ LUNO": "WHAT LUNO OFFERS",
+  "ВОЗМОЖНОСТИ LNK": "WHAT LNK OFFERS",
   "Для команд": "For teams", "A space for everything": "A space for everything",
   "Canvas powered by Excalidraw": "Canvas powered by Excalidraw",
   "Загрузка": "Loading",
