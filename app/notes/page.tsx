@@ -217,7 +217,7 @@ export default function NotesPage() {
     const legacyTheme = window.localStorage.getItem("luno-theme");
     const saved = window.localStorage.getItem("lnk-theme") ?? legacyTheme;
     if (legacyTheme) window.localStorage.removeItem("luno-theme");
-    if (saved) window.localStorage.setItem("lnk-theme", saved);
+    if (saved) { try { window.localStorage.setItem("lnk-theme", saved); } catch (error) { console.warn("Could not migrate theme preference:", error); } }
     const initialTheme = saved === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = initialTheme;
     setTheme(initialTheme);
@@ -791,7 +791,7 @@ export default function NotesPage() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("lnk-theme", next);
+    try { window.localStorage.setItem("lnk-theme", next); } catch (error) { console.warn("Could not save theme preference:", error); }
     window.localStorage.removeItem("luno-theme");
   }
   function createInternalLink() {
