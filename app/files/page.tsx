@@ -268,7 +268,7 @@ export default function FilesPage() {
     <main className="files-page">
       <header className="files-header">
         <Link className="files-back" href="/select"><ArrowLeft size={16} /> Разделы</Link>
-        <span className="files-header-caption">Файлы Luno</span>
+        <span className="files-header-caption">Файлы lnk</span>
       </header>
       <section className="files-content">
         <div className="files-title-row">
@@ -336,7 +336,7 @@ export default function FilesPage() {
           </div>
         )}
       </section>
-      <footer className="files-footer"><Link href="/notes">Заметки</Link><span /> <Link href="/">Luno</Link></footer>
+      <footer className="files-footer"><Link href="/notes">Заметки</Link><span /> <Link href="/">lnk</Link></footer>
     </main>
   );
 }
