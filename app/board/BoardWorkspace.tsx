@@ -12,11 +12,13 @@ import "./board.css";
 
 const CanvasEditor = dynamic(
   () => import("luno-canvas").then((module) => module.Excalidraw),
-  { ssr: false, loading: () => <div className="luno-board-loading">Открываем пространство…</div> },
+  { ssr: false, loading: () => <div className="lnk-board-loading">Открываем пространство…</div> },
 );
 
-const STORAGE_KEY = "luno-board-scene";
-const BOARD_NAME_KEY = "luno-board-name";
+const STORAGE_KEY = "lnk-board-scene";
+const LEGACY_STORAGE_KEY = "luno-board-scene";
+const BOARD_NAME_KEY = "lnk-board-name";
+const LEGACY_BOARD_NAME_KEY = "luno-board-name";
 const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#f6f5f0", gridSize: 20 }, files: {} };
 
 function validateBoardEmbed(value: string) {
@@ -90,9 +92,9 @@ function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appSt
   }
 
   return (
-    <div className={"luno-minimap" + (isMobile ? " is-mobile" : "")} onPointerDown={(event) => event.stopPropagation()}>
+    <div className={"lnk-minimap" + (isMobile ? " is-mobile" : "")} onPointerDown={(event) => event.stopPropagation()}>
       <button
-        className="luno-minimap__trigger"
+        className="lnk-minimap__trigger"
         type="button"
         aria-label="Мини-карта доски"
         aria-expanded={open}
@@ -102,10 +104,10 @@ function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appSt
         <Map size={16} /><span>Карта</span>
       </button>
       {open && (
-        <div className="luno-minimap__panel">
-          <div className="luno-minimap__heading"><strong>Мини-карта</strong><span>Нажми, чтобы перейти</span></div>
+        <div className="lnk-minimap__panel">
+          <div className="lnk-minimap__heading"><strong>Мини-карта</strong><span>Нажми, чтобы перейти</span></div>
           <svg
-            className="luno-minimap__svg"
+            className="lnk-minimap__svg"
             viewBox={viewMinX + " " + viewMinY + " " + viewWidth + " " + viewHeight}
             role="button"
             tabIndex={0}
@@ -135,7 +137,7 @@ function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appSt
                 : <rect key={element.id} x={x} y={y} width={width} height={height} rx={element.type === "frame" ? 2 : 1} fill={fill} fillOpacity={fillOpacity} stroke={stroke} strokeOpacity={strokeOpacity} strokeWidth={1} vectorEffect="non-scaling-stroke" />;
             })}
             <rect
-              className="luno-minimap__viewport"
+              className="lnk-minimap__viewport"
               x={viewport.x}
               y={viewport.y}
               width={viewport.width}
@@ -143,7 +145,7 @@ function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appSt
               vectorEffect="non-scaling-stroke"
             />
           </svg>
-          {elements.length === 0 && <span className="luno-minimap__empty">Добавь фигуру, чтобы увидеть её здесь</span>}
+          {elements.length === 0 && <span className="lnk-minimap__empty">Добавь фигуру, чтобы увидеть её здесь</span>}
         </div>
       )}
     </div>
@@ -201,7 +203,16 @@ export default function BoardWorkspace() {
   }, []);
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("luno-theme") === "dark" ? "dark" : "light";
+    for (const [currentKey, legacyKey] of [[STORAGE_KEY, LEGACY_STORAGE_KEY], [BOARD_NAME_KEY, LEGACY_BOARD_NAME_KEY]]) {
+      const currentValue = window.localStorage.getItem(currentKey);
+      const legacyValue = window.localStorage.getItem(legacyKey);
+      if (!currentValue && legacyValue) window.localStorage.setItem(currentKey, legacyValue);
+      if (legacyValue) window.localStorage.removeItem(legacyKey);
+    }
+    const legacyTheme = window.localStorage.getItem("luno-theme");
+    const savedTheme = (window.localStorage.getItem("lnk-theme") ?? legacyTheme) === "dark" ? "dark" : "light";
+    if (legacyTheme) window.localStorage.removeItem("luno-theme");
+    window.localStorage.setItem("lnk-theme", savedTheme);
     setTheme(savedTheme);
     document.documentElement.dataset.theme = savedTheme;
 
@@ -285,7 +296,7 @@ export default function BoardWorkspace() {
         setAuthorized(true);
         setReady(true);
       } catch (error) {
-        console.error("Luno board initialization failed:", error);
+        console.error("lnk board initialization failed:", error);
         const failure = error && typeof error === "object" ? error as {
           message?: string; code?: string; details?: string; hint?: string;
         } : null;
@@ -298,7 +309,7 @@ export default function BoardWorkspace() {
         ].filter(Boolean).join(" ");
         const missingBoardSetup = /user_boards|PGRST205|schema cache|42P01|does not exist|could not find the table/i.test(detail);
         const requestTimedOut = /AbortError|operation was aborted|request was aborted|timeout/i.test(detail);
-        console.error("Luno board load diagnostic:", { code: failure?.code, message: failure?.message, details: failure?.details, hint: failure?.hint });
+        console.error("lnk board load diagnostic:", { code: failure?.code, message: failure?.message, details: failure?.details, hint: failure?.hint });
         if (active) {
           setLoadError(missingBoardSetup
             ? "В базе Supabase не найдена таблица user_boards. Открой Supabase → SQL Editor, выполни файл supabase/migrations/20261212110000_user_boards.sql из репозитория и обнови страницу. Данные доски не изменены."
@@ -341,7 +352,7 @@ export default function BoardWorkspace() {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
         window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
       } catch (error) {
-        console.warn("Luno local recovery copy could not be updated:", error);
+        console.warn("lnk local recovery copy could not be updated:", error);
       }
     }, 250);
 
@@ -354,12 +365,12 @@ export default function BoardWorkspace() {
   }, [persistBoard]);
 
   useEffect(() => {
-    const root = document.querySelector(".luno-board-canvas");
+    const root = document.querySelector(".lnk-board-canvas");
     if (!root) return;
 
     const installCardTool = () => {
       const toolbar = root.querySelector(".App-toolbar");
-      if (!toolbar || toolbar.querySelector(".luno-board-toolbar-card")) return;
+      if (!toolbar || toolbar.querySelector(".lnk-board-toolbar-card")) return;
       const firstTool = toolbar.querySelector(".ToolIcon");
       if (!firstTool) return;
 
@@ -378,7 +389,7 @@ export default function BoardWorkspace() {
 
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "ToolIcon luno-board-toolbar-card";
+      button.className = "ToolIcon lnk-board-toolbar-card";
       button.setAttribute("aria-label", "Добавить карточку");
       button.setAttribute("title", "Добавить карточку");
       button.innerHTML = '<span class="ToolIcon__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg></span>';
@@ -436,7 +447,7 @@ export default function BoardWorkspace() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("luno-theme", next);
+    window.localStorage.setItem("lnk-theme", next);
   }
 
   async function addBoardCard() {
@@ -478,58 +489,58 @@ export default function BoardWorkspace() {
       ]);
       api.updateScene({ elements: [...api.getSceneElements(), ...card] });
     } catch (error) {
-      console.error("Luno board card could not be added:", error);
+      console.error("lnk board card could not be added:", error);
     }
   }
 
 
   if (loadError) {
-    return <main className="luno-board-page"><div className="luno-board-loading" role="alert">{loadError}</div></main>;
+    return <main className="lnk-board-page"><div className="lnk-board-loading" role="alert">{loadError}</div></main>;
   }
   if (!authorized) {
-    return <main className="luno-board-page"><div className="luno-board-loading"><LoaderCircle className="auth-spinner" size={18} /> Проверяем вход в Luno…</div></main>;
+    return <main className="lnk-board-page"><div className="lnk-board-loading"><LoaderCircle className="auth-spinner" size={18} /> Проверяем вход в lnk…</div></main>;
   }
 
   return (
-    <main className="luno-board-page">
-      <header className="luno-board-header">
-        <div className="luno-board-brand-area">
-          <Link className="luno-board-brand luno-wordmark" href="/select" aria-label="К выбору раздела">luno</Link>
-          <span className="luno-board-divider" aria-hidden="true" />
-          <div className="luno-board-title">
+    <main className="lnk-board-page">
+      <header className="lnk-board-header">
+        <div className="lnk-board-brand-area">
+          <Link className="lnk-board-brand lnk-wordmark" href="/select" aria-label="К выбору раздела">luno</Link>
+          <span className="lnk-board-divider" aria-hidden="true" />
+          <div className="lnk-board-title">
             {editingName ? (
-              <form className="luno-board-name-form" onSubmit={(event) => { event.preventDefault(); void commitBoardName(); }}>
+              <form className="lnk-board-name-form" onSubmit={(event) => { event.preventDefault(); void commitBoardName(); }}>
                 <input aria-label="Название холста" autoFocus maxLength={60} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} />
                 <button type="submit" aria-label="Сохранить название"><Check size={14} /></button>
                 <button type="button" aria-label="Отменить переименование" onClick={() => { setNameDraft(boardName); setEditingName(false); }}><X size={14} /></button>
               </form>
             ) : (
-              <button className="luno-board-name-edit" type="button" onClick={() => { setNameDraft(boardName); setEditingName(true); }} title="Переименовать холст">
+              <button className="lnk-board-name-edit" type="button" onClick={() => { setNameDraft(boardName); setEditingName(true); }} title="Переименовать холст">
                 <strong>{boardName}</strong><Pencil size={12} />
               </button>
             )}
             <small>Бесконечный холст</small>
           </div>
         </div>
-        <div className="luno-board-controls">
-          <span className={"luno-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
-          {syncState === "error" && <button className="luno-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
-          <button className="luno-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
+        <div className="lnk-board-controls">
+          <span className={"lnk-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
+          {syncState === "error" && <button className="lnk-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
+          <button className="lnk-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
             {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
-          <button className="luno-board-back luno-board-logout" onClick={async () => {
+          <button className="lnk-board-back lnk-board-logout" onClick={async () => {
             await getSupabaseBrowserClient()?.auth.signOut();
             router.replace("/login");
           }}>Выйти</button>
-          <Link className="luno-board-back luno-board-home" href="/select"><ArrowLeft size={14} /> Назад</Link>
+          <Link className="lnk-board-back lnk-board-home" href="/select"><ArrowLeft size={14} /> Назад</Link>
         </div>
       </header>
-      <section className="luno-board-canvas" aria-label="Рабочее пространство Luno">
+      <section className="lnk-board-canvas" aria-label="Рабочее пространство lnk">
         {ready && <CanvasEditor
           initialData={initialData}
           onChange={handleChange}
           theme={theme}
-          name="Luno"
+          name="lnk"
           langCode={locale === "en" ? "en-US" : "ru-RU"}
           validateEmbeddable={validateBoardEmbed}
           excalidrawAPI={(api: any) => { excalidrawApiRef.current = api; }}
