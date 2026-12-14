@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import "./homepage.css";
 
 type Theme = "light" | "dark";
@@ -14,7 +14,7 @@ const copy = {
     overline: "ПРОСТРАНСТВО ДЛЯ ТВОИХ ИДЕЙ",
     title: "Всё важное.\nВ одном месте.",
     intro: "Заметки, файлы и свободный холст. Собери свой рабочий процесс в одном пространстве.",
-    explore: "Попробовать lnk", scroll: "ЛИСТАЙ ВНИЗ",
+    explore: "Попробовать lnk",
     projects: "С НАМИ РАБОТАЮТ",
     aboutLabel: "О lnk",
     aboutTitle: "Место, где идеи обретают форму.",
@@ -35,7 +35,7 @@ const copy = {
     overline: "A SPACE FOR YOUR IDEAS",
     title: "Everything that matters.\nIn one place.",
     intro: "Notes, files and an open canvas. Bring your workflow together in one space.",
-    explore: "Try lnk", scroll: "SCROLL DOWN",
+    explore: "Try lnk",
     projects: "WORKING WITH",
     aboutLabel: "ABOUT lnk",
     aboutTitle: "A place where ideas take shape.",
@@ -57,7 +57,11 @@ const partners = ["6-7 corp", "LOXA AI", "Wikiteku", "LOXA RPG", "TheDoubles"];
 
 function Wave() {
   return <svg className="lnk-wave" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 94 C180 94 230 42 390 54 C550 66 600 128 770 112 C940 96 1010 32 1170 48 C1300 60 1360 92 1440 78" />
+    <path className="lnk-wave-line lnk-wave-line-main" d="M0 94 C180 94 230 42 390 54 C550 66 600 128 770 112 C940 96 1010 32 1170 48 C1300 60 1360 92 1440 78" />
+    <path className="lnk-wave-line lnk-wave-line-secondary" d="M0 112 C180 112 245 68 395 76 C555 84 625 139 785 128 C955 116 1020 58 1175 65 C1310 72 1370 108 1440 96" />
+    <path className="lnk-wave-line lnk-wave-line-fine" d="M0 76 C160 76 245 24 390 36 C545 48 610 106 765 94 C930 82 1005 18 1165 32 C1300 44 1360 74 1440 62" />
+    <circle cx="770" cy="112" r="2.5" />
+    <circle cx="1170" cy="48" r="2" />
   </svg>;
 }
 
@@ -149,7 +153,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="lnk-about" id="about">
+      <section className="lnk-about" id="about" data-reveal>
         <span className="lnk-label">{t.aboutLabel}</span>
         <div><h2>{t.aboutTitle}</h2><p>{t.aboutText}</p></div>
       </section>
@@ -168,12 +172,12 @@ export default function Home() {
       </section>
 
       <Wave />
-      <section className="lnk-canvas">
+      <section className="lnk-canvas" data-reveal>
         <span className="lnk-label">{t.canvasLabel}</span>
         <div className="lnk-canvas-copy"><h2>{t.canvasTitle}</h2><p>{t.canvasSectionText}</p><div className="lnk-canvas-foot"><span>{t.powered}</span><span>{t.home}</span></div></div>
       </section>
 
-      <section className="lnk-principles">
+      <section className="lnk-principles" data-reveal>
         <div className="lnk-principles-heading"><span className="lnk-label">{t.principlesLabel}</span><h2>{t.principlesTitle}</h2></div>
         <div className="lnk-principles-list">
           <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.simple}</h3><p>{t.simpleText}</p></div></article>
@@ -182,7 +186,7 @@ export default function Home() {
         </div>
       </section>
       <Wave />
-      <section className="lnk-closing">
+      <section className="lnk-closing" data-reveal>
         <span className="lnk-label">lnk</span>
         <h2>{t.ctaTitle}</h2>
         <p>{t.ctaText}</p>
