@@ -118,14 +118,14 @@ export default function Home() {
   function changeTheme(value: Theme) {
     setTheme(value);
     document.documentElement.dataset.theme = value;
-    localStorage.setItem("lnk-theme", value);
+    try { localStorage.setItem("lnk-theme", value); } catch (error) { console.warn("Could not save theme preference:", error); }
     localStorage.removeItem("luno-theme");
   }
 
   function changeLocale(value: Locale) {
     setLocale(value);
     document.documentElement.lang = value;
-    localStorage.setItem("lnk-locale", value);
+    try { localStorage.setItem("lnk-locale", value); } catch (error) { console.warn("Could not save locale preference:", error); }
   }
 
   return (
