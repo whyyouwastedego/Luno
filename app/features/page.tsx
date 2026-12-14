@@ -28,7 +28,7 @@ export default function FeaturesPage() {
     setTheme(next);
     document.documentElement.dataset.theme = next;
     window.localStorage.setItem("lnk-theme", next);
-    window.localStorage.removeItem("lnk-theme");
+    window.localStorage.removeItem("luno-theme");
   }
   return (
     <main className="features-page">
