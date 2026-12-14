@@ -15,7 +15,7 @@ const copy = {
     title: "Всё важное.\nВ одном месте.",
     intro: "Три простых инструмента для повседневной работы: записать мысль, сохранить материал, разложить задачу на части.",
     explore: "Открыть lnk",
-    projects: "ПРОЕКТЫ И КОМАНДЫ",
+    projects: "Наши партнеры",
     aboutLabel: "ЗАЧЕМ lnk",
     aboutTitle: "Работа редко помещается в одно приложение.",
     aboutText: "Сначала появляется заметка. К ней добавляется файл, ссылка или схема. lnk держит эти рабочие материалы рядом, чтобы не приходилось вспоминать, где именно ты оставил нужное.",
@@ -44,7 +44,7 @@ const copy = {
     title: "Keep the work.\nIn one place.",
     intro: "Three practical tools for everyday work: write something down, keep a reference, map out a problem.",
     explore: "Open lnk",
-    projects: "PROJECTS & TEAMS",
+    projects: "Our partners",
     aboutLabel: "WHY lnk",
     aboutTitle: "Work rarely fits inside a single app.",
     aboutText: "A note turns into a file, a link or a diagram. lnk keeps those working materials close, so you spend less time remembering where you put things.",
@@ -136,14 +136,14 @@ export default function Home() {
           <Link href="/features" onClick={() => setMenuOpen(false)}>{t.features}</Link>
           <a href="#about" onClick={() => setMenuOpen(false)}>{t.about}</a>
           <div className="lnk-controls">
-            <div className="lnk-toggle" aria-label={t.language}>
-              <button type="button" className={locale === "ru" ? "selected" : ""} onClick={() => changeLocale("ru")}>RU</button>
-              <button type="button" className={locale === "en" ? "selected" : ""} onClick={() => changeLocale("en")}>EN</button>
+            <div className="lnk-language" role="group" aria-label={t.language}>
+              <button type="button" className={locale === "ru" ? "active" : ""} aria-pressed={locale === "ru"} onClick={() => changeLocale("ru")}>RU</button>
+              <span aria-hidden="true">/</span>
+              <button type="button" className={locale === "en" ? "active" : ""} aria-pressed={locale === "en"} onClick={() => changeLocale("en")}>EN</button>
             </div>
-            <div className="lnk-toggle lnk-theme-toggle" aria-label={t.theme}>
-              <button type="button" className={theme === "light" ? "selected" : ""} onClick={() => changeTheme("light")} aria-label={t.light}><Sun size={15} /></button>
-              <button type="button" className={theme === "dark" ? "selected" : ""} onClick={() => changeTheme("dark")} aria-label={t.dark}><Moon size={15} /></button>
-            </div>
+            <button className="lnk-theme-button" type="button" onClick={() => changeTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light} title={theme === "light" ? t.dark : t.light}>
+              {theme === "light" ? <Moon size={17} strokeWidth={1.6} /> : <Sun size={17} strokeWidth={1.6} />}
+            </button>
             <Link className="lnk-signin" href="/login">{t.signIn}</Link>
             <Link className="lnk-header-cta" href="/signup">{t.start}<ArrowUpRight size={15} /></Link>
           </div>
@@ -164,7 +164,7 @@ export default function Home() {
         <span>{t.projects}</span>
         <div className="lnk-marquee" aria-label={t.projects}>
           <div className="lnk-marquee-track">
-            {[...partners, ...partners].map((partner, index) => <b key={partner + index}>{partner}</b>)}
+            {partners.map((partner) => <b key={partner}>{partner}</b>)}
           </div>
         </div>
       </section>
