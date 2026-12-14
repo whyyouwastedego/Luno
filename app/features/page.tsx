@@ -27,7 +27,7 @@ export default function FeaturesPage() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("lnk-theme", next);
+    try { window.localStorage.setItem("lnk-theme", next); } catch (error) { console.warn("Could not save theme preference:", error); }
     window.localStorage.removeItem("luno-theme");
   }
   return (
