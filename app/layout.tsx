@@ -3,8 +3,8 @@ import "./globals.css";
 import { LanguageProvider } from "../components/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "lnk —",
-  description: "lnk — заметки, файлы и холст для повседневной работы.",
+  title: "lnk67 —",
+  description: "lnk67 — заметки, файлы и холст для повседневной работы.",
   icons: {
     icon: [{ url: "/lnk-mark.svg", type: "image/svg+xml" }],
     shortcut: "/lnk-mark.svg",
