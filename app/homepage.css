@@ -300,22 +300,27 @@ body:has(.lnk-home){height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;
 .lnk-language button.active::after{transform:scaleX(1)}
 .lnk-language>span{color:var(--lnk-line);font-size:10px}
 .lnk-theme-button{
-  width:36px;
+  width:28px;
   height:36px;
   display:inline-grid;
   place-items:center;
-  border:1px solid var(--lnk-line);
-  border-radius:50%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  outline:none;
   background:transparent;
   color:var(--lnk-muted);
   cursor:pointer;
-  transition:color .2s ease,border-color .2s ease,background .2s ease,transform .2s ease;
+  transition:color .2s ease,opacity .2s ease;
 }
 .lnk-theme-button:hover{
   color:var(--lnk-text);
-  border-color:var(--lnk-accent);
-  background:var(--lnk-panel);
-  transform:rotate(-8deg);
+  background:transparent;
+  transform:none;
+}
+.lnk-theme-button:focus-visible{
+  outline:none;
+  color:var(--lnk-text);
 }
 .lnk-partners{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(24px,4vw,58px)}
 .lnk-partners>span{
