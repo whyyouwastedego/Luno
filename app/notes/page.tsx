@@ -86,7 +86,7 @@ function sanitizeNoteHtml(value: string) {
         const href = child.getAttribute("href") || "";
         try {
           const parsedUrl = new URL(href, window.location.origin);
-          if (href.startsWith("#luno-note:")) element.setAttribute("href", href);
+          if (href.startsWith("#lnk-note:") || href.startsWith("#luno-note:")) element.setAttribute("href", href);
           else if (["http:", "https:", "mailto:"].includes(parsedUrl.protocol)) element.href = parsedUrl.href;
           element.rel = "noopener noreferrer";
           element.target = "_blank";
@@ -214,7 +214,10 @@ export default function NotesPage() {
   }, [supabase]);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("luno-theme");
+    const legacyTheme = window.localStorage.getItem("luno-theme");
+    const saved = window.localStorage.getItem("lnk-theme") ?? legacyTheme;
+    if (legacyTheme) window.localStorage.removeItem("luno-theme");
+    if (saved) window.localStorage.setItem("lnk-theme", saved);
     const initialTheme = saved === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = initialTheme;
     setTheme(initialTheme);
@@ -701,14 +704,14 @@ export default function NotesPage() {
             content = sanitizeNoteHtml(raw);
           } else if (extension === "json") {
             const parsed = JSON.parse(raw) as Record<string, unknown>;
-            if (parsed.format === "luno-encrypted-note" && typeof parsed.content === "string" && typeof parsed.encryption_salt === "string" && typeof parsed.encryption_iv === "string") {
+            if ((parsed.format === "lnk-encrypted-note" || parsed.format === "luno-encrypted-note") && typeof parsed.content === "string" && typeof parsed.encryption_salt === "string" && typeof parsed.encryption_iv === "string") {
               encrypted = parsed;
               title = typeof parsed.title === "string" ? parsed.title : baseTitle;
             } else if (typeof parsed.title === "string" && typeof parsed.content === "string") {
               title = parsed.title || baseTitle;
               content = typeof parsed.content === "string" ? sanitizeNoteHtml(parsed.content) : "";
             } else {
-              throw new Error("JSON не распознан как экспорт заметки Luno.");
+              throw new Error("JSON не распознан как экспорт заметки lnk.");
             }
           } else {
             throw new Error("Формат не поддерживается. Используй MD, TXT, HTML или JSON.");
@@ -765,10 +768,10 @@ export default function NotesPage() {
 
   function exportNote() {
     if (!selectedNote || !draft) return;
-    const safeName = (draft.title || "luno-note").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 60);
+    const safeName = (draft.title || "lnk-note").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 60);
     if (selectedNote.is_encrypted && !draft.content) {
-      downloadFile(safeName + ".luno.json", JSON.stringify({
-        format: "luno-encrypted-note", version: 1, title: selectedNote.title, content: selectedNote.content,
+      downloadFile(safeName + ".lnk.json", JSON.stringify({
+        format: "lnk-encrypted-note", version: 1, title: selectedNote.title, content: selectedNote.content,
         encryption_salt: selectedNote.encryption_salt, encryption_iv: selectedNote.encryption_iv,
       }, null, 2), "application/json");
       return;
@@ -788,7 +791,8 @@ export default function NotesPage() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("luno-theme", next);
+    window.localStorage.setItem("lnk-theme", next);
+    window.localStorage.removeItem("luno-theme");
   }
   function createInternalLink() {
     const editor = editorRef.current;
@@ -809,7 +813,7 @@ export default function NotesPage() {
     const range = pendingLinkRangeRef.current;
     if (!editor || !range || !editor.contains(range.commonAncestorContainer)) return;
     const link = document.createElement("a");
-    link.href = "#luno-note:" + note.id;
+    link.href = "#lnk-note:" + note.id;
     link.rel = "noopener noreferrer";
     link.textContent = note.title || "Без названия";
     range.deleteContents();
@@ -1038,7 +1042,7 @@ export default function NotesPage() {
                  }
                }}
                onKeyDown={(event) => { if (event.key === "Escape" && internalLinkQuery !== null) { pendingLinkRangeRef.current = null; setInternalLinkQuery(null); } }}
-               onClick={(event) => { const link = (event.target as HTMLElement).closest("a"); const href = link?.getAttribute("href") || ""; const match = href.match(/^#luno-note:([a-zA-Z0-9-]+)$/); if (match) { event.preventDefault(); const target = notes.find((note) => note.id === match[1]); if (target) runAfterSave(() => { if (target.deleted_at) setNoteView("trash"); openNote(target); }); else setError("Заметка по этой ссылке больше не существует."); } }} />
+               onClick={(event) => { const link = (event.target as HTMLElement).closest("a"); const href = link?.getAttribute("href") || ""; const match = href.match(/^#(?:lnk|luno)-note:([a-zA-Z0-9-]+)$/); if (match) { event.preventDefault(); const target = notes.find((note) => note.id === match[1]); if (target) runAfterSave(() => { if (target.deleted_at) setNoteView("trash"); openNote(target); }); else setError("Заметка по этой ссылке больше не существует."); } }} />
               {internalLinkQuery !== null && <div className="notes-link-picker" role="group" aria-label="Выбрать заметку">
                  <div className="notes-link-picker-heading"><span>Ссылка на заметку</span><button type="button" onClick={() => { pendingLinkRangeRef.current = null; setInternalLinkQuery(null); }} aria-label="Закрыть список"><X size={14} /></button></div>
                  {linkSuggestions.length ? linkSuggestions.map((note) => <button type="button" className="notes-link-option" key={note.id} onMouseDown={(event) => event.preventDefault()} onClick={() => insertInternalLink(note)}><span>{note.title || "Без названия"}</span><small>{new Date(note.updated_at).toLocaleDateString(locale === "en" ? "en-US" : "ru-RU")}</small></button>) : <p className="notes-link-empty">{notes.some((note) => !note.deleted_at && !note.is_encrypted) ? "Подходящих заметок нет" : "Сначала создай обычную заметку"}</p>}
