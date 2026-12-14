@@ -88,7 +88,7 @@ export default function Home() {
   const t = copy[locale];
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("luno-theme");
+    const savedTheme = localStorage.getItem("lnk-theme") ?? localStorage.getItem("luno-theme");
     const initialTheme: Theme = savedTheme === "dark" ? "dark" : "light";
     const initialLocale: Locale = localStorage.getItem("lnk-locale") === "en" ? "en" : "ru";
     setTheme(initialTheme);
@@ -118,7 +118,8 @@ export default function Home() {
   function changeTheme(value: Theme) {
     setTheme(value);
     document.documentElement.dataset.theme = value;
-    localStorage.setItem("luno-theme", value);
+    localStorage.setItem("lnk-theme", value);
+    localStorage.removeItem("luno-theme");
   }
 
   function changeLocale(value: Locale) {
