@@ -505,7 +505,7 @@ export default function BoardWorkspace() {
     <main className="lnk-board-page">
       <header className="lnk-board-header">
         <div className="lnk-board-brand-area">
-          <Link className="lnk-board-brand lnk-wordmark" href="/select" aria-label="К выбору раздела">luno</Link>
+          <Link className="lnk-board-brand lnk-wordmark" href="/select" aria-label="К выбору раздела">lnk</Link>
           <span className="lnk-board-divider" aria-hidden="true" />
           <div className="lnk-board-title">
             {editingName ? (
