@@ -169,7 +169,7 @@ body:has(.auth-page){height:auto;min-height:100svh;overflow-x:hidden;overflow-y:
 
 
 
-/* Refined Luno authentication */
+/* Refined lnk authentication */
 .auth-page{
   position:relative;isolation:isolate;min-height:100svh;
   background:
@@ -414,7 +414,7 @@ a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,va
 .features-menu-toggle{display:none;width:36px;height:36px;place-items:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);cursor:pointer}
 @media(max-width:760px){.features-topbar{position:relative}.features-menu-toggle{display:grid}.features-nav{display:none;position:absolute;top:calc(100% - 4px);left:0;right:0;z-index:10;align-items:stretch;gap:0;padding:8px 14px;border:1px solid var(--line);background:var(--page);box-shadow:0 12px 28px rgba(32,33,42,.1)}.features-nav.is-open{display:flex;flex-direction:column}.features-nav>a{min-height:44px;display:flex;align-items:center;padding:0 8px}.features-nav .nav-cta{justify-content:center;margin:5px 0}}
 
-/* Luno identity: editorial type, quiet surfaces and a geometric orbital mark. */
+/* lnk identity: editorial type, quiet surfaces and a geometric orbital mark. */
 .luno-mark{width:24px;height:24px;flex:0 0 24px;color:var(--accent-strong)}
 .brand{align-items:center}.brand-name{font-size:21px;letter-spacing:-1px}
 .eyebrow-line{width:auto;height:auto;display:flex;align-items:center;gap:11px;background:none;opacity:1;color:var(--subtle);font:600 10px/1.2 "SFMono-Regular",Consolas,monospace;letter-spacing:1.55px;margin-bottom:clamp(28px,5.3vh,54px)}
@@ -438,7 +438,7 @@ a.select-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,va
 @media(max-width:760px){.brand{gap:7px}.brand .luno-mark{width:22px;height:22px;flex-basis:22px}.eyebrow-line{margin-bottom:27px}.hero-art{right:-14%;top:470px}.art-coordinate{font-size:8px}.trust-strip{border-top:1px solid var(--line)}}
 @media(max-width:380px){.hero-art{top:465px}}
 
-/* Shared Luno interaction and surface rules across the product. */
+/* Shared lnk interaction and surface rules across the product. */
 :where(a,button,input,textarea,select,[contenteditable="true"]):focus-visible{outline:2px solid color-mix(in srgb,var(--accent-strong) 72%,transparent);outline-offset:3px}
 button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
 .features-page,.auth-page,.select-page,.notes-page,.files-page,.board-page{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -515,7 +515,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
 }
 
 /* A typographic wordmark replaces the generic moon glyph. */
-.luno-wordmark{
+.lnk-wordmark{
   display:inline-block;
   color:var(--text);
   font-family:Georgia,"Times New Roman",serif;
@@ -525,9 +525,9 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
   line-height:.9;
   text-decoration:none;
 }
-.brand:has(.luno-wordmark){align-items:center}
-.select-brand.luno-wordmark{font-size:27px}
-.auth-brand .luno-wordmark{font-size:27px}
+.brand:has(.lnk-wordmark){align-items:center}
+.select-brand.lnk-wordmark{font-size:27px}
+.auth-brand .lnk-wordmark{font-size:27px}
 
 /* Features: editorial list with direct product language, no badges or counters. */
 .features-eyebrow{display:block;color:var(--subtle);font-size:10px;font-weight:600;letter-spacing:1.35px}
