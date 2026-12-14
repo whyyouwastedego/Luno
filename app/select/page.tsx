@@ -12,7 +12,8 @@ export default function SelectPage() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("lnk-theme") ?? window.localStorage.getItem("luno-theme");
-    if (saved) { window.localStorage.setItem("lnk-theme", saved); window.localStorage.removeItem("luno-theme"); }
+    if (saved) { try { window.localStorage.setItem("lnk-theme", saved); } catch (error) { console.warn("Could not migrate theme preference:", error); } }
+    window.localStorage.removeItem("luno-theme");
     document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
 
     const supabase = getSupabaseBrowserClient();
