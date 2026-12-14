@@ -505,7 +505,7 @@ export default function BoardWorkspace() {
     <main className="lnk-board-page">
       <header className="lnk-board-header">
         <div className="lnk-board-brand-area">
-          <Link className="lnk-board-brand lnk-wordmark" href="/select" aria-label="К выбору раздела">lnk</Link>
+          <Link className="lnk-board-brand lnk-wordmark" href="/select" aria-label="К выбору раздела">lnk67</Link>
           <span className="lnk-board-divider" aria-hidden="true" />
           <div className="lnk-board-title">
             {editingName ? (
@@ -540,7 +540,7 @@ export default function BoardWorkspace() {
           initialData={initialData}
           onChange={handleChange}
           theme={theme}
-          name="lnk"
+          name="lnk67"
           langCode={locale === "en" ? "en-US" : "ru-RU"}
           validateEmbeddable={validateBoardEmbed}
           excalidrawAPI={(api: any) => { excalidrawApiRef.current = api; }}
