@@ -217,7 +217,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const legacyLanguage = window.localStorage.getItem("luno-language");
     const saved = window.localStorage.getItem("lnk-language") ?? legacyLanguage;
     if (legacyLanguage) window.localStorage.removeItem("luno-language");
-    if (saved) window.localStorage.setItem("lnk-language", saved);
+    if (saved) {
+      try { window.localStorage.setItem("lnk-language", saved); }
+      catch (error) { console.warn("lnk could not persist language preference:", error); }
+    }
     const initial: Locale = saved === "en" ? "en" : "ru";
     setLocale(initial);
     document.documentElement.lang = initial;
@@ -238,7 +241,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     setLocale((current) => {
       const next = current === "ru" ? "en" : "ru";
-      window.localStorage.setItem("lnk-language", next);
+      try { window.localStorage.setItem("lnk-language", next); }
+      catch (error) { console.warn("lnk could not persist language preference:", error); }
       return next;
     });
   }, []);
