@@ -152,7 +152,7 @@ export default function Home() {
 
       <section className="lnk-hero">
         <div className="lnk-hero-content">
-          <span className="lnk-overline">{t.overline}</span>
+          <span className="lnk-overline" aria-hidden="true"></span>
           <h1>{t.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
           <p>{t.intro}</p>
           <Link className="lnk-button" href="/signup">{t.explore}<ArrowUpRight size={16} /></Link>
