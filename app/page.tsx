@@ -10,15 +10,15 @@ type Locale = "ru" | "en";
 
 const copy = {
   ru: {
-    features: "Инструменты", about: "О lnk", signIn: "Войти", start: "Начать работу",
+    features: "Инструменты", about: "О lnk67", signIn: "Войти", start: "Начать работу",
     overline: "ЗАМЕТКИ · ФАЙЛЫ · ХОЛСТ",
     title: "Всё важное.\nВ одном месте.",
-    intro: "Три простых инструмента для повседневной работы: записать мысль, сохранить материал, разложить задачу на части.",
-    explore: "Открыть lnk",
+    intro: "Записывай мысли, складывай рядом нужные файлы и собирай планы на холсте. Не придётся искать их по разным приложениям.",
+    explore: "Открыть lnk67",
     projects: "Наши партнеры",
-    aboutLabel: "ЗАЧЕМ lnk",
+    aboutLabel: "ЗАЧЕМ lnk67",
     aboutTitle: "Работа редко помещается в одно приложение.",
-    aboutText: "Сначала появляется заметка. К ней добавляется файл, ссылка или схема. lnk держит эти рабочие материалы рядом, чтобы не приходилось вспоминать, где именно ты оставил нужное.",
+    aboutText: "Сначала появляется заметка. К ней добавляется файл, ссылка или схема. lnk67 держит эти рабочие материалы рядом, чтобы не приходилось вспоминать, где именно ты оставил нужное.",
     toolsLabel: "ИНСТРУМЕНТЫ",
     toolsTitle: "Выбирай способ работы под задачу.",
     notes: "Заметки", notesText: "Для коротких записей, длинных текстов и всего, что пока рано раскладывать по папкам.", notesLink: "Открыть заметки",
@@ -39,15 +39,15 @@ const copy = {
     footer: "Заметки, файлы и холст.", theme: "Тема", language: "Язык", light: "Светлая", dark: "Тёмная",
   },
   en: {
-    features: "Tools", about: "About lnk", signIn: "Sign in", start: "Get started",
+    features: "Tools", about: "About lnk67", signIn: "Sign in", start: "Get started",
     overline: "NOTES · FILES · CANVAS",
     title: "Keep the work.\nIn one place.",
-    intro: "Three practical tools for everyday work: write something down, keep a reference, map out a problem.",
-    explore: "Open lnk",
+    intro: "Write things down, keep useful files close and sketch out a plan on the canvas. No need to hunt across different apps.",
+    explore: "Open lnk67",
     projects: "Our partners",
-    aboutLabel: "WHY lnk",
+    aboutLabel: "WHY lnk67",
     aboutTitle: "Work rarely fits inside a single app.",
-    aboutText: "A note turns into a file, a link or a diagram. lnk keeps those working materials close, so you spend less time remembering where you put things.",
+    aboutText: "A note turns into a file, a link or a diagram. lnk67 keeps those working materials close, so you spend less time remembering where you put things.",
     toolsLabel: "TOOLS",
     toolsTitle: "Pick the tool that fits the task.",
     notes: "Notes", notesText: "For quick thoughts, longer writing and everything that does not need a folder just yet.", notesLink: "Open notes",
@@ -131,7 +131,7 @@ export default function Home() {
   return (
     <main className="lnk-home">
       <header className="lnk-header">
-        <Link className="lnk-wordmark" href="/" aria-label="lnk">lnk<span>.</span></Link>
+        <Link className="lnk-wordmark" href="/" aria-label="lnk67">lnk67<span>.</span></Link>
         <button className="lnk-menu-button" type="button" aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "lnk-nav is-open" : "lnk-nav"}>
           <Link href="/features" onClick={() => setMenuOpen(false)}>{t.features}</Link>
@@ -204,14 +204,14 @@ export default function Home() {
       </section>
       <Wave />
       <section className="lnk-closing" data-reveal>
-        <span className="lnk-label">lnk</span>
+        <span className="lnk-label">lnk67</span>
         <h2>{t.ctaTitle}</h2>
         <p>{t.ctaText}</p>
         <Link className="lnk-button" href="/signup">{t.cta}<ArrowUpRight size={16} /></Link>
       </section>
 
       <footer className="lnk-footer">
-        <Link className="lnk-wordmark" href="/">lnk<span>.</span></Link>
+        <Link className="lnk-wordmark" href="/">lnk67<span>.</span></Link>
         <span>{t.footer}</span>
         <Link href="/features">{t.features}<ArrowUpRight size={14} /></Link>
       </footer>
