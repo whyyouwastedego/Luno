@@ -3,11 +3,11 @@ import "./globals.css";
 import { LanguageProvider } from "../components/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "LNK — пространство для идей",
-  description: "LNK объединяет заметки, файлы и бесконечный холст в одном цифровом пространстве.",
+  title: "lnk",
+  description: "lnk — заметки, файлы и холст для повседневной работы.",
   icons: {
-    icon: [{ url: "/luno-mark.svg", type: "image/svg+xml" }],
-    shortcut: "/luno-mark.svg",
+    icon: [{ url: "/lnk-mark.svg", type: "image/svg+xml" }],
+    shortcut: "/lnk-mark.svg",
     apple: "/apple-touch-icon.png",
   },
 };
