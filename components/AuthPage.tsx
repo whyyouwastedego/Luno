@@ -107,8 +107,8 @@ export default function AuthPage({ mode }: AuthPageProps) {
   return (
     <main className="auth-page">
       <header className="auth-header">
-        <Link className="auth-brand" href="/" aria-label="lnk — главная">
-          <span className="lnk-wordmark">lnk</span>
+        <Link className="auth-brand" href="/" aria-label="lnk67 — главная">
+          <span className="lnk-wordmark">lnk67</span>
           <span className="auth-brand-caption">пространство для идей</span>
         </Link>
         <Link className="auth-back" href="/">
@@ -165,7 +165,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
         {stage === "credentials" && (
           <div className="auth-below">
             <Link className="auth-switch" href={isSignup ? "/login" : "/signup"}>
-              {isSignup ? "Уже есть аккаунт? Войти" : "Впервые в lnk? Создать аккаунт"} <ArrowRight size={14} />
+              {isSignup ? "Уже есть аккаунт? Войти" : "Впервые в lnk67? Создать аккаунт"} <ArrowRight size={14} />
             </Link>
             <span className="auth-microcopy">Просто идеи. Одно пространство.</span>
           </div>
