@@ -137,7 +137,6 @@ export default function Home() {
           <p>{t.intro}</p>
           <Link className="lnk-button" href="/signup">{t.explore}<ArrowUpRight size={16} /></Link>
         </div>
-        <a className="lnk-scroll" href="#about"><span>{t.scroll}</span><ArrowDown size={14} /></a>
         <Wave />
       </section>
 
