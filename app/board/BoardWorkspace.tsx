@@ -206,13 +206,13 @@ export default function BoardWorkspace() {
     for (const [currentKey, legacyKey] of [[STORAGE_KEY, LEGACY_STORAGE_KEY], [BOARD_NAME_KEY, LEGACY_BOARD_NAME_KEY]]) {
       const currentValue = window.localStorage.getItem(currentKey);
       const legacyValue = window.localStorage.getItem(legacyKey);
-      if (!currentValue && legacyValue) window.localStorage.setItem(currentKey, legacyValue);
+      if (!currentValue && legacyValue) { try { window.localStorage.setItem(currentKey, legacyValue); } catch (error) { console.warn("Could not migrate local board recovery data:", error); } }
       if (legacyValue) window.localStorage.removeItem(legacyKey);
     }
     const legacyTheme = window.localStorage.getItem("luno-theme");
     const savedTheme = (window.localStorage.getItem("lnk-theme") ?? legacyTheme) === "dark" ? "dark" : "light";
     if (legacyTheme) window.localStorage.removeItem("luno-theme");
-    window.localStorage.setItem("lnk-theme", savedTheme);
+    try { window.localStorage.setItem("lnk-theme", savedTheme); } catch (error) { console.warn("Could not save theme preference:", error); }
     setTheme(savedTheme);
     document.documentElement.dataset.theme = savedTheme;
 
@@ -438,7 +438,7 @@ export default function BoardWorkspace() {
     boardNameRef.current = next;
     setBoardName(next);
     setNameDraft(next);
-    window.localStorage.setItem(BOARD_NAME_KEY, next);
+    try { window.localStorage.setItem(BOARD_NAME_KEY, next); } catch (error) { console.warn("Could not save local board name:", error); }
     setEditingName(false);
     await persistBoard(sceneRef.current, next);
   }
@@ -447,7 +447,7 @@ export default function BoardWorkspace() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("lnk-theme", next);
+    try { window.localStorage.setItem("lnk-theme", next); } catch (error) { console.warn("Could not save theme preference:", error); }
   }
 
   async function addBoardCard() {
