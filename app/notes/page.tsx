@@ -704,14 +704,14 @@ export default function NotesPage() {
             content = sanitizeNoteHtml(raw);
           } else if (extension === "json") {
             const parsed = JSON.parse(raw) as Record<string, unknown>;
-            if ((parsed.format === "lnk-encrypted-note" || parsed.format === "luno-encrypted-note") && typeof parsed.content === "string" && typeof parsed.encryption_salt === "string" && typeof parsed.encryption_iv === "string") {
+            if ((parsed.format === "lnk67-encrypted-note" || parsed.format === "lnk-encrypted-note" || parsed.format === "luno-encrypted-note") && typeof parsed.content === "string" && typeof parsed.encryption_salt === "string" && typeof parsed.encryption_iv === "string") {
               encrypted = parsed;
               title = typeof parsed.title === "string" ? parsed.title : baseTitle;
             } else if (typeof parsed.title === "string" && typeof parsed.content === "string") {
               title = parsed.title || baseTitle;
               content = typeof parsed.content === "string" ? sanitizeNoteHtml(parsed.content) : "";
             } else {
-              throw new Error("JSON не распознан как экспорт заметки lnk.");
+              throw new Error("JSON не распознан как экспорт заметки lnk67.");
             }
           } else {
             throw new Error("Формат не поддерживается. Используй MD, TXT, HTML или JSON.");
@@ -770,8 +770,8 @@ export default function NotesPage() {
     if (!selectedNote || !draft) return;
     const safeName = (draft.title || "lnk-note").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 60);
     if (selectedNote.is_encrypted && !draft.content) {
-      downloadFile(safeName + ".lnk.json", JSON.stringify({
-        format: "lnk-encrypted-note", version: 1, title: selectedNote.title, content: selectedNote.content,
+      downloadFile(safeName + ".lnk67.json", JSON.stringify({
+        format: "lnk67-encrypted-note", version: 1, title: selectedNote.title, content: selectedNote.content,
         encryption_salt: selectedNote.encryption_salt, encryption_iv: selectedNote.encryption_iv,
       }, null, 2), "application/json");
       return;
