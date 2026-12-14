@@ -12,7 +12,7 @@ const copy = {
   ru: {
     features: "Инструменты", about: "О lnk", signIn: "Войти", start: "Начать работу",
     overline: "ЗАМЕТКИ · ФАЙЛЫ · ХОЛСТ",
-    title: "Всё важное.\\nВ одном месте.",
+    title: "Всё важное.\nВ одном месте.",
     intro: "Три простых инструмента для повседневной работы: записать мысль, сохранить материал, разложить задачу на части.",
     explore: "Открыть lnk",
     projects: "ПРОЕКТЫ И КОМАНДЫ",
@@ -41,7 +41,7 @@ const copy = {
   en: {
     features: "Tools", about: "About lnk", signIn: "Sign in", start: "Get started",
     overline: "NOTES · FILES · CANVAS",
-    title: "Keep the work.\\nIn one place.",
+    title: "Keep the work.\nIn one place.",
     intro: "Three practical tools for everyday work: write something down, keep a reference, map out a problem.",
     explore: "Open lnk",
     projects: "PROJECTS & TEAMS",
