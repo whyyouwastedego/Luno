@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { Controls } from "../../components/Frame";
 import { useLanguage } from "../../components/LanguageProvider";
 import "luno-canvas/index.css";
 import "./board.css";
@@ -19,7 +20,7 @@ const STORAGE_KEY = "lnk-board-scene";
 const LEGACY_STORAGE_KEY = "luno-board-scene";
 const BOARD_NAME_KEY = "lnk-board-name";
 const LEGACY_BOARD_NAME_KEY = "luno-board-name";
-const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#f6f5f0", gridSize: 20 }, files: {} };
+const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#F3F4F4", gridSize: 20 }, files: {} };
 const BOARD_DB_NAME = "lnk-board-local";
 const BOARD_DB_STORE = "snapshots";
 const BOARD_BUCKET = "board-assets";
@@ -141,7 +142,7 @@ function BoardMiniMap({ isMobile, appState, apiRef }: { isMobile: boolean; appSt
                 ? element.backgroundColor
                 : "none";
               const fillOpacity = fill === "none" ? 0 : 0.7;
-              const stroke = element.strokeColor || "#8c82b6";
+              const stroke = element.strokeColor || "var(--accent)";
               const strokeOpacity = Math.max(0.25, Math.min(1, (element.opacity ?? 100) / 100));
               return isEllipse
                 ? <ellipse key={element.id} cx={x + width / 2} cy={y + height / 2} rx={width / 2} ry={height / 2} fill={fill} fillOpacity={fillOpacity} stroke={stroke} strokeOpacity={strokeOpacity} strokeWidth={1} vectorEffect="non-scaling-stroke" />
@@ -514,8 +515,8 @@ export default function BoardWorkspace() {
           x, y,
           width: 260,
           height: 180,
-          backgroundColor: "#fff4bf",
-          strokeColor: "#d3bd70",
+          backgroundColor: "#D1D6D9",
+          strokeColor: "#8299A8",
           fillStyle: "solid",
           strokeWidth: 1,
           groupIds: [groupId],
@@ -530,7 +531,7 @@ export default function BoardWorkspace() {
           fontFamily: 1,
           textAlign: "left",
           verticalAlign: "top",
-          strokeColor: "#4b473d",
+          strokeColor: "#202427",
           groupIds: [groupId],
         },
       ]);
@@ -572,7 +573,7 @@ export default function BoardWorkspace() {
         <div className="lnk-board-controls">
           <span className={"lnk-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
           {syncState === "error" && <button className="lnk-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
-          <button className="lnk-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
+          <Controls languageOnly/><button className="lnk-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
             {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
           <button className="lnk-board-back lnk-board-logout" onClick={async () => {

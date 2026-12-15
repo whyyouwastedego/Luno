@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
 
 type Locale = "ru" | "en";
 const LanguageContext = createContext<{ locale: Locale; toggle: () => void }>({ locale: "ru", toggle: () => {} });
@@ -186,7 +185,7 @@ const reverse = Object.fromEntries(Object.entries(translations).map(([ru, en]) =
 
 function translateTree(root: Node, locale: Locale) {
   const translateText = (node: Node) => {
-    if (node.parentElement?.closest("[contenteditable=true], textarea, input, script, style")) return;
+    if (node.parentElement?.closest("[contenteditable=true], textarea, input, script, style, [translate=no]")) return;
     const value = node.nodeValue ?? "";
     const trimmed = value.trim();
     const replacement = locale === "en" ? translations[trimmed] : reverse[trimmed];
@@ -197,7 +196,7 @@ function translateTree(root: Node, locale: Locale) {
   let node: Node | null = root;
   while (node) {
     if (node.nodeType === Node.TEXT_NODE) translateText(node);
-    if (node instanceof HTMLElement && !node.closest("[contenteditable=true], textarea, input, script, style")) {
+    if (node instanceof HTMLElement && !node.closest("[contenteditable=true], script, style, [translate=no]")) {
       for (const attr of ["placeholder", "aria-label", "title"]) {
         const value = node.getAttribute(attr);
         if (!value) continue;
@@ -211,7 +210,6 @@ function translateTree(root: Node, locale: Locale) {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [locale, setLocale] = useState<Locale>("ru");
   useEffect(() => {
     const legacyLanguage = window.localStorage.getItem("luno-language");
@@ -249,7 +247,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => ({ locale, toggle }), [locale, toggle]);
   return <LanguageContext.Provider value={value}>
     {children}
-    {pathname !== "/" && <button className="language-toggle" type="button" onClick={toggle} aria-label={locale === "ru" ? "Switch to English" : "Переключить на русский"}>{locale === "ru" ? "EN" : "RU"}</button>}
   </LanguageContext.Provider>;
 }
 

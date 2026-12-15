@@ -7,6 +7,7 @@ import {
   Search, Trash2, X, Check, LoaderCircle, Sun, Moon, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, ImagePlus, Paperclip, Star, Pin, RotateCcw, Folder, Plus, Pencil, Link2, History
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { Controls } from "../../components/Frame";
 import { useLanguage } from "../../components/LanguageProvider";
 import "./notes.css";
 
@@ -950,7 +951,7 @@ export default function NotesPage() {
     <main className="notes-page">
       <header className="notes-header">
         <div className="notes-header-left"><Link href="/select" className="notes-back"><ArrowLeft size={16} /> Разделы</Link><span className="notes-header-caption">Заметки</span></div>
-        <div className="notes-header-actions"><input ref={importInput} hidden type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.json" onChange={(event) => { void importNotes(event.currentTarget.files); }} /><button className="notes-import-button" onClick={() => importInput.current?.click()} disabled={busy} title="Импортировать заметки" aria-label="Импортировать заметки"><FileUp size={16} /><span>{busy ? "Импорт…" : "Импорт"}</span></button><button className="notes-theme-button" onClick={toggleTheme} title="Сменить тему" aria-label="Сменить тему">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><button className="notes-new-button" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button></div>
+        <div className="notes-header-actions"><input ref={importInput} hidden type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.json" onChange={(event) => { void importNotes(event.currentTarget.files); }} /><button className="notes-import-button" onClick={() => importInput.current?.click()} disabled={busy} title="Импортировать заметки" aria-label="Импортировать заметки"><FileUp size={16} /><span>{busy ? "Импорт…" : "Импорт"}</span></button><Controls languageOnly/><button className="notes-theme-button" onClick={toggleTheme} title="Сменить тему" aria-label="Сменить тему">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><button className="notes-new-button" aria-label="Новая заметка" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button></div>
       </header>
       <div className={"notes-layout " + (mobileNoteListOpen ? "is-mobile-list" : "is-mobile-editor")}>
         <aside className="notes-sidebar">
@@ -988,7 +989,7 @@ export default function NotesPage() {
           {draft ? (
             <>
               <div className="notes-editor-toolbar">
-                <div className="notes-toolbar-leading"><button type="button" className="notes-mobile-list-button" onClick={() => setMobileNoteListOpen(true)}><ArrowLeft size={14} /> Список</button><span className={"notes-updated notes-save-status is-" + saveState}>{saveState === "saving" ? "Сохранение…" : saveState === "unsaved" ? "Изменения ожидают сохранения" : saveState === "offline" ? "Нет подключения" : saveState === "error" ? "Ошибка сохранения" : "Сохранено"}</span></div>
+                <div className="notes-toolbar-leading"><button type="button" className="notes-mobile-list-button" onClick={() => setMobileNoteListOpen(true)}><ArrowLeft size={14} /> Список</button><span role="status" className={"notes-updated notes-save-status is-" + saveState}>{saveState === "saving" ? "Сохранение…" : saveState === "unsaved" ? "Изменения ожидают сохранения" : saveState === "offline" ? "Нет подключения" : saveState === "error" ? "Ошибка сохранения" : "Сохранено"}</span></div>
                 <div className="notes-actions">
                   {draft.is_encrypted && draft.content && <button className="notes-icon-button" title="Отключить шифрование" onClick={() => void disableEncryption()}><LockOpen size={16} /></button>}
                   {!draft.is_encrypted && !selectedNote?.deleted_at && <button className="notes-icon-button" title={draft.id.startsWith("draft-") ? "Сначала сохраните заметку" : "Зашифровать заметку"} disabled={draft.id.startsWith("draft-")} onClick={() => setPasswordMode("encrypt")}><LockKeyhole size={16} /></button>}
@@ -1003,7 +1004,7 @@ export default function NotesPage() {
                 </div>
               </div>
               {draft.is_encrypted && !draft.content && <div className="notes-locked-state"><LockKeyhole size={23} /><strong>Заметка зашифрована</strong><span>Содержимое доступно только после ввода пароля.</span><button onClick={() => setPasswordMode("unlock")}>Открыть заметку</button></div>}
-              {(!draft.is_encrypted || draft.content) && <div className="notes-writing-area"><input className="notes-title-input" value={draft.title} onChange={(event) => { markDirty(); setDraft((current) => current ? { ...current, title: event.target.value } : current); }} placeholder="Название заметки" disabled={draft.is_encrypted && !draft.content} /><div className="notes-format-toolbar">
+              {(!draft.is_encrypted || draft.content) && <div className="notes-writing-area"><input className="notes-title-input" aria-label={locale==="en"?"Note title":"Название заметки"} value={draft.title} onChange={(event) => { markDirty(); setDraft((current) => current ? { ...current, title: event.target.value } : current); }} placeholder="Название заметки" disabled={draft.is_encrypted && !draft.content} /><div className="notes-format-toolbar">
                 <button type="button" title="Жирный" onClick={() => format("bold")}><Bold size={16} /></button>
                 <button type="button" title="Курсив" onClick={() => format("italic")}><Italic size={16} /></button>
                 <button type="button" title="Подчёркнутый" onClick={() => format("underline")}><UnderlineIcon size={16} /></button>
@@ -1017,7 +1018,7 @@ export default function NotesPage() {
                 <input ref={imageInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
                 <input ref={fileInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.docx,.xlsx,.zip" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
               </div>
-              <div ref={editorRef} className="notes-content-input" dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder="Начни записывать…" onInput={(event) => {
+              <div ref={editorRef} className="notes-content-input" role="textbox" aria-multiline="true" aria-label={locale==="en"?"Note body":"Текст заметки"} dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder={locale==="en"?"Start writing…":"Начни записывать…"} onInput={(event) => {
                  const content = event.currentTarget.innerHTML;
                  markDirty();
                  setDraft((current) => current ? { ...current, content } : current);
