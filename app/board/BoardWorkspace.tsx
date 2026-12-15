@@ -330,10 +330,52 @@ export default function BoardWorkspace() {
     return () => {
       active = false;
       listener.subscription.unsubscribe();
+
+      // Flush the latest scene before leaving the board. Previously both
+      // debounce timers were cancelled here, silently discarding recent edits.
       if (saveTimer.current) clearTimeout(saveTimer.current);
       if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
+        window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
+      } catch (error) {
+        console.warn("lnk board recovery snapshot could not be flushed:", error);
+      }
+      if (userIdRef.current) {
+        void persistBoard(sceneRef.current, boardNameRef.current).catch((error) => {
+          console.error("Final board save failed; local recovery snapshot was retained:", error);
+        });
+      }
     };
   }, [router, persistBoard]);
+
+  const flushBoardSave = useCallback(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
+      window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
+    } catch (error) {
+      console.warn("lnk board recovery snapshot could not be flushed:", error);
+    }
+    if (userIdRef.current && ready) {
+      void persistBoard(sceneRef.current, boardNameRef.current).catch((error) => {
+        console.error("Board save on page hide failed:", error);
+      });
+    }
+  }, [persistBoard, ready]);
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") flushBoardSave();
+    };
+    window.addEventListener("pagehide", flushBoardSave);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("pagehide", flushBoardSave);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [flushBoardSave]);
 
   const handleChange = useCallback((elements: readonly any[], appState: any, files: Record<string, any>) => {
     const {
