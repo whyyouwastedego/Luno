@@ -1,12 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, LoaderCircle, Map, Moon, Pencil, Sun, X } from "lucide-react";
+import { Check, LoaderCircle, Map, Pencil, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
-import { Controls } from "../../components/Frame";
+import { WorkspaceHeader } from "../../components/WorkspaceHeader";
 import { useLanguage } from "../../components/LanguageProvider";
 import "luno-canvas/index.css";
 import "./board.css";
@@ -551,38 +550,28 @@ export default function BoardWorkspace() {
 
   return (
     <main className="lnk-board-page">
-      <header className="lnk-board-header">
-        <div className="lnk-board-brand-area">
-          <Link className="lnk-board-brand lnk-wordmark" href="/select" aria-label="К выбору раздела">lnk67</Link>
-          <span className="lnk-board-divider" aria-hidden="true" />
-          <div className="lnk-board-title">
-            {editingName ? (
-              <form className="lnk-board-name-form" onSubmit={(event) => { event.preventDefault(); void commitBoardName(); }}>
-                <input aria-label="Название холста" autoFocus maxLength={60} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} />
-                <button type="submit" aria-label="Сохранить название"><Check size={14} /></button>
-                <button type="button" aria-label="Отменить переименование" onClick={() => { setNameDraft(boardName); setEditingName(false); }}><X size={14} /></button>
-              </form>
-            ) : (
-              <button className="lnk-board-name-edit" type="button" onClick={() => { setNameDraft(boardName); setEditingName(true); }} title="Переименовать холст">
-                <strong>{boardName}</strong><Pencil size={12} />
-              </button>
-            )}
-            <small>Бесконечный холст</small>
-          </div>
+      <WorkspaceHeader theme={theme} onThemeChange={toggleTheme} title={
+        <div className="lnk-board-title">
+          {editingName ? (
+            <form className="lnk-board-name-form" onSubmit={(event) => { event.preventDefault(); void commitBoardName(); }}>
+              <input aria-label="Название холста" autoFocus maxLength={60} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} />
+              <button type="submit" aria-label="Сохранить название"><Check size={14} /></button>
+              <button type="button" aria-label="Отменить переименование" onClick={() => { setNameDraft(boardName); setEditingName(false); }}><X size={14} /></button>
+            </form>
+          ) : (
+            <button className="lnk-board-name-edit" type="button" onClick={() => { setNameDraft(boardName); setEditingName(true); }} title="Переименовать холст">
+              <strong>{boardName}</strong><Pencil size={12} />
+            </button>
+          )}
         </div>
-        <div className="lnk-board-controls">
-          <span className={"lnk-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
-          {syncState === "error" && <button className="lnk-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
-          <Controls languageOnly/><button className="lnk-board-theme" onClick={toggleTheme} aria-label="Переключить тему">
-            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
-          <button className="lnk-board-back lnk-board-logout" onClick={async () => {
-            await getSupabaseBrowserClient()?.auth.signOut();
-            router.replace("/login");
-          }}>Выйти</button>
-          <Link className="lnk-board-back lnk-board-home" href="/select"><ArrowLeft size={14} /> Назад</Link>
-        </div>
-      </header>
+      }>
+        <span className={"lnk-board-sync is-" + syncState} role="status" aria-live="polite">{syncState === "saving" ? "Сохраняем…" : syncState === "error" ? "Ошибка сохранения" : "Сохранено"}</span>
+        {syncState === "error" && <button className="lnk-board-sync-retry" type="button" onClick={() => { void persistBoard(sceneRef.current, boardNameRef.current).catch(() => {}); }}>Повторить</button>}
+        <button className="lnk-board-logout" onClick={async () => {
+          await getSupabaseBrowserClient()?.auth.signOut();
+          router.replace("/login");
+        }}>Выйти</button>
+      </WorkspaceHeader>
       <section className="lnk-board-canvas" aria-label="Рабочее пространство lnk">
         {ready && <CanvasEditor
           initialData={initialData}

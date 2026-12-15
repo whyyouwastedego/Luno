@@ -4,8 +4,6 @@
   flex-direction: column;
   font-size: 14px;
 }
-.notes-header-left,
-.notes-header-actions,
 .notes-editor-toolbar,
 .notes-actions,
 .notes-toolbar-leading,
@@ -22,19 +20,12 @@
   align-items: center;
   gap: 6px;
 }
-.notes-header-left {
-  gap: 16px;
-}
-.notes-header-actions,
 .notes-actions,
 .notes-editor-toolbar,
 .notes-format-toolbar,
 .notes-view-tabs,
 .notes-history-item {
   flex-wrap: wrap;
-}
-.notes-header-actions .notes-import-button {
-  padding: 0 10px;
 }
 .notes-page
   :is(
@@ -175,8 +166,12 @@
   padding: 4px 0;
 }
 .notes-format-toolbar {
-  border-block: 1px solid var(--line);
-  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+  padding: 5px;
+  width: fit-content;
+  box-shadow: 0 3px 14px #0001;
   margin: 20px 0;
   gap: 2px;
 }
@@ -202,7 +197,14 @@
   text-decoration: underline;
   color: var(--accent-strong);
 }
-.notes-content-input img,
+.notes-content-input img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 0.8em;
+  border-radius: var(--radius);
+}
+.notes-content-input pre { white-space: pre-wrap; }
 .notes-attachment img {
   max-width: 100%;
 }
@@ -312,15 +314,12 @@
   .notes-writing-area {
     padding: 24px 0;
   }
-  .notes-header-actions {
-    gap: 1px;
-  }
-  .notes-header-actions .notes-new-button {
+  .notes-page .workspace-actions .notes-new-button {
     font-size: 0;
     padding: 0;
     gap: 0;
   }
-  .notes-header-actions .notes-import-button {
+  .notes-page .workspace-actions .notes-import-button {
     padding: 0;
   }
   .notes-actions {

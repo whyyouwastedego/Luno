@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowDownToLine, FilePlus2, FileText, FileUp, LockKeyhole, LockOpen,
-  Search, Trash2, X, Check, LoaderCircle, Sun, Moon, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, ImagePlus, Paperclip, Star, Pin, RotateCcw, Folder, Plus, Pencil, Link2, History
+  Search, Trash2, X, Check, LoaderCircle, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, ImagePlus, Paperclip, Star, Pin, RotateCcw, Folder, Plus, Pencil, Link2, History
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
-import { Controls } from "../../components/Frame";
+import { WorkspaceHeader } from "../../components/WorkspaceHeader";
 import { useLanguage } from "../../components/LanguageProvider";
+import { exportMarkdown, importMarkdown, pastedImageMarkdown, photoExtension, sanitizeNoteHtml } from "./markdown";
 import "./notes.css";
 
 type NoteRow = {
@@ -72,36 +73,6 @@ async function decryptNote(note: NoteRow, password: string) {
   return JSON.parse(decoder.decode(plain)) as { title: string; content: string };
 }
 
-function sanitizeNoteHtml(value: string) {
-  const parsed = new DOMParser().parseFromString(value, "text/html");
-  const cleanTags = new Set(["P", "BR", "B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BLOCKQUOTE", "CODE", "H1", "H2", "H3", "A"]);
-  const dropTags = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "SVG", "MATH", "FORM"]);
-  const copy = (source: Node, target: Node) => {
-    for (const child of Array.from(source.childNodes)) {
-      if (child.nodeType === Node.TEXT_NODE) { target.appendChild(document.createTextNode(child.textContent || "")); continue; }
-      if (!(child instanceof Element)) continue;
-      if (dropTags.has(child.tagName)) continue;
-      const tag = child.tagName;
-      const element = cleanTags.has(tag) ? document.createElement(tag.toLowerCase()) : document.createDocumentFragment();
-      if (tag === "A" && element instanceof HTMLAnchorElement) {
-        const href = child.getAttribute("href") || "";
-        try {
-          const parsedUrl = new URL(href, window.location.origin);
-          if (href.startsWith("#lnk-note:") || href.startsWith("#luno-note:")) element.setAttribute("href", href);
-          else if (["http:", "https:", "mailto:"].includes(parsedUrl.protocol)) element.href = parsedUrl.href;
-          element.rel = "noopener noreferrer";
-          element.target = "_blank";
-        } catch { /* omit unsafe link targets */ }
-      }
-      copy(child, element);
-      target.appendChild(element);
-    }
-  };
-  const result = document.createElement("div");
-  copy(parsed.body, result);
-  return result.innerHTML;
-}
-
 function downloadFile(filename: string, content: string, type: string) {
   const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
@@ -114,43 +85,6 @@ function downloadFile(filename: string, content: string, type: string) {
 
 function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
-function markdownToHtml(markdown: string) {
-  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
-  const output: string[] = [];
-  let list: "ul" | "ol" | null = null;
-  let paragraph: string[] = [];
-  const inline = (value: string) => escapeHtml(value)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/__([^_]+)__/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/_([^_]+)_/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
-  const flushParagraph = () => {
-    if (paragraph.length) { output.push("<p>" + inline(paragraph.join(" ")) + "</p>"); paragraph = []; }
-  };
-  const closeList = () => { if (list) { output.push("</" + list + ">"); list = null; } };
-  for (const line of lines) {
-    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
-    const bullet = /^\s*[-*+]\s+(.+)$/.exec(line);
-    const numbered = /^\s*\d+[.)]\s+(.+)$/.exec(line);
-    if (!line.trim()) { flushParagraph(); closeList(); continue; }
-    if (heading) { flushParagraph(); closeList(); const level = heading[1].length; output.push("<h" + level + ">" + inline(heading[2]) + "</h" + level + ">"); continue; }
-    if (bullet || numbered) {
-      flushParagraph();
-      const nextList = bullet ? "ul" : "ol";
-      if (list !== nextList) { closeList(); list = nextList; output.push("<" + list + ">"); }
-      output.push("<li>" + inline((bullet || numbered)![1]) + "</li>");
-      continue;
-    }
-    const quote = /^>\s?(.*)$/.exec(line);
-    if (quote) { flushParagraph(); closeList(); output.push("<blockquote>" + inline(quote[1]) + "</blockquote>"); continue; }
-    closeList(); paragraph.push(line.trim());
-  }
-  flushParagraph(); closeList();
-  return output.join("");
 }
 
 export default function NotesPage() {
@@ -686,19 +620,22 @@ export default function NotesPage() {
     let imported = 0;
     const failures: string[] = [];
     try {
+      const photos = Array.from(files).filter(file => photoExtension.test(file.name));
+      if (photos.length === files.length) failures.push("Выбери Markdown-файл вместе с изображениями.");
       for (const file of Array.from(files)) {
+        if (photoExtension.test(file.name)) continue;
         try {
           const extension = file.name.split(".").pop()?.toLowerCase() || "";
           const raw = await file.text();
-          const baseTitle = file.name.replace(/\\.[^.]+$/, "").trim() || "Импортированная заметка";
+          const baseTitle = file.name.replace(/\.[^.]+$/, "").trim() || "Импортированная заметка";
           let title = baseTitle;
           let content = "";
           let encrypted: Record<string, unknown> | null = null;
 
           if (["md", "markdown"].includes(extension)) {
-            const firstHeading = /^#\\s+(.+)$/m.exec(raw);
-            title = firstHeading?.[1]?.trim() || baseTitle;
-            content = markdownToHtml(raw.replace(/^#\\s+.+\\n+/, ""));
+            const note = await importMarkdown(raw, photos);
+            title = note.title || baseTitle;
+            content = note.content;
           } else if (extension === "txt") {
             content = raw.split(/\\r?\\n/).map((line) => line ? "<p>" + escapeHtml(line) + "</p>" : "<p><br></p>").join("");
           } else if (["html", "htm"].includes(extension)) {
@@ -777,7 +714,7 @@ export default function NotesPage() {
       }, null, 2), "application/json");
       return;
     }
-    downloadFile(safeName + ".md", "# " + draft.title + "\n\n" + draft.content, "text/markdown;charset=utf-8");
+    downloadFile(safeName + ".md", "# " + draft.title + "\n\n" + exportMarkdown(draft.content), "text/markdown;charset=utf-8");
   }
 
   const filteredNotes = notes
@@ -949,10 +886,10 @@ export default function NotesPage() {
 
   return (
     <main className="notes-page">
-      <header className="notes-header">
-        <div className="notes-header-left"><Link href="/select" className="notes-back"><ArrowLeft size={16} /> Разделы</Link><span className="notes-header-caption">Заметки</span></div>
-        <div className="notes-header-actions"><input ref={importInput} hidden type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.json" onChange={(event) => { void importNotes(event.currentTarget.files); }} /><button className="notes-import-button" onClick={() => importInput.current?.click()} disabled={busy} title="Импортировать заметки" aria-label="Импортировать заметки"><FileUp size={16} /><span>{busy ? "Импорт…" : "Импорт"}</span></button><Controls languageOnly/><button className="notes-theme-button" onClick={toggleTheme} title="Сменить тему" aria-label="Сменить тему">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><button className="notes-new-button" aria-label="Новая заметка" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button></div>
-      </header>
+      <WorkspaceHeader title={locale === "en" ? "Notes" : "Заметки"} theme={theme} onThemeChange={toggleTheme}>
+        <input ref={importInput} hidden type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.json,.png,.jpg,.jpeg,.gif,.webp,.avif" onChange={(event) => { void importNotes(event.currentTarget.files); }} /><button className="notes-import-button" onClick={() => importInput.current?.click()} disabled={busy} title="Для локальных фото выбери Markdown и изображения вместе" aria-label="Импортировать заметки"><FileUp size={16} /><span>{busy ? "Импорт…" : "Импорт"}</span></button>
+        <button className="notes-new-button" aria-label="Новая заметка" onClick={createNote}><FilePlus2 size={16} /> Новая заметка</button>
+      </WorkspaceHeader>
       <div className={"notes-layout " + (mobileNoteListOpen ? "is-mobile-list" : "is-mobile-editor")}>
         <aside className="notes-sidebar">
           <div className="notes-sidebar-heading"><span>Все заметки</span><span>{notes.length}</span></div>
@@ -1018,7 +955,12 @@ export default function NotesPage() {
                 <input ref={imageInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
                 <input ref={fileInput} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.docx,.xlsx,.zip" multiple onChange={(e) => { void addAttachments(e.target.files); e.currentTarget.value = ""; }} />
               </div>
-              <div ref={editorRef} className="notes-content-input" role="textbox" aria-multiline="true" aria-label={locale==="en"?"Note body":"Текст заметки"} dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder={locale==="en"?"Start writing…":"Начни записывать…"} onInput={(event) => {
+              <div ref={editorRef} className="notes-content-input" role="textbox" aria-multiline="true" aria-label={locale==="en"?"Note body":"Текст заметки"} dir="ltr" contentEditable={!draft.is_encrypted} suppressContentEditableWarning data-placeholder={locale==="en"?"Start writing…":"Начни записывать…"}
+               onPaste={(event) => {
+                 const html = pastedImageMarkdown(event.clipboardData.getData("text/plain"));
+                 if (html && document.execCommand("insertHTML", false, html)) event.preventDefault();
+               }}
+               onInput={(event) => {
                  const content = event.currentTarget.innerHTML;
                  markDirty();
                  setDraft((current) => current ? { ...current, content } : current);
