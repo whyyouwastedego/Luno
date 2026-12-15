@@ -20,6 +20,17 @@ const LEGACY_STORAGE_KEY = "luno-board-scene";
 const BOARD_NAME_KEY = "lnk-board-name";
 const LEGACY_BOARD_NAME_KEY = "luno-board-name";
 const EMPTY_SCENE = { elements: [], appState: { viewBackgroundColor: "#f6f5f0", gridSize: 20 }, files: {} };
+const BOARD_DB_NAME = "lnk-board-local";
+const BOARD_DB_STORE = "snapshots";
+const BOARD_BUCKET = "board-assets";
+function openBoardDb(): Promise<IDBDatabase> { return new Promise((resolve, reject) => { const request = indexedDB.open(BOARD_DB_NAME, 1); request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains(BOARD_DB_STORE)) request.result.createObjectStore(BOARD_DB_STORE); }; request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
+async function writeLocalScene(scene: any, name: string) { const db = await openBoardDb(); await new Promise<void>((resolve, reject) => { const tx = db.transaction(BOARD_DB_STORE, "readwrite"); tx.objectStore(BOARD_DB_STORE).put({ scene, name, savedAt: Date.now() }, "current"); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); }); db.close(); }
+async function readLocalScene(): Promise<{ scene: any; name: string } | null> { const db = await openBoardDb(); const result = await new Promise<any>((resolve, reject) => { const request = db.transaction(BOARD_DB_STORE, "readonly").objectStore(BOARD_DB_STORE).get("current"); request.onsuccess = () => resolve(request.result ?? null); request.onerror = () => reject(request.error); }); db.close(); return result; }
+function dataUrlToBlob(dataUrl: string): Blob { const parts = dataUrl.split(","); const mime = parts[0].match(/data:([^;]+)/)?.[1] || "application/octet-stream"; const binary = atob(parts[1] || ""); const bytes = new Uint8Array(binary.length); for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i); return new Blob([bytes], { type: mime }); }
+function blobToDataUrl(blob: Blob): Promise<string> { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(reader.error); reader.readAsDataURL(blob); }); }
+async function prepareCloudScene(scene: any, supabase: any, userId: string) { const files: Record<string, any> = {}; for (const [fileId, file] of Object.entries(scene.files || {}) as Array<[string, any]>) { if (file?.dataURL?.startsWith("data:")) { const blob = dataUrlToBlob(file.dataURL); const mime = blob.type || file.mimeType || "image/png"; const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : mime === "image/gif" ? "gif" : mime === "image/svg+xml" ? "svg" : "png"; const storagePath = userId + "/" + fileId + "." + ext; const result = await supabase.storage.from(BOARD_BUCKET).upload(storagePath, blob, { contentType: mime, upsert: true }); if (result.error) throw result.error; const metadata = { ...file }; delete metadata.dataURL; files[fileId] = { ...metadata, storagePath }; } else files[fileId] = file; } return { ...scene, files }; }
+async function restoreCloudScene(scene: any, supabase: any) { const files: Record<string, any> = {}; for (const [fileId, file] of Object.entries(scene.files || {}) as Array<[string, any]>) { if (file?.storagePath && !file.dataURL) { const result = await supabase.storage.from(BOARD_BUCKET).download(file.storagePath); if (result.error) throw result.error; files[fileId] = { ...file, dataURL: await blobToDataUrl(result.data) }; } else files[fileId] = file; } return { ...scene, files }; }
+
 
 function validateBoardEmbed(value: string) {
   try {
@@ -187,8 +198,9 @@ export default function BoardWorkspace() {
       while (pendingSaveRef.current) {
         const snapshot = pendingSaveRef.current;
         pendingSaveRef.current = null;
+        const cloudScene = await prepareCloudScene(snapshot.scene, supabase, userId);
         const { error } = await supabase.from("user_boards").upsert({
-          user_id: userId, board_name: snapshot.name, scene: snapshot.scene,
+          user_id: userId, board_name: snapshot.name, scene: cloudScene,
           updated_at: new Date().toISOString(),
         }, { onConflict: "user_id" });
         if (error) throw error;
@@ -258,8 +270,9 @@ export default function BoardWorkspace() {
         if (queryError) throw queryError;
 
       if (cloudBoard?.scene && Array.isArray(cloudBoard.scene.elements)) {
-        sceneRef.current = cloudBoard.scene;
-        setInitialData(cloudBoard.scene);
+        const restoredScene = await restoreCloudScene(cloudBoard.scene, supabase);
+        sceneRef.current = restoredScene;
+        setInitialData(restoredScene);
         const cloudName = (cloudBoard.board_name || "Моё пространство").trim();
         boardNameRef.current = cloudName;
         setBoardName(cloudName);
@@ -269,15 +282,7 @@ export default function BoardWorkspace() {
       } else {
         let localScene = EMPTY_SCENE;
         let localName = window.localStorage.getItem(BOARD_NAME_KEY)?.trim() || "Моё пространство";
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.elements)) localScene = parsed;
-          }
-        } catch {
-          window.localStorage.removeItem(STORAGE_KEY);
-        }
+        try { const snapshot = await readLocalScene(); if (snapshot?.scene && Array.isArray(snapshot.scene.elements)) { localScene = snapshot.scene; localName = snapshot.name || localName; } else { const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY); if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed.elements)) localScene = parsed; } } } catch (error) { console.warn("Could not read local board recovery snapshot:", error); }
         sceneRef.current = localScene;
         boardNameRef.current = localName;
         setInitialData(localScene);
@@ -336,7 +341,7 @@ export default function BoardWorkspace() {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
+        void writeLocalScene(sceneRef.current, boardNameRef.current);
         window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
       } catch (error) {
         console.warn("lnk board recovery snapshot could not be flushed:", error);
@@ -353,7 +358,7 @@ export default function BoardWorkspace() {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
+      void writeLocalScene(sceneRef.current, boardNameRef.current);
       window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
     } catch (error) {
       console.warn("lnk board recovery snapshot could not be flushed:", error);
@@ -391,7 +396,7 @@ export default function BoardWorkspace() {
     if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
     localSaveTimer.current = setTimeout(() => {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sceneRef.current));
+        void writeLocalScene(sceneRef.current, boardNameRef.current);
         window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
       } catch (error) {
         console.warn("lnk local recovery copy could not be updated:", error);
