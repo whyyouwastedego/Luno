@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, LoaderCircle, MailCheck } from "lucide-react";
+import { ArrowRight, LoaderCircle, MailCheck } from "lucide-react";
+import { Foot, Mast } from "./Frame";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
@@ -12,7 +13,9 @@ type Stage = "credentials" | "email-sent" | "complete";
 function getDestination() {
   if (typeof window === "undefined") return "/select";
   const requested = new URLSearchParams(window.location.search).get("next");
-  return requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/select";
+  return requested?.startsWith("/") && !requested.startsWith("//")
+    ? requested
+    : "/select";
 }
 
 export default function AuthPage({ mode }: AuthPageProps) {
@@ -26,10 +29,19 @@ export default function AuthPage({ mode }: AuthPageProps) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("lnk-theme") ?? window.localStorage.getItem("luno-theme");
-    if (saved) { try { window.localStorage.setItem("lnk-theme", saved); } catch (error) { console.warn("Could not migrate theme preference:", error); } }
+    const saved =
+      window.localStorage.getItem("lnk-theme") ??
+      window.localStorage.getItem("luno-theme");
+    if (saved) {
+      try {
+        window.localStorage.setItem("lnk-theme", saved);
+      } catch (error) {
+        console.warn("Could not migrate theme preference:", error);
+      }
+    }
     window.localStorage.removeItem("luno-theme");
-    document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme =
+      saved === "dark" ? "dark" : "light";
 
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
@@ -39,11 +51,13 @@ export default function AuthPage({ mode }: AuthPageProps) {
       if (active && data.session) router.replace(getDestination());
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (active && event === "SIGNED_IN" && session) {
-        router.replace(getDestination());
-      }
-    });
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        if (active && event === "SIGNED_IN" && session) {
+          router.replace(getDestination());
+        }
+      },
+    );
 
     return () => {
       active = false;
@@ -57,7 +71,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
     setNotice("");
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
-      setError("Supabase ещё не настроен. Проверьте NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY в переменных окружения сайта.");
+      setError(
+        "Supabase ещё не настроен. Проверьте NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY в переменных окружения сайта.",
+      );
       return;
     }
 
@@ -67,7 +83,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/login?next=/select` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/login?next=/select`,
+          },
         });
         if (signUpError) throw signUpError;
 
@@ -76,7 +94,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
           return;
         }
         setStage("email-sent");
-        setNotice("Мы отправили письмо со ссылкой для подтверждения на вашу почту.");
+        setNotice(
+          "Мы отправили письмо со ссылкой для подтверждения на вашу почту.",
+        );
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -86,97 +106,145 @@ export default function AuthPage({ mode }: AuthPageProps) {
         router.replace(getDestination());
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Не удалось выполнить запрос. Попробуйте ещё раз.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Не удалось выполнить запрос. Попробуйте ещё раз.",
+      );
     } finally {
       setLoading(false);
     }
   }
 
-  const title = stage === "email-sent"
-    ? "Проверь почту"
-    : stage === "complete"
-      ? "С возвращением"
-      : isSignup ? "Создать аккаунт" : "С возвращением";
+  const title =
+    stage === "email-sent"
+      ? "Проверь почту"
+      : stage === "complete"
+        ? "С возвращением"
+        : isSignup
+          ? "Создать аккаунт"
+          : "С возвращением";
 
-  const subtitle = stage === "email-sent"
-    ? "Остался один шаг до твоего пространства."
-    : isSignup
-      ? "Сохраняй идеи и возвращайся к ним в любой момент."
-      : "Продолжай с того места, где остановился.";
+  const subtitle =
+    stage === "email-sent"
+      ? "Остался один шаг до твоего пространства."
+      : isSignup
+        ? "Сохраняй идеи и возвращайся к ним в любой момент."
+        : "Продолжай с того места, где остановился.";
 
   return (
     <main className="auth-page">
-      <header className="auth-header">
-        <Link className="auth-brand" href="/" aria-label="lnk67 — главная">
-          <span className="lnk-wordmark">lnk67</span>
-          <span className="auth-brand-caption">пространство для идей</span>
-        </Link>
-        <Link className="auth-back" href="/">
-          <ArrowLeft size={17} strokeWidth={1.8} />
-          <span>На главную</span>
-        </Link>
-      </header>
+      <Mast />
 
-      <section className="auth-main" aria-label={isSignup ? "Регистрация" : "Вход"}>
-        <div className="auth-card">
-          <div className="auth-form-wrap">
-            <h1 className="auth-title">{title}</h1>
-            <p className="auth-lead">{subtitle}</p>
-
-            {stage === "credentials" && (
-              <form className="auth-form" onSubmit={handleCredentials}>
-                <label className="auth-field">
-                  <span className="sr-only">Email</span>
-                  <input type="email" name="email" placeholder="Email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-                </label>
-                <label className="auth-field">
-                  <span className="sr-only">Пароль</span>
-                  <input type="password" name="password" placeholder={isSignup ? "Придумайте пароль" : "Пароль"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />
-                </label>
-                <button className="auth-submit" type="submit" disabled={loading}>
-                  {loading ? <LoaderCircle className="auth-spinner" size={16} /> : <>{isSignup ? "Создать аккаунт" : "Войти"} <ArrowRight size={16} /></>}
-                </button>
-              </form>
-            )}
-
-            {stage === "email-sent" && (
-              <div className="auth-complete">
-                <div className="auth-mail-icon"><MailCheck size={27} strokeWidth={1.4} /></div>
-                <p className="auth-description">{notice}</p>
-                <p className="auth-description"><strong>{email}</strong></p>
-                <p className="auth-description">Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт. После подтверждения ты сможешь выбрать раздел lnk.</p>
-                <button className="auth-text-button" type="button" onClick={() => { setStage("credentials"); setError(""); setNotice(""); }}>
-                  Вернуться к регистрации
-                </button>
-              </div>
-            )}
-
-            {stage === "complete" && (
-              <div className="auth-complete">
-                <p className="auth-description">{notice || "Перенаправляем в твоё пространство…"}</p>
-                <Link className="auth-submit auth-home-button" href="/board">Открыть доску <ArrowRight size={15} /></Link>
-              </div>
-            )}
-
-            {error && <p className="auth-error" role="alert">{error}</p>}
-          </div>
+      <section
+        className="auth-main"
+        aria-label={isSignup ? "Регистрация" : "Вход"}
+      >
+        <div>
+          <span className="kicker">lnk67</span>
+          <h1 className="auth-title">{title}</h1>
+          <p className="auth-lead">{subtitle}</p>
         </div>
+        <div className="auth-form-wrap">
+          {stage === "credentials" && (
+            <form className="auth-form" onSubmit={handleCredentials}>
+              <label className="auth-field">
+                <span>Email</span>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="auth-field">
+                <span>Пароль</span>
+                <input
+                  type="password"
+                  name="password"
+                  placeholder={isSignup ? "Придумайте пароль" : "Пароль"}
+                  autoComplete={isSignup ? "new-password" : "current-password"}
+                  minLength={8}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
+              </label>
+              <button className="auth-submit" type="submit" disabled={loading}>
+                {loading ? (
+                  <LoaderCircle className="auth-spinner" size={16} />
+                ) : (
+                  <>
+                    {isSignup ? "Создать аккаунт" : "Войти"}{" "}
+                    <ArrowRight size={16} />
+                  </>
+                )}
+              </button>
+            </form>
+          )}
 
-        {stage === "credentials" && (
-          <div className="auth-below">
-            <Link className="auth-switch" href={isSignup ? "/login" : "/signup"}>
-              {isSignup ? "Уже есть аккаунт? Войти" : "Впервые в lnk67? Создать аккаунт"} <ArrowRight size={14} />
-            </Link>
-            <span className="auth-microcopy">Просто идеи. Одно пространство.</span>
-          </div>
-        )}
-        {stage === "email-sent" && <div className="auth-below"><span className="auth-microcopy">Письмо отправлено на указанный адрес</span></div>}
+          {stage === "email-sent" && (
+            <div className="auth-complete">
+              <div className="auth-mail-icon">
+                <MailCheck size={27} strokeWidth={1.4} />
+              </div>
+              <p className="auth-description">{notice}</p>
+              <p className="auth-description">
+                <strong>{email}</strong>
+              </p>
+              <p className="auth-description">
+                Открой письмо и перейди по ссылке, чтобы подтвердить аккаунт.
+                После подтверждения ты сможешь выбрать раздел lnk.
+              </p>
+              <button
+                className="auth-text-button"
+                type="button"
+                onClick={() => {
+                  setStage("credentials");
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                Вернуться к регистрации
+              </button>
+            </div>
+          )}
+
+          {stage === "complete" && (
+            <div className="auth-complete">
+              <p className="auth-description">
+                {notice || "Перенаправляем в твоё пространство…"}
+              </p>
+              <Link className="auth-submit auth-home-button" href="/board">
+                Открыть доску <ArrowRight size={15} />
+              </Link>
+            </div>
+          )}
+
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+          {stage === "credentials" && (
+            <div className="auth-below">
+              <Link
+                className="auth-switch"
+                href={isSignup ? "/login" : "/signup"}
+              >
+                {isSignup
+                  ? "Уже есть аккаунт? Войти"
+                  : "Впервые в lnk67? Создать аккаунт"}{" "}
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          )}
+        </div>
       </section>
-
-      <footer className="auth-footer">
-        <a href="mailto:hello@luno.space">Обратная связь</a>
-        <span className="auth-footer-rule" />
-      </footer>
+      <Foot />
     </main>
   );
 }

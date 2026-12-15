@@ -1,598 +1,220 @@
-.lnk-board-page{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;min-width:320px;min-height:0;overflow:hidden;background:var(--page);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.lnk-board-header{height:76px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(20px,4vw,64px);border-bottom:1px solid var(--line);background:var(--page)}
-.lnk-board-brand-area,.lnk-board-controls{display:flex;align-items:center;gap:18px;min-width:0}
-.lnk-board-brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap;color:var(--text);text-decoration:none}.lnk-board-brand>span{font-size:20px;font-weight:760;letter-spacing:-.8px}.lnk-board-brand small{font-size:11px;color:var(--subtle)}
-.lnk-board-divider{width:1px;height:28px;background:var(--line)}
-.lnk-board-title{display:flex;flex-direction:column;gap:3px;white-space:nowrap}.lnk-board-title strong{font-size:13px;font-weight:700}.lnk-board-title small{font-size:10px;color:var(--subtle)}
-.lnk-board-controls{gap:12px}
-.lnk-board-save-status{display:flex;align-items:center;gap:8px;color:var(--subtle);font-size:11px;white-space:nowrap}.lnk-board-save-status i{width:6px;height:6px;border-radius:50%;background:#79b99a}
-.lnk-board-theme,.lnk-board-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;color:var(--text);font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease}
-.lnk-board-theme{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%}.lnk-board-theme:hover,.lnk-board-back:hover{background:var(--surface)}
-.lnk-board-back{text-decoration:none}
-.lnk-board-canvas{position:relative;flex:1;min-width:0;min-height:0;background:var(--page)}
-.lnk-board-canvas .excalidraw{--color-primary:var(--accent-strong);--color-primary-darker:#7864d8;--color-primary-darkest:#6652c4;--island-bg-color:var(--page);--popup-bg-color:var(--page);--button-gray-1:var(--surface);height:100%}
-.lnk-board-canvas .excalidraw .App-menu_top{background:var(--page)}
-.lnk-board-canvas .excalidraw .Island{border-color:var(--line);box-shadow:0 8px 28px rgba(50,40,90,.08)}
-.lnk-board-loading{height:100%;display:grid;place-items:center;color:var(--subtle);font-size:13px}
-.lnk-board-page button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
-@media(max-width:700px){.lnk-board-header{height:auto;min-height:68px;padding:10px 16px;gap:12px}.lnk-board-brand-area{gap:12px}.lnk-board-title small,.lnk-board-divider{display:none}.lnk-board-controls{gap:7px}.lnk-board-save-status{font-size:9px}.lnk-board-back{font-size:0;padding:0 9px}.lnk-board-back svg{width:16px;height:16px}}
-@media(max-width:420px){.lnk-board-brand small{display:none}.lnk-board-brand>span{font-size:18px}.lnk-board-title strong{font-size:11px}.lnk-board-save-status{max-width:112px;overflow:hidden;text-overflow:ellipsis}}
-
-
-.lnk-board-canvas{position:relative;isolation:isolate;overflow:hidden}
-.lnk-board-canvas>.excalidraw,
-.lnk-board-canvas .excalidraw{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-width:0;min-height:0}
-.lnk-board-canvas .excalidraw .App{width:100%;height:100%;min-width:0;min-height:0}
-.lnk-board-canvas .excalidraw .App-menu_top{z-index:5}
-
-
-
-.lnk-board-canvas .excalidraw [data-testid="library-button"],
-.lnk-board-canvas .excalidraw [data-testid="library-menu"],
-.lnk-board-canvas .excalidraw .library-button,
-.lnk-board-canvas .excalidraw .library-menu,
-.lnk-board-canvas .excalidraw button[aria-label*="Библиотек"],
-.lnk-board-canvas .excalidraw button[title*="Библиотек"],
-.lnk-board-canvas .excalidraw a[aria-label*="Библиотек"],
-.lnk-board-canvas .excalidraw a[title*="Библиотек"]{display:none!important}
-
-
-
-.lnk-board-canvas .excalidraw .App-toolbar {
-  background: var(--page) !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 8px 28px rgba(38, 31, 65, .10) !important;
-  padding: 6px !important;
-  gap: 4px !important;
+.lnk-board-page {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.lnk-board-canvas .excalidraw .App-toolbar__extra-tools-trigger,
-.lnk-board-canvas .excalidraw .ToolIcon {
-  border-radius: 10px !important;
+.lnk-board-brand-area,
+.lnk-board-controls,
+.lnk-board-name-form,
+.lnk-board-header .lnk-board-name-edit,
+.lnk-minimap__heading,
+.lnk-minimap__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
-.lnk-board-canvas .excalidraw .ToolIcon {
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-  margin: 0 1px !important;
-  color: var(--muted) !important;
-  transition: background-color .16s ease, color .16s ease, transform .16s ease !important;
+.lnk-board-brand-area {
+  flex: 1;
 }
-.lnk-board-canvas .excalidraw .ToolIcon:hover,
-.lnk-board-canvas .excalidraw .App-toolbar__extra-tools-trigger:hover {
-  background: var(--surface) !important;
-  color: var(--text) !important;
+.lnk-board-brand {
+  font: 700 23px var(--heading);
+  letter-spacing: -0.07em;
 }
-.lnk-board-canvas .excalidraw .ToolIcon:active {
-  transform: scale(.96);
+.lnk-board-divider {
+  height: 26px;
+  border-left: 1px solid var(--line);
+  margin: 0 12px;
 }
-.lnk-board-canvas .excalidraw .ToolIcon__icon,
-.lnk-board-canvas .excalidraw .ToolIcon__icon svg,
-.lnk-board-canvas .excalidraw .App-toolbar__extra-tools-trigger svg {
-  width: 19px !important;
-  height: 19px !important;
+.lnk-board-title {
+  min-width: 0;
+  flex: 1;
 }
-.lnk-board-canvas .excalidraw .ToolIcon__icon svg {
-  stroke-width: 1.7 !important;
+.lnk-board-title small {
+  display: none;
 }
-.lnk-board-canvas .excalidraw .ToolIcon[aria-pressed="true"],
-.lnk-board-canvas .excalidraw .ToolIcon.active {
-  background: color-mix(in srgb, var(--accent) 30%, var(--surface)) !important;
-  color: var(--accent-strong) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-strong) 18%, transparent) !important;
-}
-.lnk-board-canvas .excalidraw .ToolIcon__keybinding {
-  color: var(--subtle) !important;
-  font-size: 9px !important;
-  opacity: .7;
-}
-.lnk-board-canvas .excalidraw .App-toolbar__extra-tools-trigger {
-  width: 38px !important;
-  height: 38px !important;
-  color: var(--muted) !important;
-}
-:root[data-theme="dark"] .lnk-board-canvas .excalidraw .App-toolbar {
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .28) !important;
-}
-@media (max-width: 700px) {
-  .lnk-board-canvas .excalidraw .App-toolbar {
-    border-radius: 13px !important;
-    padding: 4px !important;
-    max-width: calc(100vw - 20px);
-    overflow-x: auto;
-  }
-  .lnk-board-canvas .excalidraw .ToolIcon {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-  }
-}
-
-
-
-.lnk-board-canvas .excalidraw .App-menu_top {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-.lnk-board-canvas .excalidraw .App-menu_top::before,
-.lnk-board-canvas .excalidraw .App-menu_top::after {
-  content: none !important;
-  display: none !important;
-}
-
-
-.lnk-board-canvas .excalidraw [data-testid*="library" i],
-.lnk-board-canvas .excalidraw [aria-label*="library" i],
-.lnk-board-canvas .excalidraw [title*="library" i],
-.lnk-board-canvas .excalidraw [aria-label*="библиотек" i],
-.lnk-board-canvas .excalidraw [title*="библиотек" i],
-.lnk-board-canvas .excalidraw .library-button,
-.lnk-board-canvas .excalidraw .library-menu {
-  display: none !important;
-}
-
-
-/* Hide upstream help and community-link panels; keep the lnk canvas/tools intact. */
-.lnk-board-canvas .excalidraw .HelpDialog,
-.lnk-board-canvas .excalidraw [class*="HelpDialog"],
-.lnk-board-canvas .excalidraw [data-testid*="help-dialog"],
-.lnk-board-canvas .excalidraw [aria-label*="Help"],
-.lnk-board-canvas .excalidraw [aria-label*="Помощ"] {
-  display: none !important;
-}
-
-/* Remove external links that advertise the underlying editor. */
-.lnk-board-canvas .excalidraw a[href*="excalidraw.com"],
-.lnk-board-canvas .excalidraw a[href*="github.com/excalidraw"],
-.lnk-board-canvas .excalidraw a[href*="discord.gg"],
-.lnk-board-canvas .excalidraw a[href*="discord.com/invite"],
-.lnk-board-canvas .excalidraw a[href*="twitter.com/excalidraw"],
-.lnk-board-canvas .excalidraw a[href*="x.com/excalidraw"] {
-  display: none !important;
-}
-.lnk-board-canvas .excalidraw li:has(> a[href*="excalidraw.com"]),
-.lnk-board-canvas .excalidraw li:has(> a[href*="github.com/excalidraw"]),
-.lnk-board-canvas .excalidraw li:has(> a[href*="discord.gg"]),
-.lnk-board-canvas .excalidraw li:has(> a[href*="discord.com/invite"]),
-.lnk-board-canvas .excalidraw li:has(> a[href*="twitter.com/excalidraw"]),
-.lnk-board-canvas .excalidraw li:has(> a[href*="x.com/excalidraw"]) {
-  display: none !important;
-}
-
-
-/* lnk polish: remove the upstream community-links group, including its heading. */
-.lnk-board-canvas .excalidraw [class*="dropdown-menu-group"]:has(a[href*="github.com/excalidraw"]),
-.lnk-board-canvas .excalidraw [class*="dropdown-menu-group"]:has(a[href*="discord"]),
-.lnk-board-canvas .excalidraw [class*="dropdown-menu-group"]:has(a[href*="x.com/excalidraw"]),
-.lnk-board-canvas .excalidraw [class*="dropdown-menu-item"]:has(a[href*="github.com/excalidraw"]),
-.lnk-board-canvas .excalidraw [class*="dropdown-menu-item"]:has(a[href*="discord"]),
-.lnk-board-canvas .excalidraw [class*="dropdown-menu-item"]:has(a[href*="x.com/excalidraw"]),
-.lnk-board-canvas .excalidraw div:has(> h3 + ul a[href*="github.com/excalidraw"]),
-.lnk-board-canvas .excalidraw div:has(> h4 + ul a[href*="github.com/excalidraw"]) {
-  display: none !important;
-}
-
-/* Compact, aligned zoom and history controls in the bottom-left corner. */
-.lnk-board-canvas .excalidraw .App-bottom-bar,
-.lnk-board-canvas .excalidraw .zoom-actions,
-.lnk-board-canvas .excalidraw .undo-redo-buttons {
-  display: flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-}
-
-.lnk-board-canvas .excalidraw .zoom-actions,
-.lnk-board-canvas .excalidraw .undo-redo-buttons {
-  padding: 4px !important;
-  min-height: 38px !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 12px !important;
-  background: var(--page) !important;
-  box-shadow: 0 4px 16px rgba(38, 31, 65, .09) !important;
-}
-
-.lnk-board-canvas .excalidraw .zoom-actions button,
-.lnk-board-canvas .excalidraw .undo-redo-buttons button,
-.lnk-board-canvas .excalidraw .zoom-button {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 30px !important;
-  min-width: 30px !important;
-  height: 30px !important;
-  min-height: 30px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--muted) !important;
-}
-
-.lnk-board-canvas .excalidraw .zoom-actions button:hover,
-.lnk-board-canvas .excalidraw .undo-redo-buttons button:hover,
-.lnk-board-canvas .excalidraw .zoom-button:hover {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-}
-
-.lnk-board-canvas .excalidraw .zoom-actions .zoom-text,
-.lnk-board-canvas .excalidraw .zoom-actions [class*="zoom-text"] {
-  min-width: 38px !important;
-  padding: 0 4px !important;
-  color: var(--subtle) !important;
-  font-size: 11px !important;
-  font-variant-numeric: tabular-nums !important;
-  text-align: center !important;
-}
-
-.lnk-board-canvas .excalidraw .undo-redo-buttons {
-  margin-left: 6px !important;
-}
-
-:root[data-theme="dark"] .lnk-board-canvas .excalidraw .zoom-actions,
-:root[data-theme="dark"] .lnk-board-canvas .excalidraw .undo-redo-buttons {
-  box-shadow: 0 4px 18px rgba(0, 0, 0, .24) !important;
-}
-
-
-/* Small, low-contrast attribution beside the board subtitle. */
-.lnk-board-powered {
-  margin-left: 5px;
-  color: var(--subtle);
-  font-size: 9px;
-  font-weight: 450;
-  letter-spacing: .01em;
-  white-space: nowrap;
-  opacity: .78;
-}
-
-
-/* lnk lavender accents and editable canvas title. */
-.lnk-board-name-row { display:flex; align-items:center; min-width:0; }
 .lnk-board-name-edit {
-  display:inline-flex; align-items:center; gap:7px; min-width:0;
-  padding:4px 6px; margin:-4px -6px; border:1px solid transparent;
-  border-radius:8px; background:transparent; color:var(--text);
-  cursor:pointer; text-align:left; transition:background .18s ease,border-color .18s ease;
+  max-width: 100%;
 }
-.lnk-board-name-edit strong { overflow:hidden; text-overflow:ellipsis; }
-.lnk-board-name-edit svg { flex:0 0 auto; color:var(--accent-strong); opacity:0; transition:opacity .18s ease; }
-.lnk-board-name-edit:hover { background:var(--surface); border-color:var(--line); }
-.lnk-board-name-edit:hover svg, .lnk-board-name-edit:focus-visible svg { opacity:1; }
-.lnk-board-name-form { display:flex; align-items:center; gap:4px; }
+.lnk-board-name-edit strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .lnk-board-name-form input {
-  width:min(260px,35vw); min-width:120px; height:30px; padding:0 9px;
-  border:1px solid var(--accent-strong); border-radius:8px;
-  outline:none; background:var(--surface); color:var(--text);
-  font:600 13px Inter,ui-sans-serif,system-ui,sans-serif;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px;
+  width: min(320px, 100%);
 }
-.lnk-board-name-form button {
-  display:grid; place-items:center; width:28px; height:28px;
-  border:1px solid var(--line); border-radius:8px;
-  background:color-mix(in srgb,var(--accent) 25%,var(--surface));
-  color:var(--accent-strong); cursor:pointer;
+.lnk-board-sync {
+  font-size: 12px;
+  color: var(--ink);
 }
-.lnk-board-name-form button:hover { background:color-mix(in srgb,var(--accent) 42%,var(--surface)); }
-.lnk-board-theme,.lnk-board-back {
-  border-color:color-mix(in srgb,var(--accent) 38%,var(--line));
-  background:color-mix(in srgb,var(--accent) 12%,var(--page));
+.lnk-board-sync.is-error {
+  color: var(--text);
+  text-decoration: underline;
 }
-.lnk-board-theme:hover,.lnk-board-back:hover {
-  border-color:var(--accent); background:color-mix(in srgb,var(--accent) 27%,var(--surface));
+.lnk-board-controls {
+  flex-wrap: wrap;
+}
+.lnk-board-home {
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+  margin-left: 10px;
+}
+.lnk-board-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  isolation: isolate;
 }
 .lnk-board-canvas .excalidraw {
-  --color-primary:var(--accent-strong);
-  --color-primary-darker:#7864d8;
-  --color-primary-darkest:#6652c4;
-  --button-bg:color-mix(in srgb,var(--accent) 24%,var(--surface));
-  --button-hover-bg:color-mix(in srgb,var(--accent) 38%,var(--surface));
-  --button-active-bg:color-mix(in srgb,var(--accent) 48%,var(--surface));
+  height: 100%;
+  --color-primary: var(--accent-strong);
+  --color-primary-darker: var(--text);
+  --color-primary-light: var(--selected);
+  --color-primary-light-darker: var(--selected);
+  --color-surface-primary: var(--surface);
+  --color-surface-low: var(--page);
+  --color-surface-mid: var(--line);
+  --color-on-surface: var(--text);
+  --button-hover-bg: var(--selected);
+  --button-active-bg: var(--selected);
+  --island-bg-color: var(--surface);
+  --default-border-color: var(--line);
+  --border-radius-md: 4px;
+  --border-radius-lg: 5px;
 }
-.lnk-board-canvas .excalidraw button,
-.lnk-board-canvas .excalidraw [role="button"] {
-  accent-color:var(--accent-strong);
+.lnk-board-canvas
+  .excalidraw
+  :is(.Island, .dropdown-menu-container, .context-menu, .lnk-minimap__panel) {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: 0 3px 14px #0001;
 }
-.lnk-board-canvas .excalidraw .ToolIcon[aria-pressed="true"],
-.lnk-board-canvas .excalidraw .ToolIcon.active {
-  background:color-mix(in srgb,var(--accent) 34%,var(--surface)) !important;
-  color:var(--accent-strong) !important;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-strong) 28%,transparent) !important;
+.lnk-board-canvas
+  .excalidraw
+  :is(
+    .library-button,
+    .library-menu,
+    [data-testid="library-button"],
+    .help-icon
+  ) {
+  display: none;
 }
-@media(max-width:700px) {
-  .lnk-board-name-edit strong { max-width:145px; }
-  .lnk-board-name-form input { width:130px; }
+.lnk-board-canvas .excalidraw .lnk-board-toolbar-card {
+  background: transparent;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
 }
-
-/* Editable board title and lnk lavender accents. */
-.lnk-board-name-edit{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:4px 6px;margin:-4px -6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);cursor:pointer;text-align:left}
-.lnk-board-name-edit strong{overflow:hidden;text-overflow:ellipsis}
-.lnk-board-name-edit svg{color:var(--accent-strong);opacity:0;transition:opacity .18s ease}
-.lnk-board-name-edit:hover,.lnk-board-name-edit:focus-visible{background:var(--surface);border-color:var(--line)}
-.lnk-board-name-edit:hover svg,.lnk-board-name-edit:focus-visible svg{opacity:1}
-.lnk-board-name-form{display:flex;align-items:center;gap:4px}
-.lnk-board-name-form input{width:min(250px,32vw);min-width:120px;height:30px;padding:0 9px;border:1px solid var(--accent-strong);border-radius:8px;outline:none;background:var(--surface);color:var(--text);font:600 13px Inter,ui-sans-serif,system-ui,sans-serif}
-.lnk-board-name-form button{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--accent) 25%,var(--surface));color:var(--accent-strong);cursor:pointer}
-.lnk-board-name-form button:hover{background:color-mix(in srgb,var(--accent) 42%,var(--surface))}
-.lnk-board-theme,.lnk-board-back{border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
-.lnk-board-theme:hover,.lnk-board-back:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--surface))}
-@media(max-width:700px){.lnk-board-name-edit strong{max-width:145px}.lnk-board-name-form input{width:130px}}
-
-/* Hide the canvas library entry regardless of the UI-kit wrapper used. */
-.lnk-board-canvas [data-testid*="library" i],
-.lnk-board-canvas [aria-label*="библиотек" i],
-.lnk-board-canvas [title*="библиотек" i],
-.lnk-board-canvas [aria-label*="library" i],
-.lnk-board-canvas [title*="library" i],
-.lnk-board-canvas [data-testid*="library" i]{
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
+.lnk-board-canvas .excalidraw .lnk-board-toolbar-card:hover {
+  background: var(--selected);
 }
-
-
-/* Refined lnk header: quiet, editorial and tool-first. */
-.lnk-board-header{
-  height:64px;
-  min-height:64px;
-  padding:0 clamp(22px,3.4vw,56px);
-  gap:24px;
-  border-bottom:1px solid var(--line);
-}
-.lnk-board-brand-area{
-  flex:1 1 auto;
-  gap:0;
-}
-.lnk-board-title{gap:4px}
-.lnk-board-title strong{
-  font-size:14px;
-  font-weight:650;
-  letter-spacing:-.02em;
-}
-.lnk-board-title small{
-  font-size:10px;
-  letter-spacing:.01em;
-}
-.lnk-board-controls{gap:22px}
-.lnk-board-theme{
-  width:32px;
-  height:32px;
-  min-height:32px;
-  padding:0;
-  border:0;
-  border-radius:8px;
-  background:transparent;
-  color:var(--muted);
-}
-.lnk-board-theme:hover{
-  border:0;
-  background:var(--surface);
-  color:var(--text);
-}
-.lnk-board-back{
-  min-height:32px;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  color:var(--muted);
-  font-size:12px;
-  font-weight:550;
-  letter-spacing:0;
-  box-shadow:none;
-}
-.lnk-board-back:hover{
-  border:0;
-  background:transparent;
-  color:var(--text);
-}
-.lnk-board-logout{color:var(--subtle)}
-.lnk-board-home{gap:7px;color:var(--text)}
-.lnk-board-home svg{color:var(--subtle);transition:transform .18s ease}
-.lnk-board-home:hover svg{transform:translateX(-2px);color:var(--text)}
-.lnk-board-brand-area{gap:15px}
-.lnk-board-brand.lnk-wordmark{font-size:25px;font-weight:500}
-.lnk-board-divider{height:25px;background:var(--line)}
-.lnk-board-title{gap:2px}
-.lnk-board-title strong{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:500;letter-spacing:-.025em}
-.lnk-board-title small{font-size:10px;letter-spacing:.015em}
-.lnk-board-sync{color:var(--subtle);font-size:10px}
-.lnk-board-theme,.lnk-board-back{border-radius:7px}
-.lnk-board-canvas{background-color:var(--page);background-image:radial-gradient(color-mix(in srgb,var(--line) 75%,transparent) .75px,transparent .75px);background-size:20px 20px}
-.lnk-board-canvas .excalidraw{background:transparent!important}
-.lnk-board-canvas .excalidraw .App-menu_top{padding:10px 12px!important}
-@media(max-width:700px){
-  .lnk-board-header{height:60px;min-height:60px;padding:0 16px}
-  .lnk-board-controls{gap:14px}
-  .lnk-board-back{font-size:11px;padding:0}
-  .lnk-board-home{font-size:0}
-  .lnk-board-home svg{width:17px;height:17px}
-}
-
-
-/* Mobile board: keep the app frame fixed to the viewport, not wider than it. */
-html:has(.lnk-board-page), body:has(.lnk-board-page) {
-  width: 100%; max-width: 100%; overflow: hidden !important;
-}
-.lnk-board-page { width: 100%; max-width: 100vw; min-width: 0; overflow: hidden; }
-.lnk-board-header, .lnk-board-brand-area, .lnk-board-controls { min-width: 0; max-width: 100%; }
-.lnk-board-canvas { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; touch-action: none; }
-.lnk-board-canvas .excalidraw, .lnk-board-canvas .excalidraw .App,
-.lnk-board-canvas .excalidraw .App-container { min-width: 0 !important; max-width: 100% !important; }
-@media (max-width: 700px) {
-  .lnk-board-page { height: 100dvh; height: 100svh; }
-  .lnk-board-header { width: 100%; padding-inline: 10px; gap: 6px; }
-  .lnk-board-brand-area { flex: 1 1 auto; gap: 7px; overflow: hidden; }
-  .lnk-board-brand { min-width: 0; gap: 0; }
-  .lnk-board-title { min-width: 0; overflow: hidden; }
-  .lnk-board-title strong { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
-  .lnk-board-controls { flex: 0 0 auto; gap: 4px; }
-  .lnk-board-save-status { display: none; }
-  .lnk-board-theme { width: 32px; height: 32px; min-width: 32px; }
-  .lnk-board-back { min-width: 32px; width: 32px; height: 32px; min-height: 32px; padding: 0; }
-  .lnk-board-canvas { flex: 1 1 auto; height: calc(100svh - 60px); }
-  .lnk-board-canvas .excalidraw .App-toolbar {
-    max-width: calc(100vw - 16px) !important;
-    overflow-x: auto !important;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x;
-  }
-  .lnk-board-canvas .excalidraw .ToolIcon {
-    flex: 0 0 34px !important;
-  }
-}
-@media (max-width: 380px) {
-  .lnk-board-header { padding-inline: 8px; }
-  .lnk-board-title strong { max-width: 28vw; }
-  .lnk-board-brand>span { font-size: 16px; }
-}
-
-.lnk-board-sync{color:var(--subtle);font-size:11px;white-space:nowrap}.lnk-board-sync.is-error{color:#bd5d68}.lnk-board-sync-retry{padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text);font-size:10px;cursor:pointer}.lnk-board-sync-retry:hover{border-color:var(--accent-strong)}
-@media(max-width:700px){.lnk-board-sync{font-size:9px}.lnk-board-sync-retry{padding:4px 6px;font-size:9px}}
-@media(max-width:380px){.lnk-board-sync{max-width:76px;overflow:hidden;text-overflow:ellipsis}}
-
-
-/* Compact, navigable overview for large canvases. */
 .lnk-minimap {
   position: relative;
-  z-index: 20;
   color: var(--text);
-  font-family: inherit;
 }
 .lnk-minimap__trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0 11px;
-  background: var(--page);
-  color: var(--muted);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  box-shadow: 0 4px 16px rgba(38, 31, 65, .08);
-  cursor: pointer;
-}
-.lnk-minimap__trigger:hover,
-.lnk-minimap__trigger[aria-expanded="true"] {
-  color: var(--accent-strong);
-  border-color: color-mix(in srgb, var(--accent-strong) 28%, var(--line));
+  padding: 10px;
   background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 13px;
 }
 .lnk-minimap__panel {
   position: absolute;
-  top: calc(100% + 9px);
   right: 0;
-  width: min(226px, calc(100vw - 28px));
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--page);
-  box-shadow: 0 14px 40px rgba(38, 31, 65, .16);
+  top: calc(100% + 10px);
+  width: min(300px, 85vw);
+  padding: 12px;
+  z-index: 5;
 }
 .lnk-minimap__heading {
-  display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  margin: 0 1px 8px;
-}
-.lnk-minimap__heading strong {
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 700;
-}
-.lnk-minimap__heading span,
-.lnk-minimap__empty {
-  color: var(--subtle);
-  font-size: 9px;
+  font-size: 12px;
 }
 .lnk-minimap__svg {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 11;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
+  height: min(170px, 32dvh);
+  background: var(--page);
   cursor: crosshair;
-  touch-action: none;
-}
-.lnk-minimap__svg:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
+  margin-top: 8px;
 }
 .lnk-minimap__viewport {
-  fill: color-mix(in srgb, var(--accent) 12%, transparent);
   stroke: var(--accent-strong);
-  stroke-width: 1.5px;
-  stroke-dasharray: 4 3;
-  pointer-events: none;
+  fill: var(--accent);
+  fill-opacity: 0.2;
+  stroke-width: 1.5;
 }
 .lnk-minimap__empty {
-  display: block;
-  margin: 7px 2px 0;
+  font-size: 12px;
+  color: var(--ink);
 }
-:root[data-theme="dark"] .lnk-minimap__panel {
-  box-shadow: 0 14px 44px rgba(0, 0, 0, .34);
-}
-@media (max-width: 700px) {
-  .lnk-minimap__trigger {
-    min-height: 34px;
-    padding: 0 9px;
-    font-size: 10px;
+@media (max-width: 850px) {
+  .lnk-board-brand-area {
+    flex-basis: 100%;
   }
-  .lnk-minimap__panel {
-    width: min(204px, calc(100vw - 24px));
+  .lnk-board-controls {
+    width: 100%;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .lnk-board-sync {
+    margin-right: auto;
+  }
+  .lnk-board-home {
+    padding-left: 5px;
+    margin-left: 4px;
+  }
+  .lnk-board-header {
+    gap: 0;
+    padding-block: 4px;
+  }
+  .lnk-minimap__trigger span {
+    display: none;
   }
 }
 
+.lnk-board-canvas .excalidraw .ToolIcon input:checked + .ToolIcon__icon {
+  background: var(--selected);
+  color: var(--text);
+}
+.lnk-board-canvas .excalidraw .ToolIcon__icon:hover {
+  background: var(--selected);
+}
 
-/* Insert a native editable sticky card without leaving the canvas. */
-.lnk-board-card-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--page);
-  color: var(--muted);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, color .18s ease;
-}
-.lnk-board-card-button:hover {
-  border-color: color-mix(in srgb, var(--accent-strong) 35%, var(--line));
-  background: var(--surface);
-  color: var(--accent-strong);
-}
-.lnk-board-card-button:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
-}
-@media (max-width: 700px) {
-  .lnk-board-card-button {
-    min-height: 32px;
-    padding: 0 8px;
-    font-size: 10px;
+@media (max-width: 750px) {
+  .lnk-board-canvas .excalidraw .Island.App-toolbar {
+    width: min(252px, calc(100vw - 80px));
+    height: auto;
+    min-height: 80px;
   }
-}
-@media (max-width: 420px) {
-  .lnk-board-card-button {
-    width: 32px;
+  .lnk-board-canvas .excalidraw .Island.App-toolbar > .Stack_horizontal {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, 1fr);
+    justify-items: center;
+    gap: 2px;
+    height: auto;
+  }
+  .lnk-board-canvas .excalidraw .Island.App-toolbar .ToolIcon {
     min-width: 32px;
-    height: 32px;
-    padding: 0;
+    min-height: 32px;
+    display: grid;
+    place-items: center;
   }
-  .lnk-board-card-button span { display: none; }
+  .lnk-board-canvas .excalidraw .Island.App-toolbar .App-toolbar__divider {
+    display: none;
+  }
+  .lnk-board-canvas .excalidraw .Island.App-toolbar .ToolIcon__icon {
+    width: 32px;
+    height: 32px;
+  }
 }

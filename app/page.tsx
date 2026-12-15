@@ -1,220 +1,169 @@
 "use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { Foot, IndexLinks, Mast } from "../components/Frame";
+import { useLanguage } from "../components/LanguageProvider";
 import "./homepage.css";
 
-type Theme = "light" | "dark";
-type Locale = "ru" | "en";
-
-const copy = {
-  ru: {
-    features: "Инструменты", about: "О lnk67", signIn: "Войти", start: "Начать работу",
-    overline: "ЗАМЕТКИ · ФАЙЛЫ · ХОЛСТ",
-    title: "Всё важное.\nВ одном месте.",
-    intro: "Записывай мысли, складывай рядом нужные файлы и собирай планы на холсте. Не придётся искать их по разным приложениям.",
-    explore: "Открыть lnk67",
-    projects: "Наши партнеры",
-    aboutLabel: "ЗАЧЕМ lnk67",
-    aboutTitle: "Работа редко помещается в одно приложение.",
-    aboutText: "Сначала появляется заметка. К ней добавляется файл, ссылка или схема. lnk67 держит эти рабочие материалы рядом, чтобы не приходилось вспоминать, где именно ты оставил нужное.",
-    toolsLabel: "ИНСТРУМЕНТЫ",
-    toolsTitle: "Выбирай способ работы под задачу.",
-    notes: "Заметки", notesText: "Для коротких записей, длинных текстов и всего, что пока рано раскладывать по папкам.", notesLink: "Открыть заметки",
-    files: "Файлы", filesText: "Документы и изображения остаются под рукой, а не теряются среди вкладок и загрузок.", filesLink: "Посмотреть файлы",
-    canvas: "Холст", canvasText: "Собери схему, свяжи фрагменты или набросай план. На холсте не нужно заранее выбирать структуру.", canvasLink: "Открыть холст",
-    canvasLabel: "ХОЛСТ",
-    canvasTitle: "Сначала разложи. Потом решай.",
-    canvasSectionText: "Когда задача не складывается в линейный список, вынеси её на холст. Расставь заметки, добавь связи и посмотри на всё целиком.",
-    powered: "Холст на базе Excalidraw", home: "Свободная рабочая область",
-    ctaTitle: "Есть с чего начать.",
-    ctaText: "Создай пространство и добавь туда первую заметку, файл или схему.",
-    cta: "Создать пространство",
-    principlesLabel: "ПОДХОД",
-    principlesTitle: "Инструменты не должны задавать порядок за тебя.",
-    simple: "Без лишних шагов", simpleText: "Открыл нужный инструмент и работаешь. Не нужно собирать процесс из десятка экранов.",
-    connected: "Всё под рукой", connectedText: "Записи, документы и схемы находятся в одном рабочем пространстве.",
-    freedom: "Своя структура", freedomText: "Решай сам, как группировать материалы и связывать их между собой.",
-    footer: "Заметки, файлы и холст.", theme: "Тема", language: "Язык", light: "Светлая", dark: "Тёмная",
-  },
-  en: {
-    features: "Tools", about: "About lnk67", signIn: "Sign in", start: "Get started",
-    overline: "NOTES · FILES · CANVAS",
-    title: "Keep the work.\nIn one place.",
-    intro: "Write things down, keep useful files close and sketch out a plan on the canvas. No need to hunt across different apps.",
-    explore: "Open lnk67",
-    projects: "Our partners",
-    aboutLabel: "WHY lnk67",
-    aboutTitle: "Work rarely fits inside a single app.",
-    aboutText: "A note turns into a file, a link or a diagram. lnk67 keeps those working materials close, so you spend less time remembering where you put things.",
-    toolsLabel: "TOOLS",
-    toolsTitle: "Pick the tool that fits the task.",
-    notes: "Notes", notesText: "For quick thoughts, longer writing and everything that does not need a folder just yet.", notesLink: "Open notes",
-    files: "Files", filesText: "Keep documents and images close instead of losing them among tabs and downloads.", filesLink: "Browse files",
-    canvas: "Canvas", canvasText: "Sketch a diagram, connect fragments or map a plan. You do not need to decide on a structure first.", canvasLink: "Open canvas",
-    canvasLabel: "CANVAS",
-    canvasTitle: "Lay it out. Then make sense of it.",
-    canvasSectionText: "When a problem will not fit into a list, move it onto the canvas. Place notes, draw connections and see the whole picture.",
-    powered: "Canvas powered by Excalidraw", home: "An open working area",
-    ctaTitle: "Start with what you have.",
-    ctaText: "Create a space and add a first note, file or sketch.",
-    cta: "Create a space",
-    principlesLabel: "APPROACH",
-    principlesTitle: "Your tools should not decide how you work.",
-    simple: "Fewer steps", simpleText: "Open the tool you need and get to work. No process assembled from a dozen screens.",
-    connected: "Close at hand", connectedText: "Notes, documents and diagrams live in the same workspace.",
-    freedom: "Your structure", freedomText: "Choose how to group your material and connect one piece to another.",
-    footer: "Notes, files and canvas.", theme: "Theme", language: "Language", light: "Light", dark: "Dark",
-  },
-} as const;
-
-const partners = ["6-7 corp", "LOXA AI", "Wikiteku", "LOXA RPG", "TheDoubles"];
-
-function Wave() {
-  return <svg className="lnk-wave" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
-    <path className="lnk-wave-line lnk-wave-line-main" d="M0 94 C180 94 230 42 390 54 C550 66 600 128 770 112 C940 96 1010 32 1170 48 C1300 60 1360 92 1440 78" />
-    <path className="lnk-wave-line lnk-wave-line-secondary" d="M0 112 C180 112 245 68 395 76 C555 84 625 139 785 128 C955 116 1020 58 1175 65 C1310 72 1370 108 1440 96" />
-    <path className="lnk-wave-line lnk-wave-line-fine" d="M0 76 C160 76 245 24 390 36 C545 48 610 106 765 94 C930 82 1005 18 1165 32 C1300 44 1360 74 1440 62" />
-    <circle cx="770" cy="112" r="2.5" />
-    <circle cx="1170" cy="48" r="2" />
-  </svg>;
+function Diagram({ en }: { en: boolean }) {
+  return (
+    <svg
+      className="diagram"
+      viewBox="0 0 600 540"
+      role="group"
+      aria-label={en ? "Workspace tools" : "Инструменты"}
+    >
+      <defs>
+        <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="8" cy="8" r="1" fill="var(--page)" />
+        </pattern>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 0V5" stroke="var(--accent-strong)" strokeWidth="2" />
+        </pattern>
+      </defs>
+      <g
+        fill="none"
+        stroke="var(--muted)"
+        strokeWidth=".8"
+        strokeDasharray="4 5"
+      >
+        <path d="M45 115v280M261 219v298M477 115v280M261 4v280" />
+      </g>
+      {[
+        {
+          name: en ? "Board" : "Доска",
+          url: "board",
+          y: 380,
+          fill: "var(--text)",
+          drawing: (
+            <>
+              <rect width="270" height="270" fill="url(#grid)" />
+              <g stroke="var(--page)" strokeWidth="2" fill="var(--text)">
+                <path d="M35 220H137V110H230" fill="none" />
+                <rect x="28" y="196" width="62" height="42" />
+                <circle cx="137" cy="160" r="18" />
+                <rect x="177" y="87" width="60" height="46" />
+              </g>
+            </>
+          ),
+        },
+        {
+          name: en ? "Files" : "Файлы",
+          url: "files",
+          y: 267,
+          fill: "var(--accent)",
+          drawing: (
+            <>
+              <path
+                d="M30 50H116L135 70H236V228H30Z"
+                fill="var(--surface)"
+                stroke="var(--text)"
+              />
+              <path
+                d="M30 228L50 104H256L236 228Z"
+                fill="url(#hatch)"
+                stroke="var(--text)"
+              />
+            </>
+          ),
+        },
+        {
+          name: en ? "Notes" : "Заметки",
+          url: "notes",
+          y: 154,
+          fill: "var(--surface)",
+          drawing: (
+            <>
+              <path d="M32 43H142" stroke="var(--text)" strokeWidth="13" />
+              <path
+                d="M32 79H231M32 97H231M32 115H170M32 163H231M32 181H215M32 199H151"
+                stroke="var(--accent)"
+                strokeWidth="4"
+              />
+              <path d="M215 32h22v22h-22z" fill="var(--text)" />
+            </>
+          ),
+        },
+      ].map(({ name, url, y, fill, drawing }) => (
+        <a key={url} href={"/" + url} aria-label={name}>
+          <g transform={"translate(45 " + y + ")"}>
+            <path
+              d="M0 0L216 108L432 0V6L216 114L0 6Z"
+              fill="var(--accent-strong)"
+              stroke="var(--text)"
+            />
+            <g transform="matrix(.8 -.4 .8 .4 0 0)">
+              <rect
+                width="270"
+                height="270"
+                fill={fill}
+                stroke="var(--text)"
+                strokeWidth="1.5"
+              />
+              {drawing}
+            </g>
+            <path d="M432 0h36" stroke="var(--muted)" />
+            <circle cx="432" r="3" fill="var(--text)" />
+            <text x="478" y="5" fill="currentColor">
+              {name}
+            </text>
+          </g>
+        </a>
+      ))}
+    </svg>
+  );
 }
 
 export default function Home() {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [locale, setLocale] = useState<Locale>("ru");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const t = copy[locale];
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("lnk-theme") ?? localStorage.getItem("luno-theme");
-    const initialTheme: Theme = savedTheme === "dark" ? "dark" : "light";
-    const initialLocale: Locale = localStorage.getItem("lnk-locale") === "en" ? "en" : "ru";
-    setTheme(initialTheme);
-    setLocale(initialLocale);
-    document.documentElement.dataset.theme = initialTheme;
-    document.documentElement.lang = initialLocale;
-  }, []);
-
-  useEffect(() => {
-    const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      items.forEach((item) => item.classList.add("is-visible"));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    items.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, []);
-
-  function changeTheme(value: Theme) {
-    setTheme(value);
-    document.documentElement.dataset.theme = value;
-    try { localStorage.setItem("lnk-theme", value); } catch (error) { console.warn("Could not save theme preference:", error); }
-    localStorage.removeItem("luno-theme");
-  }
-
-  function changeLocale(value: Locale) {
-    setLocale(value);
-    document.documentElement.lang = value;
-    try { localStorage.setItem("lnk-locale", value); } catch (error) { console.warn("Could not save locale preference:", error); }
-  }
-
+  const en = useLanguage().locale === "en";
   return (
-    <main className="lnk-home">
-      <header className="lnk-header">
-        <Link className="lnk-wordmark" href="/" aria-label="lnk67">lnk67<span>.</span></Link>
-        <button className="lnk-menu-button" type="button" aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X /> : <Menu />}</button>
-        <nav className={menuOpen ? "lnk-nav is-open" : "lnk-nav"}>
-          <Link href="/features" onClick={() => setMenuOpen(false)}>{t.features}</Link>
-          <a href="#about" onClick={() => setMenuOpen(false)}>{t.about}</a>
-          <div className="lnk-controls">
-            <div className="lnk-language" role="group" aria-label={t.language}>
-              <button type="button" className={locale === "ru" ? "active" : ""} aria-pressed={locale === "ru"} onClick={() => changeLocale("ru")}>RU</button>
-              <span aria-hidden="true">/</span>
-              <button type="button" className={locale === "en" ? "active" : ""} aria-pressed={locale === "en"} onClick={() => changeLocale("en")}>EN</button>
-            </div>
-            <button className="lnk-theme-button" type="button" onClick={() => changeTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light} title={theme === "light" ? t.dark : t.light}>
-              {theme === "light" ? <Moon size={17} strokeWidth={1.6} /> : <Sun size={17} strokeWidth={1.6} />}
-            </button>
-            <Link className="lnk-signin" href="/login">{t.signIn}</Link>
-            <Link className="lnk-header-cta" href="/signup">{t.start}<ArrowUpRight size={15} /></Link>
+    <main className="sheet">
+      <section className="cover">
+        <Mast />
+        <div className="hero">
+          <div>
+            <p className="kicker">
+              {en ? "Personal workspace" : "Личное пространство"}
+            </p>
+            <h1>
+              {en ? (
+                <>
+                  Your ideas.
+                  <br />
+                  One place.
+                </>
+              ) : (
+                <>
+                  Все идеи
+                  <br />в одном месте.
+                </>
+              )}
+            </h1>
+            <p className="lead">
+              {en
+                ? "Write notes, keep files close and map out ideas on an infinite canvas."
+                : "Веди заметки, храни файлы и связывай идеи на бесконечной доске."}
+            </p>
+            <Link href="/signup" className="primary">
+              {en ? "Get started free" : "Начать бесплатно"}
+              <ArrowUpRight size={20} />
+            </Link>
           </div>
-        </nav>
-      </header>
-
-      <section className="lnk-hero">
-        <div className="lnk-hero-content">
-          <span className="lnk-overline" aria-hidden="true"></span>
-          <h1>{t.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
-          <p>{t.intro}</p>
-          <Link className="lnk-button" href="/signup">{t.explore}<ArrowUpRight size={16} /></Link>
+          <Diagram en={en} />
         </div>
-        <Wave />
+        <a className="down kicker" href="#about">
+          <ArrowDown size={18} />
+          {en ? "Explore tools" : "К инструментам"}
+        </a>
       </section>
-
-      <section className="lnk-partners" aria-label={t.projects}>
-        <span>{t.projects}</span>
-        <div className="lnk-marquee" aria-label={t.projects}>
-          <div className="lnk-marquee-track">
-            {partners.map((partner) => <b key={partner}>{partner}</b>)}
-          </div>
-        </div>
+      <section id="about">
+        <h2>{en ? "What will you work on?" : "С чего начнём?"}</h2>
+        <IndexLinks />
+        <Link className="more" href="/features">
+          {en ? "All features" : "Все возможности"} <ArrowUpRight size={18} />
+        </Link>
       </section>
-
-      <section className="lnk-about" id="about" data-reveal>
-        <span className="lnk-label">{t.aboutLabel}</span>
-        <div><h2>{t.aboutTitle}</h2><p>{t.aboutText}</p></div>
-      </section>
-
-      <Wave />
-      <section className="lnk-tools" id="features">
-        <div className="lnk-section-head">
-          <span className="lnk-label">{t.toolsLabel}</span>
-          <h2>{t.toolsTitle}</h2>
-        </div>
-        <div className="lnk-tool-list">
-          <article className="lnk-tool"><div><h3>{t.notes}</h3><p>{t.notesText}</p><Link href="/notes">{t.notesLink}<ArrowUpRight size={14} /></Link></div></article>
-          <article className="lnk-tool" data-reveal><div><h3>{t.files}</h3><p>{t.filesText}</p><Link href="/files">{t.filesLink}<ArrowUpRight size={14} /></Link></div></article>
-          <article className="lnk-tool" data-reveal><div><h3>{t.canvas}</h3><p>{t.canvasText}</p><Link href="/board">{t.canvasLink}<ArrowUpRight size={14} /></Link></div></article>
-        </div>
-      </section>
-
-      <Wave />
-      <section className="lnk-canvas" data-reveal>
-        <span className="lnk-label">{t.canvasLabel}</span>
-        <div className="lnk-canvas-copy"><h2>{t.canvasTitle}</h2><p>{t.canvasSectionText}</p><div className="lnk-canvas-foot"><span>{t.powered}</span><span>{t.home}</span></div></div>
-      </section>
-
-      <section className="lnk-principles" data-reveal>
-        <div className="lnk-principles-heading"><span className="lnk-label">{t.principlesLabel}</span><h2>{t.principlesTitle}</h2></div>
-        <div className="lnk-principles-list">
-          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.simple}</h3><p>{t.simpleText}</p></div></article>
-          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.connected}</h3><p>{t.connectedText}</p></div></article>
-          <article><span className="lnk-mark" aria-hidden="true"><i /><i /><i /></span><div><h3>{t.freedom}</h3><p>{t.freedomText}</p></div></article>
-        </div>
-      </section>
-      <Wave />
-      <section className="lnk-closing" data-reveal>
-        <span className="lnk-label">lnk67</span>
-        <h2>{t.ctaTitle}</h2>
-        <p>{t.ctaText}</p>
-        <Link className="lnk-button" href="/signup">{t.cta}<ArrowUpRight size={16} /></Link>
-      </section>
-
-      <footer className="lnk-footer">
-        <Link className="lnk-wordmark" href="/">lnk67<span>.</span></Link>
-        <span>{t.footer}</span>
-        <Link href="/features">{t.features}<ArrowUpRight size={14} /></Link>
-      </footer>
+      <Foot />
     </main>
   );
 }
