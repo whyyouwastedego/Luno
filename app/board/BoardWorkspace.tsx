@@ -341,7 +341,7 @@ export default function BoardWorkspace() {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
       try {
-        void writeLocalScene(sceneRef.current, boardNameRef.current);
+        void writeLocalScene(sceneRef.current, boardNameRef.current).catch((error) => console.warn("lnk IndexedDB recovery save failed:", error));
         window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
       } catch (error) {
         console.warn("lnk board recovery snapshot could not be flushed:", error);
@@ -358,7 +358,7 @@ export default function BoardWorkspace() {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
     try {
-      void writeLocalScene(sceneRef.current, boardNameRef.current);
+      void writeLocalScene(sceneRef.current, boardNameRef.current).catch((error) => console.warn("lnk IndexedDB recovery save failed:", error));
       window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
     } catch (error) {
       console.warn("lnk board recovery snapshot could not be flushed:", error);
@@ -396,7 +396,7 @@ export default function BoardWorkspace() {
     if (localSaveTimer.current) clearTimeout(localSaveTimer.current);
     localSaveTimer.current = setTimeout(() => {
       try {
-        void writeLocalScene(sceneRef.current, boardNameRef.current);
+        void writeLocalScene(sceneRef.current, boardNameRef.current).catch((error) => console.warn("lnk IndexedDB recovery save failed:", error));
         window.localStorage.setItem(BOARD_NAME_KEY, boardNameRef.current);
       } catch (error) {
         console.warn("lnk local recovery copy could not be updated:", error);
